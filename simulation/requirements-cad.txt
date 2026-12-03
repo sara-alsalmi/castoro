@@ -1,0 +1,6 @@
+build123d
+numpy
+networkx
+pyyaml
+pillow
+jsonschema

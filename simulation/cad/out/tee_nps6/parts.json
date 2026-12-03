@@ -1,0 +1,87 @@
+{
+ "asset": "tee_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "tee",
+   "material": "paint_pipe",
+   "stl": "tee.stl",
+   "triangles": 1420,
+   "bbox_mm": [
+    -142.75,
+    -84.14,
+    -84.14,
+    142.75,
+    84.14,
+    142.75
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -142.748,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    142.748,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_branch",
+   "pos_mm": [
+    0,
+    0,
+    142.748
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "fitting",
+  "subtype": "tee_equal",
+  "nps": 6.0,
+  "center_to_end_mm": 142.75,
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    84.13749999999999
+   ],
+   "distance_mm": 757.2375,
+   "direction": [
+    0.7,
+    -1.0,
+    0.5
+   ]
+  }
+ }
+}

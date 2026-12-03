@@ -1,0 +1,75 @@
+{
+ "asset": "elbow_90_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "elbow",
+   "material": "paint_pipe",
+   "stl": "elbow.stl",
+   "triangles": 2856,
+   "bbox_mm": [
+    -228.6,
+    -84.14,
+    -84.14,
+    84.14,
+    84.14,
+    228.6
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -228.6,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    0,
+    0,
+    228.6
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "fitting",
+  "subtype": "elbow_90_lr",
+  "nps": 6.0,
+  "center_to_end_mm": 228.6,
+  "bend_radius_mm": 228.6,
+  "detail_view": {
+   "target_mm": [
+    -114.3,
+    0,
+    114.3
+   ],
+   "distance_mm": 673.0999999999999,
+   "direction": [
+    0.6,
+    -1.0,
+    0.4
+   ]
+  }
+ }
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "item": "run centre-to-end C (B16.9)",
+  "expected": 285.5,
+  "measured": 285.5,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.9 (2C)"
+ },
+ {
+  "item": "branch centre-to-end M (B16.9)",
+  "expected": 142.75,
+  "measured": 142.75,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.9"
+ },
+ {
+  "item": "tee OD (B36.10 NPS 6)",
+  "expected": 168.27,
+  "measured": 168.27,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ }
+]

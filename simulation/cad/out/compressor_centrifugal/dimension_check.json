@@ -1,0 +1,210 @@
+[
+ {
+  "item": "suction NPS 12 flange OD",
+  "expected": 482.6,
+  "measured": 482.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 12 raised face dia",
+  "expected": 381.0,
+  "measured": 381.0,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 12 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 12 thickness tf",
+  "expected": 30.23,
+  "measured": 30.23,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 12 bore",
+  "expected": 304.8,
+  "measured": 304.8,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "suction NPS 12 bolt holes",
+  "expected": 12,
+  "measured": 12,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 12 hole dia",
+  "expected": 25.4,
+  "measured": 25.4,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 12 bolt circle",
+  "expected": 431.8,
+  "measured": 431.8,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 flange OD",
+  "expected": 406.4,
+  "measured": 406.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 raised face dia",
+  "expected": 323.85,
+  "measured": 323.85,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 thickness tf",
+  "expected": 28.45,
+  "measured": 28.45,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 bore",
+  "expected": 254.51,
+  "measured": 254.51,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "discharge NPS 10 bolt holes",
+  "expected": 12,
+  "measured": 12,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 hole dia",
+  "expected": 25.4,
+  "measured": 25.4,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 10 bolt circle",
+  "expected": 361.95,
+  "measured": 361.95,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction joint studs",
+  "expected": 12,
+  "measured": 12,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction joint stud length",
+  "expected": 114.3,
+  "measured": 114.3,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5 annex"
+ },
+ {
+  "item": "suction joint nuts",
+  "expected": 24,
+  "measured": 24,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ },
+ {
+  "item": "discharge joint studs",
+  "expected": 12,
+  "measured": 12,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge joint stud length",
+  "expected": 114.3,
+  "measured": 114.3,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5 annex"
+ },
+ {
+  "item": "discharge joint nuts",
+  "expected": 24,
+  "measured": 24,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ },
+ {
+  "item": "split-line studs",
+  "expected": 20,
+  "measured": 20,
+  "tol": 0,
+  "ok": true,
+  "ref": "design"
+ },
+ {
+  "item": "motor shaft height = gearbox input (mm)",
+  "expected": 850.0,
+  "measured": 850.0,
+  "tol": 1.0,
+  "ok": true,
+  "ref": "alignment"
+ },
+ {
+  "item": "casing one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "supports reach the baseplate (min z)",
+  "expected": 300.0,
+  "measured": 300.0,
+  "tol": 1.0,
+  "ok": true,
+  "ref": "geometry"
+ }
+]

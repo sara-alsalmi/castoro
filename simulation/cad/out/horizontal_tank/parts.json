@@ -1,0 +1,248 @@
+{
+ "asset": "horizontal_tank",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "shell",
+   "material": "paint_white",
+   "stl": "shell.stl",
+   "triangles": 29870,
+   "bbox_mm": [
+    -2504.0,
+    -808.0,
+    242.0,
+    2635.55,
+    808.0,
+    2408.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "saddles",
+   "material": "paint_white",
+   "stl": "saddles.stl",
+   "triangles": 712,
+   "bbox_mm": [
+    -1420.0,
+    -727.2,
+    0.0,
+    1420.0,
+    727.2,
+    896.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "manway_cover",
+   "material": "paint_white",
+   "stl": "manway_cover.stl",
+   "triangles": 284,
+   "bbox_mm": [
+    -349.25,
+    -349.25,
+    2411.0,
+    349.25,
+    349.25,
+    2507.1
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "ladder",
+   "material": "steel_galvanized",
+   "stl": "ladder.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    550.0,
+    -846.0,
+    1294.0,
+    750.0,
+    -806.0,
+    1306.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 17328,
+   "bbox_mm": [
+    -1627.34,
+    -340.21,
+    189.6,
+    2681.6,
+    340.21,
+    2504.11
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "tag_plate",
+   "material": "steel_stainless",
+   "stl": "tag_plate.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    460.0,
+    -850.0,
+    1225.0,
+    840.0,
+    -846.0,
+    1375.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "tag_plate",
+   "texture": {
+    "file": "tag_plate.png",
+    "center_mm": [
+     650,
+     -848.0,
+     1300.0
+    ],
+    "size_mm": 380
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_inlet",
+   "pos_mm": [
+    -1500,
+    0,
+    2358.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_vent",
+   "pos_mm": [
+    1500,
+    0,
+    2308.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_outlet",
+   "pos_mm": [
+    1500,
+    0,
+    242.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "port_drain",
+   "pos_mm": [
+    -1500,
+    0,
+    292.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "port_level_low",
+   "pos_mm": [
+    2635.5458239942795,
+    0,
+    850.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_level_high",
+   "pos_mm": [
+    2635.5458239942795,
+    0,
+    1750.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "tank",
+  "subtype": "horizontal",
+  "nps": 6,
+  "id_mm": 1600.0,
+  "tt_mm": 4200.0,
+  "ports_nps": {
+   "port_inlet": 6,
+   "port_vent": 2,
+   "port_outlet": 6,
+   "port_drain": 2,
+   "port_level_low": 2,
+   "port_level_high": 2
+  },
+  "volume_m3": 10.59,
+  "heads": "2:1 ellipsoidal",
+  "supports": "2 saddles at 0.2 L from the tangent lines",
+  "origin": "floor, below the tank centre",
+  "manway": "NPS 20 Class 150 (assumption, to verify)",
+  "tag_plate": {
+   "part": "tag_plate",
+   "texture_replaceable": true
+  },
+  "detail_view": {
+   "target_mm": [
+    1260.0,
+    -808.0,
+    500
+   ],
+   "distance_mm": 2600,
+   "direction": [
+    0.6,
+    -1.0,
+    0.4
+   ]
+  },
+  "assumptions": "Shell size, nozzle layout and saddles are nominal; scale for other capacities."
+ }
+}

@@ -1,0 +1,133 @@
+{
+ "asset": "flange_pair_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "flange_a",
+   "material": "paint_pipe",
+   "stl": "flange_a.stl",
+   "triangles": 3310,
+   "bbox_mm": [
+    -90.5,
+    -139.7,
+    -139.7,
+    -1.6,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "flange_b",
+   "material": "paint_pipe",
+   "stl": "flange_b.stl",
+   "triangles": 3310,
+   "bbox_mm": [
+    1.6,
+    -139.7,
+    -139.7,
+    90.5,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "gasket",
+   "material": "rubber_black",
+   "stl": "gasket.stl",
+   "triangles": 336,
+   "bbox_mm": [
+    -1.6,
+    -111.12,
+    -111.12,
+    1.6,
+    111.12,
+    111.12
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 2528,
+   "bbox_mm": [
+    -50.8,
+    -129.8,
+    -127.34,
+    50.8,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -90.49999999999999,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    90.49999999999999,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "fitting",
+  "subtype": "flange_pair_wn",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "length_mm": 181.0,
+  "gasket_mm": 3.2,
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "distance_mm": 447.03999999999996,
+   "direction": [
+    0.8,
+    -1.0,
+    0.5
+   ]
+  }
+ }
+}

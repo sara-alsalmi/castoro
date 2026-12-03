@@ -1,0 +1,219 @@
+{
+ "asset": "flow_meter_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "paint_ral5015",
+   "stl": "body.stl",
+   "triangles": 6702,
+   "bbox_mm": [
+    -150.0,
+    -139.7,
+    -139.7,
+    150.0,
+    139.7,
+    192.17
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_body",
+   "texture": null
+  },
+  {
+   "name": "flow_arrow",
+   "material": "steel_stainless",
+   "stl": "flow_arrow.stl",
+   "triangles": 24,
+   "bbox_mm": [
+    -65.76,
+    -125.14,
+    -26.43,
+    65.76,
+    -122.14,
+    26.43
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "grounding_rings",
+   "material": "steel_stainless",
+   "stl": "grounding_rings.stl",
+   "triangles": 672,
+   "bbox_mm": [
+    -153.0,
+    -105.95,
+    -105.95,
+    153.0,
+    105.95,
+    105.95
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "transmitter",
+   "material": "paint_light_grey",
+   "stl": "transmitter.stl",
+   "triangles": 668,
+   "bbox_mm": [
+    -48.0,
+    -66.0,
+    189.17,
+    48.0,
+    66.0,
+    285.17
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_housing",
+   "texture": null
+  },
+  {
+   "name": "lcd",
+   "material": "lcd_screen",
+   "stl": "lcd.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -28.0,
+    -62.0,
+    209.17,
+    28.0,
+    -61.0,
+    265.17
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "display",
+   "texture": {
+    "file": "lcd.png",
+    "center_mm": [
+     0,
+     -61.5,
+     237.167
+    ],
+    "size_mm": 56
+   }
+  },
+  {
+   "name": "glass",
+   "material": "glass",
+   "stl": "glass.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -28.4,
+    -66.0,
+    208.77,
+    28.4,
+    -64.0,
+    265.57
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "cable_gland",
+   "material": "steel_machined",
+   "stl": "cable_gland.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    50.0,
+    -11.0,
+    226.17,
+    80.0,
+    11.0,
+    248.17
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -202.4,
+    -129.8,
+    -127.34,
+    202.4,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -150.0,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    150.0,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "instrument",
+  "subtype": "flow_meter_magnetic",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 300.0,
+  "flow_direction": "+X (arrow on the -Y face)",
+  "display": "125.4 m3/h",
+  "detail_view": {
+   "target_mm": [
+    0,
+    -40,
+    237.2
+   ],
+   "distance_mm": 700,
+   "direction": [
+    0.5,
+    -1.0,
+    0.35
+   ]
+  },
+  "assumptions": "ISO 13359 face-to-face (to verify); housing proportions typical."
+ }
+}

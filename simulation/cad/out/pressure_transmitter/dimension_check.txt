@@ -1,0 +1,5 @@
+Dimension check: pressure_transmitter
+item                                      expected  measured   ok  ref
+housing diameter (assump.)                   90.00     90.00  yes  assumption
+tap nipple OD (NPS 1/2, B36.10)              21.34     21.34  yes  B36.10
+process connection at origin (z)              0.00      0.00  yes  contract

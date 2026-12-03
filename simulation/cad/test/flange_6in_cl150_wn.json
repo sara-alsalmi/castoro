@@ -1,0 +1,26 @@
+{
+  "spec_mm": {
+    "name": "NPS6_CL150_WN_RF",
+    "o_outside_dia": 279.4,
+    "c_thickness": 25.4,
+    "r_raised_face_dia": 215.89999999999998,
+    "rf_height": 1.5239999999999998,
+    "w_bolt_circle": 241.29999999999998,
+    "n_bolts": 8,
+    "bolt_hole_dia": 22.224999999999998,
+    "x_hub_dia": 192.02399999999997,
+    "a_weld_dia": 168.27499999999998,
+    "y_length_thru_hub": 88.89999999999999,
+    "b_bore": 154.051
+  },
+  "is_valid": true,
+  "volume_mm3": 1459289.5,
+  "mass_kg_steel_7850": 11.46,
+  "bbox_mm": {
+    "x": 279.4,
+    "y": 279.4,
+    "z": 88.9
+  },
+  "step": "simulation\\cad\\test\\flange_6in_cl150_wn.step",
+  "stl": "simulation\\cad\\test\\flange_6in_cl150_wn.stl"
+}

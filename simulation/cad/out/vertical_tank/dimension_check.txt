@@ -1,0 +1,63 @@
+Dimension check: vertical_tank
+item                                      expected  measured   ok  ref
+port_inlet NPS 6 flange OD                  279.40    279.40  yes  B16.5
+port_inlet NPS 6 raised face dia            215.90    215.90  yes  B16.5
+port_inlet NPS 6 RF height                    1.52      1.52  yes  B16.5
+port_inlet NPS 6 thickness tf                23.88     23.88  yes  B16.5
+port_inlet NPS 6 bore                       154.05    154.05  yes  B36.10
+port_inlet NPS 6 bolt holes                   8.00      8.00  yes  B16.5
+port_inlet NPS 6 hole dia                    22.35     22.35  yes  B16.5
+port_inlet NPS 6 bolt circle                241.30    241.30  yes  B16.5
+port_vent NPS 2 flange OD                   152.40    152.40  yes  B16.5
+port_vent NPS 2 raised face dia              91.95     91.95  yes  B16.5
+port_vent NPS 2 RF height                     1.52      1.52  yes  B16.5
+port_vent NPS 2 thickness tf                 17.53     17.53  yes  B16.5
+port_vent NPS 2 bore                         52.50     52.50  yes  B36.10
+port_vent NPS 2 bolt holes                    4.00      4.00  yes  B16.5
+port_vent NPS 2 hole dia                     19.05     19.05  yes  B16.5
+port_vent NPS 2 bolt circle                 120.65    120.65  yes  B16.5
+port_outlet NPS 6 flange OD                 279.40    279.40  yes  B16.5
+port_outlet NPS 6 raised face dia           215.90    215.90  yes  B16.5
+port_outlet NPS 6 RF height                   1.52      1.52  yes  B16.5
+port_outlet NPS 6 thickness tf               23.88     23.88  yes  B16.5
+port_outlet NPS 6 bore                      154.05    154.05  yes  B36.10
+port_outlet NPS 6 bolt holes                  8.00      8.00  yes  B16.5
+port_outlet NPS 6 hole dia                   22.35     22.35  yes  B16.5
+port_outlet NPS 6 bolt circle               241.30    241.30  yes  B16.5
+port_level_low NPS 2 flange OD              152.40    152.40  yes  B16.5
+port_level_low NPS 2 raised face dia         91.95     91.95  yes  B16.5
+port_level_low NPS 2 RF height                1.52      1.52  yes  B16.5
+port_level_low NPS 2 thickness tf            17.53     17.53  yes  B16.5
+port_level_low NPS 2 bore                    52.50     52.50  yes  B36.10
+port_level_low NPS 2 bolt holes               4.00      4.00  yes  B16.5
+port_level_low NPS 2 hole dia                19.05     19.05  yes  B16.5
+port_level_low NPS 2 bolt circle            120.65    120.65  yes  B16.5
+port_level_high NPS 2 flange OD             152.40    152.40  yes  B16.5
+port_level_high NPS 2 raised face dia        91.95     91.95  yes  B16.5
+port_level_high NPS 2 RF height               1.52      1.52  yes  B16.5
+port_level_high NPS 2 thickness tf           17.53     17.53  yes  B16.5
+port_level_high NPS 2 bore                   52.50     52.50  yes  B36.10
+port_level_high NPS 2 bolt holes              4.00      4.00  yes  B16.5
+port_level_high NPS 2 hole dia               19.05     19.05  yes  B16.5
+port_level_high NPS 2 bolt circle           120.65    120.65  yes  B16.5
+top head depth = R/2 (2:1 ellipsoidal)      354.00    354.00  yes  ASME VIII (2:1)
+shell OD (nominal)                         1416.00   1416.00  yes  assumption
+legs stand on the floor (min z)               0.00      0.00  yes  geometry
+shell + heads + nozzles is one connected solid      1.00      1.00  yes  geometry
+ladder side rails                             2.00      2.00  yes  EN ISO 14122-4
+ladder rungs (300 mm pitch)                  15.00     15.00  yes  EN ISO 14122-4
+rails extend >= 1.1 m above landing        1100.00   1100.00  yes  EN ISO 14122-4
+ladder azimuth away from manway (deg)       105.00    105.00  yes  layout
+ladder clear of port_inlet (mm)             100.00    682.87  yes  access rule
+ladder clear of port_vent (mm)              100.00    817.93  yes  access rule
+ladder clear of port_outlet (mm)            100.00    721.91  yes  access rule
+ladder clear of port_level_low (mm)         100.00    701.81  yes  access rule
+ladder clear of port_level_high (mm)        100.00    667.81  yes  access rule
+ladder clear of manway (mm)                 100.00    888.00  yes  access rule
+platform clear of port_inlet (mm)           100.00    102.34  yes  access rule
+platform clear of port_vent (mm)            100.00    302.60  yes  access rule
+platform clear of port_outlet (mm)          100.00   2931.58  yes  access rule
+platform clear of port_level_low (mm)       100.00   2233.90  yes  access rule
+platform clear of port_level_high (mm)      100.00    559.52  yes  access rule
+platform clear of manway (mm)               100.00   1618.69  yes  access rule
+platform reaches top nozzles (gap <= 400 mm)   -400.00   -102.34  yes  access rule

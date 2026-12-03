@@ -1,0 +1,6 @@
+Dimension check: elbow_90_nps6
+item                                      expected  measured   ok  ref
+centre-to-end, inlet leg (B16.9)            228.60    228.60  yes  B16.9
+centre-to-end, outlet leg (B16.9)           228.60    228.60  yes  B16.9
+bend radius = 1.5 x NPS                     228.60    228.60  yes  B16.9 LR
+elbow OD (B36.10 NPS 6)                     168.27    168.28  yes  B36.10

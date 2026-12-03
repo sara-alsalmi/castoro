@@ -1,0 +1,162 @@
+[
+ {
+  "item": "face-to-face (B16.10)",
+  "expected": 406.4,
+  "measured": 406.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.10"
+ },
+ {
+  "item": "inlet NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "inlet NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "outlet NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "joint studs",
+  "expected": 16,
+  "measured": 16,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "joint stud length",
+  "expected": 101.6,
+  "measured": 101.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5 annex"
+ },
+ {
+  "item": "joint nuts",
+  "expected": 32,
+  "measured": 32,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ }
+]

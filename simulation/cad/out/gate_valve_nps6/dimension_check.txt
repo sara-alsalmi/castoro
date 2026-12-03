@@ -1,0 +1,15 @@
+Dimension check: gate_valve_nps6
+item                                      expected  measured   ok  ref
+face-to-face (B16.10)                       266.70    266.70  yes  B16.10
+flange OD (B16.5 O)                         279.40    279.40  yes  B16.5
+raised face dia (B16.5 R)                   215.90    215.90  yes  B16.5
+raised face height                            1.52      1.52  yes  B16.5
+flange thickness tf (excl. RF)               23.88     23.88  yes  B16.5
+bore (= pipe ID, STD)                       154.05    154.05  yes  B36.10
+bolt holes per flange                         8.00      8.00  yes  B16.5
+bolt hole dia                                22.35     22.35  yes  B16.5
+bolt circle dia (B16.5 W)                   241.30    241.30  yes  B16.5
+joint studs (2 ends)                         16.00     16.00  yes  B16.5
+stud dia                                     19.05     19.05  yes  B16.5
+stud length                                 101.60    101.60  yes  B16.5 annex
+joint nuts (2 per stud)                      32.00     32.00  yes  B18.2.2

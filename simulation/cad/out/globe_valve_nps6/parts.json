@@ -1,0 +1,285 @@
+{
+ "asset": "globe_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 7563,
+   "bbox_mm": [
+    -203.2,
+    -139.7,
+    -139.7,
+    203.2,
+    139.7,
+    146.35
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bonnet",
+   "material": "cast_valve_grey",
+   "stl": "bonnet.stl",
+   "triangles": 2052,
+   "bbox_mm": [
+    -107.84,
+    -107.84,
+    146.35,
+    107.84,
+    107.84,
+    314.26
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "yoke",
+   "material": "cast_valve_grey",
+   "stl": "yoke.stl",
+   "triangles": 1306,
+   "bbox_mm": [
+    -55.46,
+    -132.48,
+    166.38,
+    55.46,
+    132.48,
+    382.05
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "yoke_nut",
+   "material": "steel_machined",
+   "stl": "yoke_nut.stl",
+   "triangles": 256,
+   "bbox_mm": [
+    -33.89,
+    -33.89,
+    382.05,
+    33.89,
+    33.89,
+    403.61
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    382.0464799999999
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "stem",
+   "material": "steel_machined",
+   "stl": "stem.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -15.41,
+    -15.41,
+    115.54,
+    15.41,
+    15.41,
+    529.94
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    146.34844999999999
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": {
+    "pitch_mm": 5.084,
+    "depth_mm": 2.157,
+    "z_from_mm": 321.97,
+    "z_to_mm": 527.94
+   },
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "handwheel",
+   "material": "paint_ral3000",
+   "stl": "handwheel.stl",
+   "triangles": 3084,
+   "bbox_mm": [
+    -154.05,
+    -154.05,
+    392.83,
+    154.05,
+    154.05,
+    442.13
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    403.6136199999999
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "lock_nut",
+   "material": "steel_machined",
+   "stl": "lock_nut.stl",
+   "triangles": 328,
+   "bbox_mm": [
+    -37.36,
+    -32.35,
+    442.13,
+    37.36,
+    32.35,
+    460.61
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    403.6136199999999
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -255.6,
+    -129.8,
+    -127.34,
+    255.6,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_bonnet",
+   "material": "steel_bolting",
+   "stl": "bolting_bonnet.stl",
+   "triangles": 2976,
+   "bbox_mm": [
+    -104.67,
+    -82.18,
+    107.84,
+    104.67,
+    82.18,
+    321.97
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -203.2,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    203.2,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "globe",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 406.4,
+  "state_modelled": "open",
+  "animation": {
+   "handwheel": {
+    "rotate_axis": [
+     0,
+     0,
+     1
+    ],
+    "turns_full_stroke": 9.1
+   },
+   "stem": {
+    "translate_axis": [
+     0,
+     0,
+     -1
+    ],
+    "stroke_mm": 46.2
+   }
+  },
+  "flow_direction": "+X (under the seat)",
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    342.0
+   ],
+   "distance_mm": 554.6,
+   "direction": [
+    0.9,
+    -1.0,
+    0.45
+   ]
+  },
+  "assumptions": "Body/bonnet/handwheel proportions scaled from the bore."
+ }
+}

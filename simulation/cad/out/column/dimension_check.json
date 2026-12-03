@@ -1,0 +1,674 @@
+[
+ {
+  "item": "port_overhead NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_overhead NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_overhead NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_overhead NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_overhead NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_overhead NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_overhead NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_overhead NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 flange OD",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 raised face dia",
+  "expected": 157.23,
+  "measured": 157.23,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 thickness tf",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 bore",
+  "expected": 102.26,
+  "measured": 102.26,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_reflux NPS 4 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reflux NPS 4 bolt circle",
+  "expected": 190.5,
+  "measured": 190.5,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_feed NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_feed NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_reboiler_return NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_bottoms NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_bottoms NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "top head depth = R/2 (2:1 ellipsoidal)",
+  "expected": 306.0,
+  "measured": 306.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "ASME VIII (2:1)"
+ },
+ {
+  "item": "skirt height (nominal)",
+  "expected": 2500.0,
+  "measured": 2500.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "shell + heads + nozzles + manways is one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "ladder + cage clear of port_overhead (mm)",
+  "expected": 100.0,
+  "measured": 711.01,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of port_reflux (mm)",
+  "expected": 100.0,
+  "measured": 995.06,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of port_feed (mm)",
+  "expected": 100.0,
+  "measured": 1001.22,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of port_reboiler_return (mm)",
+  "expected": 100.0,
+  "measured": 1113.18,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of port_bottoms (mm)",
+  "expected": 100.0,
+  "measured": 963.93,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of port_level_low (mm)",
+  "expected": 100.0,
+  "measured": 1180.52,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of port_level_high (mm)",
+  "expected": 100.0,
+  "measured": 1226.23,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of manway_1 (mm)",
+  "expected": 100.0,
+  "measured": 106.01,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder + cage clear of manway_2 (mm)",
+  "expected": 100.0,
+  "measured": 106.01,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder side rails found",
+  "expected": 2,
+  "measured": 2,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "cage hoops touching both ladder rails",
+  "expected": 9,
+  "measured": 9,
+  "tol": 0,
+  "ok": true,
+  "ref": "EN ISO 14122-4"
+ },
+ {
+  "item": "cage encloses ladder centreline + climbing space",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "EN ISO 14122-4"
+ },
+ {
+  "item": "cage depth from ladder (mm, 650-800)",
+  "expected": 700,
+  "measured": 660.0,
+  "tol": 100,
+  "ok": true,
+  "ref": "EN ISO 14122-4"
+ },
+ {
+  "item": "platform 1 clear of port_overhead (mm)",
+  "expected": 100.0,
+  "measured": 10774.55,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of port_reflux (mm)",
+  "expected": 100.0,
+  "measured": 9771.72,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of port_feed (mm)",
+  "expected": 100.0,
+  "measured": 4547.6,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of port_reboiler_return (mm)",
+  "expected": 100.0,
+  "measured": 1125.92,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of port_bottoms (mm)",
+  "expected": 100.0,
+  "measured": 1136.22,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of port_level_low (mm)",
+  "expected": 100.0,
+  "measured": 1022.59,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of port_level_high (mm)",
+  "expected": 100.0,
+  "measured": 1025.35,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of manway_1 (mm)",
+  "expected": 100.0,
+  "measured": 183.83,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 1 clear of manway_2 (mm)",
+  "expected": 100.0,
+  "measured": 6356.41,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_overhead (mm)",
+  "expected": 100.0,
+  "measured": 4001.91,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_reflux (mm)",
+  "expected": 100.0,
+  "measured": 3145.03,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_feed (mm)",
+  "expected": 100.0,
+  "measured": 1584.64,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_reboiler_return (mm)",
+  "expected": 100.0,
+  "measured": 6292.32,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_bottoms (mm)",
+  "expected": 100.0,
+  "measured": 6927.16,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_level_low (mm)",
+  "expected": 100.0,
+  "measured": 6705.44,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of port_level_high (mm)",
+  "expected": 100.0,
+  "measured": 5529.63,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of manway_1 (mm)",
+  "expected": 100.0,
+  "measured": 5420.75,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform 2 clear of manway_2 (mm)",
+  "expected": 100.0,
+  "measured": 183.83,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_overhead (mm)",
+  "expected": 100.0,
+  "measured": 115.86,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_reflux (mm)",
+  "expected": 100.0,
+  "measured": 1026.66,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_feed (mm)",
+  "expected": 100.0,
+  "measured": 6055.8,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_reboiler_return (mm)",
+  "expected": 100.0,
+  "measured": 11126.01,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_bottoms (mm)",
+  "expected": 100.0,
+  "measured": 11774.05,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_level_low (mm)",
+  "expected": 100.0,
+  "measured": 11605.64,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of port_level_high (mm)",
+  "expected": 100.0,
+  "measured": 10411.59,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of manway_1 (mm)",
+  "expected": 100.0,
+  "measured": 10385.29,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform clear of manway_2 (mm)",
+  "expected": 100.0,
+  "measured": 3593.6,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "top platform reaches overhead nozzle (gap <= 400)",
+  "expected": -400,
+  "measured": -115.86,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ }
+]

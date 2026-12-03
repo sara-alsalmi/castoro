@@ -1,0 +1,263 @@
+{
+ "asset": "vessel_drum",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "shell",
+   "material": "paint_cladding",
+   "stl": "shell.stl",
+   "triangles": 26854,
+   "bbox_mm": [
+    -2422.5,
+    -685.0,
+    312.5,
+    2325.86,
+    685.0,
+    2835.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "saddles",
+   "material": "paint_white",
+   "stl": "saddles.stl",
+   "triangles": 712,
+   "bbox_mm": [
+    -1240.0,
+    -616.5,
+    0.0,
+    990.0,
+    616.5,
+    1557.5
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "manway_cover",
+   "material": "paint_cladding",
+   "stl": "manway_cover.stl",
+   "triangles": 284,
+   "bbox_mm": [
+    -2521.6,
+    -349.25,
+    1550.75,
+    -2425.5,
+    349.25,
+    2249.25
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 19856,
+   "bbox_mm": [
+    -2518.61,
+    -340.21,
+    266.45,
+    2371.91,
+    340.21,
+    2887.4
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "tag_plate",
+   "material": "steel_stainless",
+   "stl": "tag_plate.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    -490.0,
+    -727.0,
+    1825.0,
+    -110.0,
+    -723.0,
+    1975.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "tag_plate",
+   "texture": {
+    "file": "tag_plate.png",
+    "center_mm": [
+     -300,
+     -725.0,
+     1900.0
+    ],
+    "size_mm": 380
+   }
+  },
+  {
+   "name": "tag_bracket",
+   "material": "steel_galvanized",
+   "stl": "tag_bracket.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    -400.0,
+    -723.0,
+    1894.0,
+    -200.0,
+    -683.0,
+    1906.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_inlet",
+   "pos_mm": [
+    -1200,
+    0,
+    2835.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_vapour_out",
+   "pos_mm": [
+    1250,
+    0,
+    2835.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_psv",
+   "pos_mm": [
+    300,
+    0,
+    2805.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_outlet",
+   "pos_mm": [
+    -500,
+    0,
+    965.0
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "port_drain",
+   "pos_mm": [
+    1100.0,
+    0,
+    312.5
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "port_level_low",
+   "pos_mm": [
+    2325.862280078796,
+    0,
+    1591.75
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_level_high",
+   "pos_mm": [
+    2325.862280078796,
+    0,
+    2208.25
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "vessel",
+  "subtype": "horizontal_drum",
+  "nps": 6,
+  "id_mm": 1200.0,
+  "tt_mm": 3600.0,
+  "insulation_mm": 75.0,
+  "boot_id_mm": 400.0,
+  "ports_nps": {
+   "port_inlet": 6,
+   "port_vapour_out": 6,
+   "port_psv": 3,
+   "port_outlet": 6,
+   "port_drain": 2,
+   "port_level_low": 2,
+   "port_level_high": 2
+  },
+  "heads": "2:1 ellipsoidal",
+  "supports": "2 saddles",
+  "origin": "floor, below the drum centre",
+  "manway": "NPS 20 Class 150 on the left head (assumption, to verify)",
+  "tag_plate": {
+   "part": "tag_plate",
+   "texture_replaceable": true
+  },
+  "detail_view": {
+   "target_mm": [
+    1100.0,
+    0,
+    915.0
+   ],
+   "distance_mm": 2800,
+   "direction": [
+    0.6,
+    -1.0,
+    0.25
+   ]
+  },
+  "assumptions": "Sizes, nozzle layout, insulation thickness and boot are nominal."
+ }
+}

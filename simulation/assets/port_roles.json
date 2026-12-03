@@ -1,0 +1,2086 @@
+{
+ "_readme": "Write simulation/assets/port_roles.json: graph port roles -> GLB port names, per asset.",
+ "roles": [
+  "suction",
+  "discharge",
+  "in",
+  "out",
+  "branch",
+  "tap",
+  "inlet",
+  "outlet",
+  "vent",
+  "drain",
+  "anchor"
+ ],
+ "selection": "first free port in roles[role]; else nearest free port by direction (ports[*].dir, glTF axes)",
+ "assets": {
+  "ball_valve_nps6": {
+   "type": "valve",
+   "subtype": "ball",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "basket_strainer_nps6": {
+   "type": "strainer",
+   "subtype": "basket_simplex",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.2794,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.2794,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "butterfly_valve_nps6": {
+   "type": "valve",
+   "subtype": "butterfly",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.027813,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.027813,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "centrifugal_pump_nps6": {
+   "type": "pump",
+   "subtype": "centrifugal",
+   "ports": {
+    "port_suction": {
+     "pos_m": [
+      -0.21735,
+      0.58,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6
+    },
+    "port_discharge": {
+     "pos_m": [
+      0.0,
+      0.97375,
+      -0.2394
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 5
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_suction"
+    ],
+    "discharge": [
+     "port_discharge"
+    ],
+    "in": [
+     "port_suction"
+    ],
+    "out": [
+     "port_discharge"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_suction"
+    ],
+    "outlet": [
+     "port_discharge"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_suction",
+     "port_discharge"
+    ]
+   }
+  },
+  "check_valve_nps6": {
+   "type": "valve",
+   "subtype": "check",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.1778,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.1778,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "column": {
+   "type": "column",
+   "subtype": "tray_column",
+   "ports": {
+    "port_overhead": {
+     "pos_m": [
+      0.0,
+      15.056,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_reflux": {
+     "pos_m": [
+      0.862,
+      13.8,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 4
+    },
+    "port_feed": {
+     "pos_m": [
+      0.862,
+      8.5,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6
+    },
+    "port_reboiler_return": {
+     "pos_m": [
+      0.862,
+      3.4,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6
+    },
+    "port_bottoms": {
+     "pos_m": [
+      0.862,
+      2.75,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6
+    },
+    "port_level_low": {
+     "pos_m": [
+      0.720533,
+      3.0,
+      -0.416
+     ],
+     "dir": [
+      0.866025,
+      0,
+      -0.5
+     ],
+     "nps": 2
+    },
+    "port_level_high": {
+     "pos_m": [
+      0.720533,
+      4.2,
+      -0.416
+     ],
+     "dir": [
+      0.866025,
+      0,
+      -0.5
+     ],
+     "nps": 2
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_bottoms"
+    ],
+    "discharge": [
+     "port_feed",
+     "port_reflux",
+     "port_reboiler_return"
+    ],
+    "in": [
+     "port_feed",
+     "port_reflux",
+     "port_reboiler_return"
+    ],
+    "out": [
+     "port_overhead",
+     "port_bottoms"
+    ],
+    "branch": [
+     "port_feed",
+     "port_reflux",
+     "port_reboiler_return",
+     "port_level_low",
+     "port_level_high"
+    ],
+    "tap": [
+     "port_level_low",
+     "port_level_high"
+    ],
+    "inlet": [
+     "port_feed",
+     "port_reflux",
+     "port_reboiler_return"
+    ],
+    "outlet": [
+     "port_overhead",
+     "port_bottoms"
+    ],
+    "vent": [
+     "port_overhead"
+    ],
+    "drain": [
+     "port_bottoms"
+    ],
+    "anchor": [
+     "port_overhead",
+     "port_reflux",
+     "port_feed",
+     "port_reboiler_return",
+     "port_bottoms",
+     "port_level_low",
+     "port_level_high"
+    ]
+   }
+  },
+  "compressor_centrifugal": {
+   "type": "compressor",
+   "subtype": "centrifugal",
+   "ports": {
+    "port_suction": {
+     "pos_m": [
+      -0.35,
+      2.12,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 12
+    },
+    "port_discharge": {
+     "pos_m": [
+      0.35,
+      2.09,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 10
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_suction"
+    ],
+    "discharge": [
+     "port_discharge"
+    ],
+    "in": [
+     "port_suction"
+    ],
+    "out": [
+     "port_discharge"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_suction"
+    ],
+    "outlet": [
+     "port_discharge"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_suction",
+     "port_discharge"
+    ]
+   }
+  },
+  "control_valve_nps6": {
+   "type": "valve",
+   "subtype": "control",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.225425,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.225425,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "elbow_90_nps6": {
+   "type": "fitting",
+   "subtype": "elbow_90_lr",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.2286,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.0,
+      0.2286,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "flange_pair_nps6": {
+   "type": "fitting",
+   "subtype": "flange_pair_wn",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.0905,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.0905,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "flange_wn_nps6": {
+   "type": "fitting",
+   "subtype": "flange_wn",
+   "ports": {
+    "port_pipe": {
+     "pos_m": [
+      -0.0921,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_mate": {
+     "pos_m": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [],
+    "discharge": [],
+    "in": [
+     "port_pipe"
+    ],
+    "out": [
+     "port_mate"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_pipe"
+    ],
+    "outlet": [
+     "port_mate"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_pipe",
+     "port_mate"
+    ]
+   }
+  },
+  "flow_meter_nps6": {
+   "type": "instrument",
+   "subtype": "flow_meter_magnetic",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.15,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.15,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "gate_valve_nps6": {
+   "type": "valve",
+   "subtype": "gate",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "generic_equipment": {
+   "type": "equipment",
+   "subtype": "generic",
+   "ports": {
+    "port_anchor_px": {
+     "pos_m": [
+      0.9,
+      0.83,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": null
+    },
+    "port_anchor_nx": {
+     "pos_m": [
+      -0.9,
+      0.83,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": null
+    },
+    "port_anchor_py": {
+     "pos_m": [
+      0.0,
+      0.83,
+      -0.55
+     ],
+     "dir": [
+      0,
+      0,
+      -1
+     ],
+     "nps": null
+    },
+    "port_anchor_ny": {
+     "pos_m": [
+      0.0,
+      0.83,
+      0.55
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "nps": null
+    },
+    "port_anchor_top": {
+     "pos_m": [
+      0.0,
+      1.48,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": null
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "discharge": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "in": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "out": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "branch": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "tap": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "inlet": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "outlet": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "vent": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "drain": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ],
+    "anchor": [
+     "port_anchor_px",
+     "port_anchor_nx",
+     "port_anchor_py",
+     "port_anchor_ny",
+     "port_anchor_top"
+    ]
+   }
+  },
+  "globe_valve_nps6": {
+   "type": "valve",
+   "subtype": "globe",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.2032,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.2032,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "heat_exchanger": {
+   "type": "heat_exchanger",
+   "subtype": "shell_and_tube",
+   "ports": {
+    "port_shell_in": {
+     "pos_m": [
+      1.8,
+      1.4548,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_shell_out": {
+     "pos_m": [
+      -1.8,
+      0.3452,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_tube_out": {
+     "pos_m": [
+      -2.75,
+      1.4348,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 4
+    },
+    "port_tube_in": {
+     "pos_m": [
+      -2.75,
+      0.3652,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 4
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_shell_out",
+     "port_tube_out"
+    ],
+    "discharge": [
+     "port_shell_in",
+     "port_tube_in"
+    ],
+    "in": [
+     "port_shell_in",
+     "port_tube_in"
+    ],
+    "out": [
+     "port_shell_out",
+     "port_tube_out"
+    ],
+    "branch": [
+     "port_shell_in",
+     "port_tube_in",
+     "port_shell_out",
+     "port_tube_out"
+    ],
+    "tap": [],
+    "inlet": [
+     "port_shell_in",
+     "port_tube_in"
+    ],
+    "outlet": [
+     "port_shell_out",
+     "port_tube_out"
+    ],
+    "vent": [],
+    "drain": [
+     "port_shell_out"
+    ],
+    "anchor": [
+     "port_shell_in",
+     "port_shell_out",
+     "port_tube_out",
+     "port_tube_in"
+    ]
+   }
+  },
+  "horizontal_tank": {
+   "type": "tank",
+   "subtype": "horizontal",
+   "ports": {
+    "port_inlet": {
+     "pos_m": [
+      -1.5,
+      2.358,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_vent": {
+     "pos_m": [
+      1.5,
+      2.308,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 2
+    },
+    "port_outlet": {
+     "pos_m": [
+      1.5,
+      0.242,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_drain": {
+     "pos_m": [
+      -1.5,
+      0.292,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 2
+    },
+    "port_level_low": {
+     "pos_m": [
+      2.635546,
+      0.85,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 2
+    },
+    "port_level_high": {
+     "pos_m": [
+      2.635546,
+      1.75,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 2
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_outlet"
+    ],
+    "discharge": [
+     "port_inlet"
+    ],
+    "in": [
+     "port_inlet"
+    ],
+    "out": [
+     "port_outlet"
+    ],
+    "branch": [
+     "port_level_low",
+     "port_level_high"
+    ],
+    "tap": [
+     "port_level_low",
+     "port_level_high"
+    ],
+    "inlet": [
+     "port_inlet"
+    ],
+    "outlet": [
+     "port_outlet"
+    ],
+    "vent": [
+     "port_vent"
+    ],
+    "drain": [
+     "port_drain",
+     "port_outlet"
+    ],
+    "anchor": [
+     "port_inlet",
+     "port_vent",
+     "port_outlet",
+     "port_drain",
+     "port_level_low",
+     "port_level_high"
+    ]
+   }
+  },
+  "inlet_outlet_nps6": {
+   "type": "inlet_outlet",
+   "subtype": "off_page",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.4905,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [],
+    "discharge": [],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_in"
+    ],
+    "branch": [
+     "port_in"
+    ],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_in"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in"
+    ]
+   }
+  },
+  "pd_pump_nps4": {
+   "type": "pump",
+   "subtype": "positive_displacement",
+   "ports": {
+    "port_suction": {
+     "pos_m": [
+      -0.67,
+      0.39,
+      0.76
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "nps": 4
+    },
+    "port_discharge": {
+     "pos_m": [
+      -0.65,
+      1.18,
+      0.76
+     ],
+     "dir": [
+      0,
+      0,
+      1
+     ],
+     "nps": 3
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_suction"
+    ],
+    "discharge": [
+     "port_discharge"
+    ],
+    "in": [
+     "port_suction"
+    ],
+    "out": [
+     "port_discharge"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_suction"
+    ],
+    "outlet": [
+     "port_discharge"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_suction",
+     "port_discharge"
+    ]
+   }
+  },
+  "pipe_nps6": {
+   "type": "pipe",
+   "subtype": "straight",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.5,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.5,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "pressure_gauge": {
+   "type": "instrument",
+   "subtype": "pressure_gauge",
+   "ports": {
+    "port_process": {
+     "pos_m": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 0.5
+    }
+   },
+   "roles": {
+    "suction": [],
+    "discharge": [],
+    "in": [
+     "port_process"
+    ],
+    "out": [],
+    "branch": [
+     "port_process"
+    ],
+    "tap": [
+     "port_process"
+    ],
+    "inlet": [
+     "port_process"
+    ],
+    "outlet": [],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_process"
+    ]
+   }
+  },
+  "pressure_transmitter": {
+   "type": "instrument",
+   "subtype": "pressure_transmitter",
+   "ports": {
+    "port_process": {
+     "pos_m": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 0.5
+    }
+   },
+   "roles": {
+    "suction": [],
+    "discharge": [],
+    "in": [
+     "port_process"
+    ],
+    "out": [],
+    "branch": [
+     "port_process"
+    ],
+    "tap": [
+     "port_process"
+    ],
+    "inlet": [
+     "port_process"
+    ],
+    "outlet": [],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_process"
+    ]
+   }
+  },
+  "psv_nps3x4": {
+   "type": "valve",
+   "subtype": "psv",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      0.0,
+      -0.155702,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 3
+    },
+    "port_out": {
+     "pos_m": [
+      0.123952,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 4
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [
+     "port_out"
+    ],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "reducer_nps6x5": {
+   "type": "fitting",
+   "subtype": "reducer_concentric",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.06985,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.06985,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 5.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "tee_nps6": {
+   "type": "fitting",
+   "subtype": "tee_equal",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.142748,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.142748,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_branch": {
+     "pos_m": [
+      0.0,
+      0.142748,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [
+     "port_branch"
+    ],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out",
+     "port_branch"
+    ]
+   }
+  },
+  "unknown_valve_nps6": {
+   "type": "valve",
+   "subtype": "unknown",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    },
+    "port_out": {
+     "pos_m": [
+      0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
+  "vertical_tank": {
+   "type": "tank",
+   "subtype": "vertical",
+   "ports": {
+    "port_inlet": {
+     "pos_m": [
+      0.2478,
+      3.851609,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_vent": {
+     "pos_m": [
+      0.0,
+      3.804,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 2
+    },
+    "port_outlet": {
+     "pos_m": [
+      0.0,
+      0.326,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_level_low": {
+     "pos_m": [
+      0.908,
+      1.2,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 2
+    },
+    "port_level_high": {
+     "pos_m": [
+      0.908,
+      3.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 2
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_outlet"
+    ],
+    "discharge": [
+     "port_inlet"
+    ],
+    "in": [
+     "port_inlet"
+    ],
+    "out": [
+     "port_outlet"
+    ],
+    "branch": [
+     "port_level_low",
+     "port_level_high"
+    ],
+    "tap": [
+     "port_level_low",
+     "port_level_high"
+    ],
+    "inlet": [
+     "port_inlet"
+    ],
+    "outlet": [
+     "port_outlet"
+    ],
+    "vent": [
+     "port_vent"
+    ],
+    "drain": [
+     "port_outlet"
+    ],
+    "anchor": [
+     "port_inlet",
+     "port_vent",
+     "port_outlet",
+     "port_level_low",
+     "port_level_high"
+    ]
+   }
+  },
+  "vessel_drum": {
+   "type": "vessel",
+   "subtype": "horizontal_drum",
+   "ports": {
+    "port_inlet": {
+     "pos_m": [
+      -1.2,
+      2.835,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_vapour_out": {
+     "pos_m": [
+      1.25,
+      2.835,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_psv": {
+     "pos_m": [
+      0.3,
+      2.805,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 3
+    },
+    "port_outlet": {
+     "pos_m": [
+      -0.5,
+      0.965,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 6
+    },
+    "port_drain": {
+     "pos_m": [
+      1.1,
+      0.3125,
+      -0.0
+     ],
+     "dir": [
+      0,
+      -1,
+      0
+     ],
+     "nps": 2
+    },
+    "port_level_low": {
+     "pos_m": [
+      2.325862,
+      1.59175,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 2
+    },
+    "port_level_high": {
+     "pos_m": [
+      2.325862,
+      2.20825,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 2
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_outlet"
+    ],
+    "discharge": [
+     "port_inlet"
+    ],
+    "in": [
+     "port_inlet"
+    ],
+    "out": [
+     "port_outlet",
+     "port_vapour_out"
+    ],
+    "branch": [
+     "port_level_low",
+     "port_level_high",
+     "port_psv"
+    ],
+    "tap": [
+     "port_level_low",
+     "port_level_high"
+    ],
+    "inlet": [
+     "port_inlet"
+    ],
+    "outlet": [
+     "port_outlet",
+     "port_vapour_out"
+    ],
+    "vent": [
+     "port_vapour_out",
+     "port_psv"
+    ],
+    "drain": [
+     "port_drain"
+    ],
+    "anchor": [
+     "port_inlet",
+     "port_vapour_out",
+     "port_psv",
+     "port_outlet",
+     "port_drain",
+     "port_level_low",
+     "port_level_high"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,269 @@
+{
+ "asset": "compressor_centrifugal",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "casing",
+   "material": "paint_light_grey",
+   "stl": "casing.stl",
+   "triangles": 10912,
+   "bbox_mm": [
+    -970.0,
+    -650.0,
+    300.0,
+    1070.0,
+    650.0,
+    2120.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_compressor",
+   "texture": null
+  },
+  {
+   "name": "gearbox",
+   "material": "paint_light_grey",
+   "stl": "gearbox.stl",
+   "triangles": 540,
+   "bbox_mm": [
+    1410.0,
+    -550.0,
+    300.0,
+    2390.0,
+    550.0,
+    1610.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_compressor",
+   "texture": null
+  },
+  {
+   "name": "shafts",
+   "material": "steel_machined",
+   "stl": "shafts.stl",
+   "triangles": 248,
+   "bbox_mm": [
+    1070.0,
+    -90.0,
+    760.0,
+    2730.0,
+    90.0,
+    1260.0
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    1200.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "coupling_guards",
+   "material": "paint_safety_yellow",
+   "stl": "coupling_guards.stl",
+   "triangles": 352,
+   "bbox_mm": [
+    1080.0,
+    -300.0,
+    849.0,
+    2670.0,
+    300.0,
+    1420.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_guard",
+   "texture": null
+  },
+  {
+   "name": "motor",
+   "material": "paint_ral5015",
+   "stl": "motor.stl",
+   "triangles": 3016,
+   "bbox_mm": [
+    2762.0,
+    -392.2,
+    450.0,
+    4051.6,
+    392.14,
+    1372.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_motor",
+   "texture": null
+  },
+  {
+   "name": "motor_details",
+   "material": "steel_machined",
+   "stl": "motor_details.stl",
+   "triangles": 628,
+   "bbox_mm": [
+    2630.0,
+    -48.0,
+    802.0,
+    3466.96,
+    168.0,
+    1306.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "lube_console",
+   "material": "paint_ral5015",
+   "stl": "lube_console.stl",
+   "triangles": 188,
+   "bbox_mm": [
+    -750.0,
+    -2000.0,
+    300.0,
+    750.0,
+    -1300.0,
+    1000.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_console",
+   "texture": null
+  },
+  {
+   "name": "lube_details",
+   "material": "steel_stainless",
+   "stl": "lube_details.stl",
+   "triangles": 744,
+   "bbox_mm": [
+    -882.0,
+    -1770.0,
+    978.0,
+    882.0,
+    -500.0,
+    1500.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "baseplate",
+   "material": "paint_dark_grey",
+   "stl": "baseplate.stl",
+   "triangles": 60,
+   "bbox_mm": [
+    -1350.0,
+    -2100.0,
+    0.0,
+    4301.6,
+    1100.0,
+    450.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 13408,
+   "bbox_mm": [
+    -674.0,
+    -602.71,
+    1125.0,
+    674.0,
+    602.71,
+    2178.75
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_suction",
+   "pos_mm": [
+    -350.0,
+    0,
+    2120.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_discharge",
+   "pos_mm": [
+    350.0,
+    0,
+    2090.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "compressor",
+  "subtype": "centrifugal",
+  "nps": 12,
+  "ports_nps": {
+   "port_suction": 12,
+   "port_discharge": 10
+  },
+  "casing": "horizontally split, 20 split-line studs",
+  "driver": "IEC 400 motor via gearbox (assumption)",
+  "origin": "floor, below the casing centre",
+  "animation": {
+   "shafts": {
+    "rotate_axis": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    1700.0
+   ],
+   "distance_mm": 3800,
+   "direction": [
+    0.6,
+    -1.0,
+    0.5
+   ]
+  },
+  "assumptions": "Package sizes typical for a mid-size process compressor; Class 150 nozzles."
+ }
+}

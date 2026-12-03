@@ -1,0 +1,290 @@
+[
+ {
+  "item": "port_shell_in NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_in NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_in NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_in NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_in NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_shell_in NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_in NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_in NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_shell_out NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_shell_out NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 flange OD",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 raised face dia",
+  "expected": 157.23,
+  "measured": 157.23,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 thickness tf",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 bore",
+  "expected": 102.26,
+  "measured": 102.26,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_tube_out NPS 4 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_out NPS 4 bolt circle",
+  "expected": 190.5,
+  "measured": 190.5,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 flange OD",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 raised face dia",
+  "expected": 157.23,
+  "measured": 157.23,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 thickness tf",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 bore",
+  "expected": 102.26,
+  "measured": 102.26,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_tube_in NPS 4 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_tube_in NPS 4 bolt circle",
+  "expected": 190.5,
+  "measured": 190.5,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "shell OD (NPS 24 pipe, B36.10)",
+  "expected": 609.6,
+  "measured": 609.6,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "girth flange studs per joint",
+  "expected": 24,
+  "measured": 24,
+  "tol": 0,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "two saddles, each one connected solid",
+  "expected": 2,
+  "measured": 2,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "shell + channel + bonnets + nozzles is one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ }
+]

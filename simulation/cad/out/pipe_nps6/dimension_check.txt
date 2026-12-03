@@ -1,0 +1,5 @@
+Dimension check: pipe_nps6
+item                                      expected  measured   ok  ref
+pipe OD (B36.10 NPS 6)                      168.27    168.27  yes  B36.10
+wall (STD)                                    7.11      7.11  yes  B36.10
+length                                     1000.00   1000.00  yes  unit length

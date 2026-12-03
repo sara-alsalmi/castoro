@@ -1,0 +1,490 @@
+[
+ {
+  "item": "port_inlet NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_inlet NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_inlet NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_inlet NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_inlet NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_inlet NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_inlet NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_inlet NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 flange OD",
+  "expected": 152.4,
+  "measured": 152.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 raised face dia",
+  "expected": 91.95,
+  "measured": 91.95,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 thickness tf",
+  "expected": 17.53,
+  "measured": 17.53,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 bore",
+  "expected": 52.5,
+  "measured": 52.5,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_vent NPS 2 bolt holes",
+  "expected": 4,
+  "measured": 4,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_vent NPS 2 bolt circle",
+  "expected": 120.65,
+  "measured": 120.65,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_outlet NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_outlet NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 flange OD",
+  "expected": 152.4,
+  "measured": 152.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 raised face dia",
+  "expected": 91.95,
+  "measured": 91.95,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 thickness tf",
+  "expected": 17.53,
+  "measured": 17.53,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 bore",
+  "expected": 52.5,
+  "measured": 52.5,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_level_low NPS 2 bolt holes",
+  "expected": 4,
+  "measured": 4,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_low NPS 2 bolt circle",
+  "expected": 120.65,
+  "measured": 120.65,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 flange OD",
+  "expected": 152.4,
+  "measured": 152.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 raised face dia",
+  "expected": 91.95,
+  "measured": 91.95,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 thickness tf",
+  "expected": 17.53,
+  "measured": 17.53,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 bore",
+  "expected": 52.5,
+  "measured": 52.5,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "port_level_high NPS 2 bolt holes",
+  "expected": 4,
+  "measured": 4,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "port_level_high NPS 2 bolt circle",
+  "expected": 120.65,
+  "measured": 120.65,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "top head depth = R/2 (2:1 ellipsoidal)",
+  "expected": 354.0,
+  "measured": 354.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "ASME VIII (2:1)"
+ },
+ {
+  "item": "shell OD (nominal)",
+  "expected": 1416.0,
+  "measured": 1416.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "legs stand on the floor (min z)",
+  "expected": 0.0,
+  "measured": 0.0,
+  "tol": 0.01,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "shell + heads + nozzles is one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "ladder side rails",
+  "expected": 2,
+  "measured": 2,
+  "tol": 0,
+  "ok": true,
+  "ref": "EN ISO 14122-4"
+ },
+ {
+  "item": "ladder rungs (300 mm pitch)",
+  "expected": 15,
+  "measured": 15,
+  "tol": 1,
+  "ok": true,
+  "ref": "EN ISO 14122-4"
+ },
+ {
+  "item": "rails extend >= 1.1 m above landing",
+  "expected": 1100,
+  "measured": 1100.0,
+  "tol": 1.0,
+  "ok": true,
+  "ref": "EN ISO 14122-4"
+ },
+ {
+  "item": "ladder azimuth away from manway (deg)",
+  "expected": 105,
+  "measured": 105.0,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "layout"
+ },
+ {
+  "item": "ladder clear of port_inlet (mm)",
+  "expected": 100.0,
+  "measured": 682.87,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder clear of port_vent (mm)",
+  "expected": 100.0,
+  "measured": 817.93,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder clear of port_outlet (mm)",
+  "expected": 100.0,
+  "measured": 721.91,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder clear of port_level_low (mm)",
+  "expected": 100.0,
+  "measured": 701.81,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder clear of port_level_high (mm)",
+  "expected": 100.0,
+  "measured": 667.81,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "ladder clear of manway (mm)",
+  "expected": 100.0,
+  "measured": 888.0,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform clear of port_inlet (mm)",
+  "expected": 100.0,
+  "measured": 102.34,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform clear of port_vent (mm)",
+  "expected": 100.0,
+  "measured": 302.6,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform clear of port_outlet (mm)",
+  "expected": 100.0,
+  "measured": 2931.58,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform clear of port_level_low (mm)",
+  "expected": 100.0,
+  "measured": 2233.9,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform clear of port_level_high (mm)",
+  "expected": 100.0,
+  "measured": 559.52,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform clear of manway (mm)",
+  "expected": 100.0,
+  "measured": 1618.69,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ },
+ {
+  "item": "platform reaches top nozzles (gap <= 400 mm)",
+  "expected": -400,
+  "measured": -102.34,
+  "tol": 0,
+  "ok": true,
+  "ref": "access rule"
+ }
+]

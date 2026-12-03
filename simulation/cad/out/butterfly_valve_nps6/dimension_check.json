@@ -1,0 +1,42 @@
+[
+ {
+  "item": "face-to-face (API 609 wafer)",
+  "expected": 55.63,
+  "measured": 55.63,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "API 609 (to verify)"
+ },
+ {
+  "item": "body clears the studs (r_body < BC/2 - hole/2)",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "bore (= pipe ID)",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "through studs",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "nuts (2 per stud)",
+  "expected": 16,
+  "measured": 16,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ }
+]

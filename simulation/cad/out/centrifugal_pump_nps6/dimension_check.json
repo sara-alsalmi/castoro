@@ -1,0 +1,258 @@
+[
+ {
+  "item": "suction NPS 6 flange OD",
+  "expected": 279.4,
+  "measured": 279.4,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 6 raised face dia",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 6 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 6 thickness tf",
+  "expected": 23.88,
+  "measured": 23.88,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 6 bore",
+  "expected": 154.05,
+  "measured": 154.05,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "suction NPS 6 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 6 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction NPS 6 bolt circle",
+  "expected": 241.3,
+  "measured": 241.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 flange OD",
+  "expected": 254.0,
+  "measured": 254.0,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 raised face dia",
+  "expected": 185.67,
+  "measured": 185.67,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 thickness tf",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 bore",
+  "expected": 128.19,
+  "measured": 128.19,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "discharge NPS 5 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 hole dia",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge NPS 5 bolt circle",
+  "expected": 215.9,
+  "measured": 215.9,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction joint studs",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "suction joint stud length",
+  "expected": 101.6,
+  "measured": 101.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5 annex"
+ },
+ {
+  "item": "suction joint nuts",
+  "expected": 16,
+  "measured": 16,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ },
+ {
+  "item": "discharge joint studs",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "discharge joint stud length",
+  "expected": 101.6,
+  "measured": 101.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5 annex"
+ },
+ {
+  "item": "discharge joint nuts",
+  "expected": 16,
+  "measured": 16,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ },
+ {
+  "item": "shaft height above baseplate (assump.)",
+  "expected": 420.0,
+  "measured": 420.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "baseplate length (assump.)",
+  "expected": 2000.0,
+  "measured": 2000.0,
+  "tol": 1.0,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "baseplate width (assump.)",
+  "expected": 800.0,
+  "measured": 800.0,
+  "tol": 1.0,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "impeller diameter (assump.)",
+  "expected": 315.0,
+  "measured": 315.0,
+  "tol": 1.0,
+  "ok": true,
+  "ref": "ISO 2858 / assumption"
+ },
+ {
+  "item": "volute spiral solid valid (1 = yes)",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "volute spiral volume / analytic (~1)",
+  "expected": 1.0,
+  "measured": 1.0,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "discharge throat solid valid (1 = yes)",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "discharge nozzle overlaps volute (1 = yes)",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "casing is one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "volute clears baseplate (gap > 0)",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ }
+]

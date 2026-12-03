@@ -1,0 +1,216 @@
+{
+ "asset": "unknown_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 6271,
+   "bbox_mm": [
+    -133.35,
+    -139.7,
+    -139.7,
+    133.35,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bonnet",
+   "material": "cast_valve_grey",
+   "stl": "bonnet.stl",
+   "triangles": 342,
+   "bbox_mm": [
+    -86.27,
+    -86.27,
+    135.56,
+    86.27,
+    86.27,
+    200.27
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "stem",
+   "material": "steel_machined",
+   "stl": "stem.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -9.24,
+    -9.24,
+    161.75,
+    9.24,
+    9.24,
+    238.78
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "handwheel",
+   "material": "paint_dark_grey",
+   "stl": "handwheel.stl",
+   "triangles": 3084,
+   "bbox_mm": [
+    -123.24,
+    -123.24,
+    184.86,
+    123.24,
+    123.24,
+    228.0
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    200.2663
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": "paint_handwheel",
+   "texture": null
+  },
+  {
+   "name": "lock_nut",
+   "material": "steel_machined",
+   "stl": "lock_nut.stl",
+   "triangles": 328,
+   "bbox_mm": [
+    -37.36,
+    -32.35,
+    228.0,
+    37.36,
+    32.35,
+    246.48
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    200.2663
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -185.75,
+    -129.8,
+    -127.34,
+    185.75,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_bonnet",
+   "material": "steel_bolting",
+   "stl": "bolting_bonnet.stl",
+   "triangles": 2528,
+   "bbox_mm": [
+    -77.74,
+    -79.41,
+    105.99,
+    77.74,
+    79.41,
+    165.14
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -133.35,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    133.35,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "unknown",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 266.7,
+  "note": "Neutral fallback for valves of unknown subtype (dark handwheel).",
+  "animation": {
+   "handwheel": {
+    "rotate_axis": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    135.6
+   ],
+   "distance_mm": 523.8,
+   "direction": [
+    0.9,
+    -1.0,
+    0.45
+   ]
+  },
+  "assumptions": "Gate-valve face-to-face (B16.10) used as the neutral default."
+ }
+}

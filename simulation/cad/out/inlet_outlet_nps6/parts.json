@@ -1,0 +1,184 @@
+{
+ "asset": "inlet_outlet_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "pipe_stub",
+   "material": "paint_pipe",
+   "stl": "pipe_stub.stl",
+   "triangles": 756,
+   "bbox_mm": [
+    -490.5,
+    -84.14,
+    -84.14,
+    -90.0,
+    84.14,
+    84.14
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "flange",
+   "material": "paint_pipe",
+   "stl": "flange.stl",
+   "triangles": 3310,
+   "bbox_mm": [
+    -90.5,
+    -139.7,
+    -139.7,
+    -1.6,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "blind_flange",
+   "material": "paint_pipe",
+   "stl": "blind_flange.stl",
+   "triangles": 2674,
+   "bbox_mm": [
+    1.6,
+    -139.7,
+    -139.7,
+    27.0,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "gasket",
+   "material": "rubber_black",
+   "stl": "gasket.stl",
+   "triangles": 336,
+   "bbox_mm": [
+    -1.6,
+    -111.12,
+    -111.12,
+    1.6,
+    111.12,
+    111.12
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 2528,
+   "bbox_mm": [
+    -50.8,
+    -129.8,
+    -127.34,
+    50.8,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "marker_plate",
+   "material": "paint_safety_yellow",
+   "stl": "marker_plate.stl",
+   "triangles": 16,
+   "bbox_mm": [
+    -440.5,
+    -4.0,
+    144.14,
+    -180.5,
+    4.0,
+    264.14
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_marker",
+   "texture": null
+  },
+  {
+   "name": "marker_bracket",
+   "material": "steel_machined",
+   "stl": "marker_bracket.stl",
+   "triangles": 284,
+   "bbox_mm": [
+    -330.5,
+    -90.14,
+    -90.14,
+    -290.5,
+    90.14,
+    144.14
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -490.5,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "inlet_outlet",
+  "subtype": "off_page",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "marker": {
+   "faces": "-Y",
+   "label_area_mm": [
+    200,
+    100
+   ],
+   "points": "+X"
+  },
+  "note": "Blank marker plate: the viewer overlays the off-page tag / destination text.",
+  "detail_view": {
+   "target_mm": [
+    -290.5,
+    0,
+    150
+   ],
+   "distance_mm": 900,
+   "direction": [
+    0.5,
+    -1.0,
+    0.45
+   ]
+  }
+ }
+}

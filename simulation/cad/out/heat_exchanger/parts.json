@@ -1,0 +1,194 @@
+{
+ "asset": "heat_exchanger",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "shell",
+   "material": "paint_light_grey",
+   "stl": "shell.stl",
+   "triangles": 22724,
+   "bbox_mm": [
+    -3152.4,
+    -407.5,
+    345.2,
+    2952.4,
+    407.5,
+    1454.8
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_body",
+   "texture": null
+  },
+  {
+   "name": "saddles",
+   "material": "paint_light_grey",
+   "stl": "saddles.stl",
+   "triangles": 704,
+   "bbox_mm": [
+    -1660.0,
+    -275.45,
+    0.0,
+    1660.0,
+    275.45,
+    747.6
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "lifting_lugs",
+   "material": "paint_safety_yellow",
+   "stl": "lifting_lugs.stl",
+   "triangles": 512,
+   "bbox_mm": [
+    -3131.2,
+    -12.5,
+    1189.8,
+    2931.2,
+    12.5,
+    1299.8
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_guard",
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 26176,
+   "bbox_mm": [
+    -2851.49,
+    -399.12,
+    292.8,
+    2577.0,
+    399.12,
+    1507.2
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "tag_plate",
+   "material": "steel_stainless",
+   "stl": "tag_plate.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    -190.0,
+    -346.8,
+    825.0,
+    190.0,
+    -342.8,
+    975.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "tag_plate",
+   "texture": {
+    "file": "tag_plate.png",
+    "center_mm": [
+     0,
+     -344.8,
+     900.0
+    ],
+    "size_mm": 380
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_shell_in",
+   "pos_mm": [
+    1800.0,
+    0,
+    1454.8
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_shell_out",
+   "pos_mm": [
+    -1800.0,
+    0,
+    345.20000000000005
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "name": "port_tube_out",
+   "pos_mm": [
+    -2750.0,
+    0,
+    1434.8
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_tube_in",
+   "pos_mm": [
+    -2750.0,
+    0,
+    365.20000000000005
+   ],
+   "dir": [
+    0,
+    0,
+    -1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "heat_exchanger",
+  "subtype": "shell_and_tube",
+  "tema": "BEM-style (removable bonnets)",
+  "nps": 6.0,
+  "shell_od_mm": 609.6,
+  "tube_length_mm": 4800.0,
+  "ports_nps": {
+   "port_shell_in": 6.0,
+   "port_shell_out": 6.0,
+   "port_tube_out": 4,
+   "port_tube_in": 4
+  },
+  "origin": "floor, below the shell centre",
+  "detail_view": {
+   "target_mm": [
+    -2750.0,
+    0,
+    900.0
+   ],
+   "distance_mm": 2600,
+   "direction": [
+    -0.5,
+    -1.0,
+    0.4
+   ]
+  },
+  "assumptions": "Shell/tube sizes, girth flange size (24 x M30) and layout are nominal."
+ }
+}

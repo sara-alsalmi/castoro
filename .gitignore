@@ -1,0 +1,24 @@
+# --- environments / tooling
+.venv/
+simulation/.venv-cad/
+node_modules/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.claude/settings.local.json
+# Windows junction to .agents/skills (would duplicate the files)
+.claude/skills/
+
+# --- data & generated outputs (CLAUDE.md: never commit data/, outputs/, *.pt, *.zip)
+data/
+outputs/
+*.pt
+*.pth
+*.zip
+*.7z
+
+# --- Blender / build intermediates
+*.blend1
+simulation/blender/bake/
+simulation/viewer/dist/
+simulation/viewer/public/assets-opt/

@@ -1,0 +1,63 @@
+Dimension check: horizontal_tank
+item                                      expected  measured   ok  ref
+port_inlet NPS 6 flange OD                  279.40    279.40  yes  B16.5
+port_inlet NPS 6 raised face dia            215.90    215.90  yes  B16.5
+port_inlet NPS 6 RF height                    1.52      1.52  yes  B16.5
+port_inlet NPS 6 thickness tf                23.88     23.88  yes  B16.5
+port_inlet NPS 6 bore                       154.05    154.05  yes  B36.10
+port_inlet NPS 6 bolt holes                   8.00      8.00  yes  B16.5
+port_inlet NPS 6 hole dia                    22.35     22.35  yes  B16.5
+port_inlet NPS 6 bolt circle                241.30    241.30  yes  B16.5
+port_vent NPS 2 flange OD                   152.40    152.40  yes  B16.5
+port_vent NPS 2 raised face dia              91.95     91.95  yes  B16.5
+port_vent NPS 2 RF height                     1.52      1.52  yes  B16.5
+port_vent NPS 2 thickness tf                 17.53     17.53  yes  B16.5
+port_vent NPS 2 bore                         52.50     52.50  yes  B36.10
+port_vent NPS 2 bolt holes                    4.00      4.00  yes  B16.5
+port_vent NPS 2 hole dia                     19.05     19.05  yes  B16.5
+port_vent NPS 2 bolt circle                 120.65    120.65  yes  B16.5
+port_outlet NPS 6 flange OD                 279.40    279.40  yes  B16.5
+port_outlet NPS 6 raised face dia           215.90    215.90  yes  B16.5
+port_outlet NPS 6 RF height                   1.52      1.52  yes  B16.5
+port_outlet NPS 6 thickness tf               23.88     23.88  yes  B16.5
+port_outlet NPS 6 bore                      154.05    154.05  yes  B36.10
+port_outlet NPS 6 bolt holes                  8.00      8.00  yes  B16.5
+port_outlet NPS 6 hole dia                   22.35     22.35  yes  B16.5
+port_outlet NPS 6 bolt circle               241.30    241.30  yes  B16.5
+port_drain NPS 2 flange OD                  152.40    152.40  yes  B16.5
+port_drain NPS 2 raised face dia             91.95     91.95  yes  B16.5
+port_drain NPS 2 RF height                    1.52      1.52  yes  B16.5
+port_drain NPS 2 thickness tf                17.53     17.53  yes  B16.5
+port_drain NPS 2 bore                        52.50     52.50  yes  B36.10
+port_drain NPS 2 bolt holes                   4.00      4.00  yes  B16.5
+port_drain NPS 2 hole dia                    19.05     19.05  yes  B16.5
+port_drain NPS 2 bolt circle                120.65    120.65  yes  B16.5
+port_level_low NPS 2 flange OD              152.40    152.40  yes  B16.5
+port_level_low NPS 2 raised face dia         91.95     91.95  yes  B16.5
+port_level_low NPS 2 RF height                1.52      1.52  yes  B16.5
+port_level_low NPS 2 thickness tf            17.53     17.53  yes  B16.5
+port_level_low NPS 2 bore                    52.50     52.50  yes  B36.10
+port_level_low NPS 2 bolt holes               4.00      4.00  yes  B16.5
+port_level_low NPS 2 hole dia                19.05     19.05  yes  B16.5
+port_level_low NPS 2 bolt circle            120.65    120.65  yes  B16.5
+port_level_high NPS 2 flange OD             152.40    152.40  yes  B16.5
+port_level_high NPS 2 raised face dia        91.95     91.95  yes  B16.5
+port_level_high NPS 2 RF height               1.52      1.52  yes  B16.5
+port_level_high NPS 2 thickness tf           17.53     17.53  yes  B16.5
+port_level_high NPS 2 bore                   52.50     52.50  yes  B36.10
+port_level_high NPS 2 bolt holes              4.00      4.00  yes  B16.5
+port_level_high NPS 2 hole dia               19.05     19.05  yes  B16.5
+port_level_high NPS 2 bolt circle           120.65    120.65  yes  B16.5
+head depth = R/2 (2:1 ellipsoidal)          404.00    404.00  yes  ASME VIII (2:1)
+tangent-to-tangent length (nominal)        4200.00   4200.00  yes  assumption
+saddle at 0.2 L from tangent line           840.00    840.00  yes  Zick practice
+saddles stand on the floor (min z)            0.00      0.00  yes  geometry
+shell + heads + nozzles is one connected solid      1.00      1.00  yes  geometry
+ladder clear of port_inlet (mm)             100.00    854.80  yes  access rule
+ladder clear of port_vent (mm)              100.00   2305.62  yes  access rule
+ladder clear of port_outlet (mm)            100.00   2240.65  yes  access rule
+ladder clear of port_drain (mm)             100.00   1011.94  yes  access rule
+ladder clear of port_level_low (mm)         100.00   3181.88  yes  access rule
+ladder clear of port_level_high (mm)        100.00   3181.88  yes  access rule
+ladder clear of manway (mm)                 100.00    882.16  yes  access rule
+two saddles, each one connected solid         2.00      2.00  yes  geometry

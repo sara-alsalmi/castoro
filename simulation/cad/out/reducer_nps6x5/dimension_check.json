@@ -1,0 +1,26 @@
+[
+ {
+  "item": "length H (B16.9)",
+  "expected": 139.7,
+  "measured": 139.7,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.9"
+ },
+ {
+  "item": "large end OD (NPS 6)",
+  "expected": 168.27,
+  "measured": 168.27,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "small end OD (NPS 5)",
+  "expected": 141.3,
+  "measured": 141.3,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ }
+]

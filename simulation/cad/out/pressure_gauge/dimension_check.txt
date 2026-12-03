@@ -1,0 +1,5 @@
+Dimension check: pressure_gauge
+item                                      expected  measured   ok  ref
+case diameter (EN 837-1 NS 100)             103.00    103.00  yes  EN 837-1 (assump.)
+tap nipple OD (NPS 1/2, B36.10)              21.34     21.34  yes  B36.10
+process connection at origin (z)              0.00      0.00  yes  contract

@@ -1,0 +1,11 @@
+Dimension check: flange_wn_nps6
+item                                      expected  measured   ok  ref
+WN flange NPS 6 flange OD                   279.40    279.40  yes  B16.5
+WN flange NPS 6 raised face dia             215.90    215.90  yes  B16.5
+WN flange NPS 6 RF height                     1.52      1.52  yes  B16.5
+WN flange NPS 6 thickness tf                 23.88     23.88  yes  B16.5
+WN flange NPS 6 bore                        154.05    154.05  yes  B36.10
+WN flange NPS 6 bolt holes                    8.00      8.00  yes  B16.5
+WN flange NPS 6 hole dia                     22.35     22.35  yes  B16.5
+WN flange NPS 6 bolt circle                 241.30    241.30  yes  B16.5
+length thru hub Y                            88.90     88.90  yes  B16.5

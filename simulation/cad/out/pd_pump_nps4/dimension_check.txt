@@ -1,0 +1,28 @@
+Dimension check: pd_pump_nps4
+item                                      expected  measured   ok  ref
+suction NPS 4 flange OD                     228.60    228.60  yes  B16.5
+suction NPS 4 raised face dia               157.23    157.23  yes  B16.5
+suction NPS 4 RF height                       1.52      1.52  yes  B16.5
+suction NPS 4 thickness tf                   22.35     22.35  yes  B16.5
+suction NPS 4 bore                          102.26    102.26  yes  B36.10
+suction NPS 4 bolt holes                      8.00      8.00  yes  B16.5
+suction NPS 4 hole dia                       19.05     19.05  yes  B16.5
+suction NPS 4 bolt circle                   190.50    190.50  yes  B16.5
+discharge NPS 3 flange OD                   190.50    190.50  yes  B16.5
+discharge NPS 3 raised face dia             127.00    127.00  yes  B16.5
+discharge NPS 3 RF height                     1.52      1.52  yes  B16.5
+discharge NPS 3 thickness tf                 22.35     22.35  yes  B16.5
+discharge NPS 3 bore                         77.93     77.93  yes  B36.10
+discharge NPS 3 bolt holes                    4.00      4.00  yes  B16.5
+discharge NPS 3 hole dia                     19.05     19.05  yes  B16.5
+discharge NPS 3 bolt circle                 152.40    152.40  yes  B16.5
+suction joint studs                           8.00      8.00  yes  B16.5
+suction joint stud length                    95.25     95.25  yes  B16.5 annex
+suction joint nuts                           16.00     16.00  yes  B18.2.2
+discharge joint studs                         4.00      4.00  yes  B16.5
+discharge joint stud length                  95.25     95.25  yes  B16.5 annex
+discharge joint nuts                          8.00      8.00  yes  B18.2.2
+plungers                                      3.00      3.00  yes  triplex
+motor shaft height = reducer input (mm)     555.00    555.00  yes  alignment
+power end + fluid end one connected solid      1.00      1.00  yes  geometry
+suction manifold above baseplate (gap > 0)      1.00      1.00  yes  geometry

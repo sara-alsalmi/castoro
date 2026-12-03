@@ -1,0 +1,32 @@
+# PROPOSED Kaggle T4 config (not run yet). Differences from default.yaml only;
+# merge as: cfg = deep_update(default.yaml, kaggle_t4.yaml).
+#
+# Time estimate (to be confirmed by the epoch-0 log on Kaggle):
+#   - data: measured locally 34-49 ms per 512 crop per core (cached GraphML);
+#     Kaggle 4 vCPU workers, assumed ~1.5x slower per core -> ~40-50 crops/s.
+#   - GPU: resnet34 U-Net, 512^2, AMP, batch 16 on a T4: ASSUMED ~20-25 crops/s
+#     (not measured) -> GPU-bound.
+#   - epoch = 10,000 train crops @ 20/s ~ 8.3 min + 1,000 val crops ~ 0.7 min ~ 9 min.
+#   - 45 epochs ~ 6.8 h worst case; early stopping usually ends sooner.
+#   - + data setup ~10 min, OPEN100 eval (1,629 tiles, sliding window) ~20 min.
+#   - time_budget_h 7.5 stops training cleanly before the ~9 h target;
+#     last.pt/best.pt are saved every epoch, so a restarted session resumes.
+run_name: kaggle_t4_v1
+
+data:
+  root: auto                    # auto-detect PID2Graph/ under /kaggle/input (notebook)
+  max_train_tiles: 10000        # 5,000 per training subset
+  max_tiles_per_diagram: 25     # Synthetic: 225 train diagrams x 25 = 5,625 >= 5,000
+  max_val_tiles: 1000
+
+augment:
+  crop: 512
+
+train:
+  epochs: 45
+  batch_size: 16                # ~8-9 GB VRAM with AMP (estimate)
+  num_workers: 4                # Kaggle: 4 vCPUs
+  amp: true
+  time_budget_h: 7.5
+  early_stopping_patience: 6
+  out_root: /kaggle/working/outputs/structure_unet

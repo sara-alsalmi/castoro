@@ -1,0 +1,226 @@
+{
+ "asset": "ball_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 6038,
+   "bbox_mm": [
+    -133.35,
+    -141.73,
+    -141.73,
+    133.35,
+    141.73,
+    177.16
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "gearbox",
+   "material": "paint_ral5015",
+   "stl": "gearbox.stl",
+   "triangles": 348,
+   "bbox_mm": [
+    -57.77,
+    -63.16,
+    177.16,
+    57.77,
+    47.76,
+    258.81
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_actuator",
+   "texture": null
+  },
+  {
+   "name": "handwheel",
+   "material": "paint_ral3000",
+   "stl": "handwheel.stl",
+   "triangles": 3084,
+   "bbox_mm": [
+    -92.43,
+    -141.73,
+    123.24,
+    92.43,
+    -103.21,
+    308.1
+   ],
+   "pivot_mm": [
+    0,
+    -120.15978,
+    215.67139999999995
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "indicator",
+   "material": "paint_safety_yellow",
+   "stl": "indicator.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    -23.11,
+    -3.85,
+    257.65,
+    23.11,
+    3.85,
+    261.5
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    177.15864999999997
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": "paint_indicator",
+   "texture": null
+  },
+  {
+   "name": "shaft",
+   "material": "steel_machined",
+   "stl": "shaft.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -5.39,
+    -123.24,
+    210.28,
+    5.39,
+    -61.62,
+    221.06
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -185.75,
+    -129.8,
+    -127.34,
+    185.75,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_body",
+   "material": "steel_bolting",
+   "stl": "bolting_body.stl",
+   "triangles": 2528,
+   "bbox_mm": [
+    21.1,
+    -129.05,
+    -127.01,
+    64.24,
+    129.05,
+    127.01
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -133.35,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    133.35,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "ball",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 266.7,
+  "pattern": "short (B16.10)",
+  "operator": "worm gearbox",
+  "state_modelled": "open",
+  "animation": {
+   "indicator": {
+    "rotate_axis": [
+     0,
+     0,
+     1
+    ],
+    "angle_deg_open_to_closed": 90
+   },
+   "handwheel": {
+    "rotate_axis": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    -46.2,
+    215.7
+   ],
+   "distance_mm": 523.8,
+   "direction": [
+    0.6,
+    -1.0,
+    0.45
+   ]
+  },
+  "assumptions": "Body and gear operator proportions scaled from the bore."
+ }
+}

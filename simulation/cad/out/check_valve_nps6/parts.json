@@ -1,0 +1,135 @@
+{
+ "asset": "check_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 5724,
+   "bbox_mm": [
+    -177.8,
+    -139.7,
+    -139.7,
+    177.8,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "cover",
+   "material": "cast_valve_grey",
+   "stl": "cover.stl",
+   "triangles": 588,
+   "bbox_mm": [
+    -132.48,
+    -120.16,
+    95.51,
+    132.48,
+    120.16,
+    141.73
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -230.2,
+    -129.8,
+    -127.34,
+    230.2,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_cover",
+   "material": "steel_bolting",
+   "stl": "bolting_cover.stl",
+   "triangles": 3160,
+   "bbox_mm": [
+    -128.17,
+    -123.79,
+    58.54,
+    128.17,
+    123.79,
+    132.48
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -177.79999999999998,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    177.79999999999998,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "check",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 355.6,
+  "flow_direction": "+X (port_in -> port_out, cast arrow)",
+  "detail_view": {
+   "target_mm": [
+    0,
+    101.7,
+    0
+   ],
+   "distance_mm": 493.0,
+   "direction": [
+    0.5,
+    1.0,
+    0.35
+   ]
+  },
+  "assumptions": "Body/cover proportions scaled from the bore (not standardised).",
+  "joint_bolting": "Studs and both nuts of each end joint included."
+ }
+}

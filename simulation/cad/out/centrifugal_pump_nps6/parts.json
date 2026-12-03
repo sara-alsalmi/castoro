@@ -1,0 +1,292 @@
+{
+ "asset": "centrifugal_pump_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "casing",
+   "material": "paint_ral5015",
+   "stl": "casing.stl",
+   "triangles": 29452,
+   "bbox_mm": [
+    -217.35,
+    -258.74,
+    160.0,
+    127.0,
+    366.4,
+    973.75
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "bearing_frame",
+   "material": "paint_ral5015",
+   "stl": "bearing_frame.stl",
+   "triangles": 1216,
+   "bbox_mm": [
+    44.1,
+    -189.0,
+    160.0,
+    332.32,
+    189.0,
+    769.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "impeller",
+   "material": "bronze_cast",
+   "stl": "impeller.stl",
+   "triangles": 848,
+   "bbox_mm": [
+    -47.25,
+    -157.5,
+    422.5,
+    25.2,
+    157.5,
+    737.5
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    580.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "coupling",
+   "material": "steel_machined",
+   "stl": "coupling.stl",
+   "triangles": 572,
+   "bbox_mm": [
+    330.75,
+    -51.98,
+    528.02,
+    448.88,
+    51.98,
+    631.98
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "coupling_guard",
+   "material": "paint_safety_yellow",
+   "stl": "coupling_guard.stl",
+   "triangles": 188,
+   "bbox_mm": [
+    343.35,
+    -78.75,
+    160.0,
+    475.73,
+    78.75,
+    658.75
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "motor",
+   "material": "paint_ral5015",
+   "stl": "motor.stl",
+   "triangles": 3016,
+   "bbox_mm": [
+    498.88,
+    -245.13,
+    330.0,
+    1304.88,
+    245.08,
+    906.25
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_motor",
+   "texture": null
+  },
+  {
+   "name": "motor_details",
+   "material": "steel_machined",
+   "stl": "motor_details.stl",
+   "triangles": 628,
+   "bbox_mm": [
+    416.38,
+    -30.0,
+    550.0,
+    939.47,
+    105.0,
+    865.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "baseplate",
+   "material": "paint_dark_grey",
+   "stl": "baseplate.stl",
+   "triangles": 144,
+   "bbox_mm": [
+    -440.0,
+    -400.0,
+    0.0,
+    1560.0,
+    400.0,
+    330.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_anchor",
+   "material": "steel_bolting",
+   "stl": "bolting_anchor.stl",
+   "triangles": 1728,
+   "bbox_mm": [
+    -376.0,
+    -356.0,
+    140.0,
+    1496.0,
+    356.0,
+    230.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_casing",
+   "material": "steel_bolting",
+   "stl": "bolting_casing.stl",
+   "triangles": 2688,
+   "bbox_mm": [
+    47.56,
+    -185.98,
+    396.11,
+    82.22,
+    185.98,
+    763.89
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_nozzles",
+   "material": "steel_bolting",
+   "stl": "bolting_nozzles.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -269.75,
+    -129.8,
+    452.66,
+    115.61,
+    357.46,
+    1026.15
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_suction",
+   "pos_mm": [
+    -217.35,
+    0.0,
+    580.0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_discharge",
+   "pos_mm": [
+    0.0,
+    239.39999999999998,
+    973.75
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "pump",
+  "subtype": "centrifugal",
+  "nps": 6.0,
+  "iso2858": "150-125-315",
+  "suction_nps": 6,
+  "discharge_nps": 5,
+  "ports_nps": {
+   "port_suction": 6,
+   "port_discharge": 5
+  },
+  "impeller_dia_mm": 315.0,
+  "motor": "IEC 250M 55.0 kW (assumption)",
+  "origin": "floor level, below the impeller centre",
+  "animation": {
+   "impeller": {
+    "rotate_axis": [
+     1,
+     0,
+     0
+    ],
+    "rpm": 1480
+   }
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    31.5,
+    580.0
+   ],
+   "distance_mm": 1071.0,
+   "direction": [
+    -0.9,
+    -1.0,
+    0.45
+   ]
+  },
+  "assumptions": "Pump/motor/baseplate sizes from the pump_end_suction assumption table; shapes proportional."
+ }
+}

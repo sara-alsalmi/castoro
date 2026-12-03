@@ -1,0 +1,251 @@
+{
+ "asset": "generic_equipment",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "enclosure",
+   "material": "paint_enclosure",
+   "stl": "enclosure.stl",
+   "triangles": 1260,
+   "bbox_mm": [
+    -900.0,
+    -550.0,
+    180.0,
+    900.0,
+    550.0,
+    1480.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "door",
+   "material": "paint_enclosure",
+   "stl": "door.stl",
+   "triangles": 188,
+   "bbox_mm": [
+    220.0,
+    -556.0,
+    290.0,
+    840.0,
+    -550.0,
+    1290.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "louvres",
+   "material": "paint_dark_grey",
+   "stl": "louvres.stl",
+   "triangles": 216,
+   "bbox_mm": [
+    -904.26,
+    -297.5,
+    641.83,
+    904.26,
+    297.5,
+    1148.17
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_trim",
+   "texture": null
+  },
+  {
+   "name": "skid",
+   "material": "paint_dark_grey",
+   "stl": "skid.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -1000.0,
+    -600.0,
+    0.0,
+    1000.0,
+    600.0,
+    180.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "lifting_eyes",
+   "material": "paint_safety_yellow",
+   "stl": "lifting_eyes.stl",
+   "triangles": 1024,
+   "bbox_mm": [
+    -925.0,
+    -614.0,
+    95.0,
+    925.0,
+    614.0,
+    185.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_guard",
+   "texture": null
+  },
+  {
+   "name": "hardware",
+   "material": "steel_stainless",
+   "stl": "hardware.stl",
+   "triangles": 1316,
+   "bbox_mm": [
+    -790.0,
+    -591.0,
+    425.0,
+    850.0,
+    408.0,
+    1545.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "tag_plate",
+   "material": "steel_stainless",
+   "stl": "tag_plate.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    -670.0,
+    -555.0,
+    1145.0,
+    -290.0,
+    -551.0,
+    1295.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "tag_plate",
+   "texture": {
+    "file": "tag_plate.png",
+    "center_mm": [
+     -480.0,
+     -553.0,
+     1220.0
+    ],
+    "size_mm": 380
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_anchor_px",
+   "pos_mm": [
+    900.0,
+    0,
+    830.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_anchor_nx",
+   "pos_mm": [
+    -900.0,
+    0,
+    830.0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_anchor_py",
+   "pos_mm": [
+    0,
+    550.0,
+    830.0
+   ],
+   "dir": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "port_anchor_ny",
+   "pos_mm": [
+    0,
+    -550.0,
+    830.0
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "port_anchor_top",
+   "pos_mm": [
+    0,
+    0,
+    1480.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "equipment",
+  "subtype": "generic",
+  "nps": null,
+  "size_mm": [
+   2000.0,
+   1200.0,
+   1480.0
+  ],
+  "origin": "floor level, skid centre",
+  "anchors": "port_* names are face anchors (no fixed nozzles): connect pipes to the nearest face",
+  "scaling": "uniform safe; non-uniform up to about +-50 %",
+  "tag_plate": {
+   "part": "tag_plate",
+   "texture_replaceable": true,
+   "size_mm": [
+    380,
+    150
+   ]
+  },
+  "detail_view": {
+   "target_mm": [
+    -480.0,
+    -550.0,
+    1220.0
+   ],
+   "distance_mm": 1300,
+   "direction": [
+    0.3,
+    -1.0,
+    0.3
+   ]
+  },
+  "assumptions": "Nominal size and styling; represents any unclassified equipment."
+ }
+}

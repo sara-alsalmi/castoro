@@ -1,0 +1,76 @@
+{
+ "asset": "pipe_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "pipe",
+   "material": "paint_pipe",
+   "stl": "pipe.stl",
+   "triangles": 756,
+   "bbox_mm": [
+    -500.0,
+    -84.14,
+    -84.14,
+    500.0,
+    84.14,
+    84.14
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -500.0,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    500.0,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "pipe",
+  "subtype": "straight",
+  "nps": 6.0,
+  "schedule": "STD",
+  "length_mm": 1000.0,
+  "note": "Unit length: the viewer may scale along X or repeat it for longer runs.",
+  "detail_view": {
+   "target_mm": [
+    500.0,
+    0,
+    0
+   ],
+   "distance_mm": 673.0999999999999,
+   "direction": [
+    1.0,
+    -0.8,
+    0.5
+   ]
+  }
+ }
+}

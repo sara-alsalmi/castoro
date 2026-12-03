@@ -1,0 +1,86 @@
+Dimension check: column
+item                                      expected  measured   ok  ref
+port_overhead NPS 6 flange OD               279.40    279.40  yes  B16.5
+port_overhead NPS 6 raised face dia         215.90    215.90  yes  B16.5
+port_overhead NPS 6 RF height                 1.52      1.52  yes  B16.5
+port_overhead NPS 6 thickness tf             23.88     23.88  yes  B16.5
+port_overhead NPS 6 bore                    154.05    154.05  yes  B36.10
+port_overhead NPS 6 bolt holes                8.00      8.00  yes  B16.5
+port_overhead NPS 6 hole dia                 22.35     22.35  yes  B16.5
+port_overhead NPS 6 bolt circle             241.30    241.30  yes  B16.5
+port_reflux NPS 4 flange OD                 228.60    228.60  yes  B16.5
+port_reflux NPS 4 raised face dia           157.23    157.23  yes  B16.5
+port_reflux NPS 4 RF height                   1.52      1.52  yes  B16.5
+port_reflux NPS 4 thickness tf               22.35     22.35  yes  B16.5
+port_reflux NPS 4 bore                      102.26    102.26  yes  B36.10
+port_reflux NPS 4 bolt holes                  8.00      8.00  yes  B16.5
+port_reflux NPS 4 hole dia                   19.05     19.05  yes  B16.5
+port_reflux NPS 4 bolt circle               190.50    190.50  yes  B16.5
+port_feed NPS 6 flange OD                   279.40    279.40  yes  B16.5
+port_feed NPS 6 raised face dia             215.90    215.90  yes  B16.5
+port_feed NPS 6 RF height                     1.52      1.52  yes  B16.5
+port_feed NPS 6 thickness tf                 23.88     23.88  yes  B16.5
+port_feed NPS 6 bore                        154.05    154.05  yes  B36.10
+port_feed NPS 6 bolt holes                    8.00      8.00  yes  B16.5
+port_feed NPS 6 hole dia                     22.35     22.35  yes  B16.5
+port_feed NPS 6 bolt circle                 241.30    241.30  yes  B16.5
+port_reboiler_return NPS 6 flange OD        279.40    279.40  yes  B16.5
+port_reboiler_return NPS 6 raised face dia    215.90    215.90  yes  B16.5
+port_reboiler_return NPS 6 RF height          1.52      1.52  yes  B16.5
+port_reboiler_return NPS 6 thickness tf      23.88     23.88  yes  B16.5
+port_reboiler_return NPS 6 bore             154.05    154.05  yes  B36.10
+port_reboiler_return NPS 6 bolt holes         8.00      8.00  yes  B16.5
+port_reboiler_return NPS 6 hole dia          22.35     22.35  yes  B16.5
+port_reboiler_return NPS 6 bolt circle      241.30    241.30  yes  B16.5
+port_bottoms NPS 6 flange OD                279.40    279.40  yes  B16.5
+port_bottoms NPS 6 raised face dia          215.90    215.90  yes  B16.5
+port_bottoms NPS 6 RF height                  1.52      1.52  yes  B16.5
+port_bottoms NPS 6 thickness tf              23.88     23.88  yes  B16.5
+port_bottoms NPS 6 bore                     154.05    154.05  yes  B36.10
+port_bottoms NPS 6 bolt holes                 8.00      8.00  yes  B16.5
+port_bottoms NPS 6 hole dia                  22.35     22.35  yes  B16.5
+port_bottoms NPS 6 bolt circle              241.30    241.30  yes  B16.5
+top head depth = R/2 (2:1 ellipsoidal)      306.00    306.00  yes  ASME VIII (2:1)
+skirt height (nominal)                     2500.00   2500.00  yes  assumption
+shell + heads + nozzles + manways is one connected solid      1.00      1.00  yes  geometry
+ladder + cage clear of port_overhead (mm)    100.00    711.01  yes  access rule
+ladder + cage clear of port_reflux (mm)     100.00    995.06  yes  access rule
+ladder + cage clear of port_feed (mm)       100.00   1001.22  yes  access rule
+ladder + cage clear of port_reboiler_return (mm)    100.00   1113.18  yes  access rule
+ladder + cage clear of port_bottoms (mm)    100.00    963.93  yes  access rule
+ladder + cage clear of port_level_low (mm)    100.00   1180.52  yes  access rule
+ladder + cage clear of port_level_high (mm)    100.00   1226.23  yes  access rule
+ladder + cage clear of manway_1 (mm)        100.00    106.01  yes  access rule
+ladder + cage clear of manway_2 (mm)        100.00    106.01  yes  access rule
+ladder side rails found                       2.00      2.00  yes  geometry
+cage hoops touching both ladder rails         9.00      9.00  yes  EN ISO 14122-4
+cage encloses ladder centreline + climbing space      1.00      1.00  yes  EN ISO 14122-4
+cage depth from ladder (mm, 650-800)        700.00    660.00  yes  EN ISO 14122-4
+platform 1 clear of port_overhead (mm)      100.00  10774.55  yes  access rule
+platform 1 clear of port_reflux (mm)        100.00   9771.72  yes  access rule
+platform 1 clear of port_feed (mm)          100.00   4547.60  yes  access rule
+platform 1 clear of port_reboiler_return (mm)    100.00   1125.92  yes  access rule
+platform 1 clear of port_bottoms (mm)       100.00   1136.22  yes  access rule
+platform 1 clear of port_level_low (mm)     100.00   1022.59  yes  access rule
+platform 1 clear of port_level_high (mm)    100.00   1025.35  yes  access rule
+platform 1 clear of manway_1 (mm)           100.00    183.83  yes  access rule
+platform 1 clear of manway_2 (mm)           100.00   6356.41  yes  access rule
+platform 2 clear of port_overhead (mm)      100.00   4001.91  yes  access rule
+platform 2 clear of port_reflux (mm)        100.00   3145.03  yes  access rule
+platform 2 clear of port_feed (mm)          100.00   1584.64  yes  access rule
+platform 2 clear of port_reboiler_return (mm)    100.00   6292.32  yes  access rule
+platform 2 clear of port_bottoms (mm)       100.00   6927.16  yes  access rule
+platform 2 clear of port_level_low (mm)     100.00   6705.44  yes  access rule
+platform 2 clear of port_level_high (mm)    100.00   5529.63  yes  access rule
+platform 2 clear of manway_1 (mm)           100.00   5420.75  yes  access rule
+platform 2 clear of manway_2 (mm)           100.00    183.83  yes  access rule
+top platform clear of port_overhead (mm)    100.00    115.86  yes  access rule
+top platform clear of port_reflux (mm)      100.00   1026.66  yes  access rule
+top platform clear of port_feed (mm)        100.00   6055.80  yes  access rule
+top platform clear of port_reboiler_return (mm)    100.00  11126.01  yes  access rule
+top platform clear of port_bottoms (mm)     100.00  11774.05  yes  access rule
+top platform clear of port_level_low (mm)    100.00  11605.64  yes  access rule
+top platform clear of port_level_high (mm)    100.00  10411.59  yes  access rule
+top platform clear of manway_1 (mm)         100.00  10385.29  yes  access rule
+top platform clear of manway_2 (mm)         100.00   3593.60  yes  access rule
+top platform reaches overhead nozzle (gap <= 400)   -400.00   -115.86  yes  access rule

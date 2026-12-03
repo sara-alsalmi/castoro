@@ -1,0 +1,16 @@
+Dimension check: flange_pair_nps6
+item                                      expected  measured   ok  ref
+flange A NPS 6 flange OD                    279.40    279.40  yes  B16.5
+flange A NPS 6 raised face dia              215.90    215.90  yes  B16.5
+flange A NPS 6 RF height                      1.52      1.52  yes  B16.5
+flange A NPS 6 thickness tf                  23.88     23.88  yes  B16.5
+flange A NPS 6 bore                         154.05    154.05  yes  B36.10
+flange A NPS 6 bolt holes                     8.00      8.00  yes  B16.5
+flange A NPS 6 hole dia                      22.35     22.35  yes  B16.5
+flange A NPS 6 bolt circle                  241.30    241.30  yes  B16.5
+flange A length thru hub Y                   88.90     88.90  yes  B16.5
+weld end OD = pipe OD                       168.27    168.27  yes  B16.5
+gasket OD (B16.21)                          222.25    222.25  yes  B16.21 (to verify)
+joint studs                                   8.00      8.00  yes  B16.5
+joint stud length                           101.60    101.60  yes  B16.5 annex
+joint nuts                                   16.00     16.00  yes  B18.2.2

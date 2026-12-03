@@ -1,0 +1,84 @@
+# Structure U-Net — default config
+run_name: default
+seed: 42
+smoke_test: false            # true: ~50 tiles, 1 epoch, small crops, CPU
+
+data:
+  root: data/PID2Graph       # local sample; on Kaggle auto-detected under /kaggle/input
+  train_subsets: ["PID2Graph Synthetic", "Dataset PID"]
+  val_fraction: 0.10         # of diagrams, per training subset (seed 42)
+  test_subset: "PID2Graph OPEN100"   # test only — never train/tune/threshold on it
+  max_train_tiles: 5000      # stratified: equal share per training subset
+  max_tiles_per_diagram: 20
+  max_val_tiles: 1000
+  cache_graphml: true        # parsed GraphML kept in RAM
+
+masks:
+  qa_dir: data/masks         # PNG masks for local QA only (never written on Kaggle)
+  # GT line width = median stroke width per subset (dataset_stats.json, 60 tiles each)
+  line_thickness: {"PID2Graph Synthetic": 6, "Dataset PID": 5, "PID2Graph OPEN100": 8, default: 5}
+  point_sigma: 3.0
+  point_labels: [connector, crossing]   # border_node excluded
+  symbol_labels: [valve, instrumentation, general, tank, arrow, inlet/outlet, pump]
+  ignore_labels: [background]
+  clip_at_symbols: true
+  extend_border_nodes: true
+  border_snap_px: 30
+
+augment:
+  crop: 512
+  scale: [0.7, 1.3]          # Synthetic 2000px vs OPEN100 1500px tiles
+  focus_p: 0.7               # crops centred on a GT node or edge point; rest uniform
+  brightness_contrast: 0.2
+  blur_p: 0.2
+  jpeg_p: 0.3
+
+model:
+  encoder: resnet34
+  encoder_weights: imagenet
+  decoder_channels: [256, 128, 64, 32, 16]
+  symbol_bias: -3.728          # log-odds of symbol pixel prior 0.0235 (train subsets, dataset_stats.json)
+
+loss:
+  weights: {lines: 1.0, points: 1.0, symbols: 0.5}
+  # [background, solid, non-solid]: inverse-sqrt pixel frequency, mean-normalised,
+  # train subsets only (Synthetic + Dataset PID); from outputs/inspection/dataset_stats.json
+  line_class_weights: [0.063, 0.86, 2.077]
+  focal_alpha: 2.0           # penalty-reduced focal loss (CenterNet) for the heatmap
+  focal_beta: 4.0
+
+train:
+  epochs: 40
+  batch_size: 8
+  num_workers: 4
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  warmup_max_steps: 500        # warmup = min(500, 5% of total steps)
+  warmup_frac: 0.05
+  early_stopping_patience: 6   # on val mean line tolerant F1 (3 px); IoU secondary
+  amp: true                    # used only on CUDA
+  time_budget_h: 0             # 0 = unlimited; stop before an epoch would exceed it
+  out_root: outputs/structure_unet
+
+eval:
+  window: 512
+  overlap: 64
+  point_threshold: 0.5         # fixed a priori (never tuned on OPEN100)
+  symbol_threshold: 0.5
+  point_match_px: 5
+  line_tol_px: 3
+  box_cover: 0.5               # GT box recalled if >= 50% of its area is predicted symbol
+  n_panels: 6
+  baseline:                    # Otsu + long H/V opening + probabilistic Hough
+    kernel_len: 40
+    hough_threshold: 30
+    min_line_length: 40
+    max_line_gap: 5
+
+smoke:
+  tiles: 50
+  val_tiles: 10
+  epochs: 1
+  crop: 256
+  batch_size: 4
+  num_workers: 0

@@ -1,0 +1,42 @@
+[
+ {
+  "item": "enclosure length (nominal)",
+  "expected": 1800.0,
+  "measured": 1800.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "enclosure width (nominal)",
+  "expected": 1100.0,
+  "measured": 1100.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "overall height (nominal)",
+  "expected": 1480.0,
+  "measured": 1480.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "assumption"
+ },
+ {
+  "item": "enclosure is one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ },
+ {
+  "item": "skid is one connected solid",
+  "expected": 1,
+  "measured": 1,
+  "tol": 0,
+  "ok": true,
+  "ref": "geometry"
+ }
+]

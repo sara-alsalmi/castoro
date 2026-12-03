@@ -1,0 +1,26 @@
+[
+ {
+  "item": "pipe OD (B36.10 NPS 6)",
+  "expected": 168.27,
+  "measured": 168.27,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "wall (STD)",
+  "expected": 7.11,
+  "measured": 7.11,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "length",
+  "expected": 1000.0,
+  "measured": 1000.0,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "unit length"
+ }
+]

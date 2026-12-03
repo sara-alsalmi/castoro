@@ -1,0 +1,38 @@
+Dimension check: heat_exchanger
+item                                      expected  measured   ok  ref
+port_shell_in NPS 6 flange OD               279.40    279.40  yes  B16.5
+port_shell_in NPS 6 raised face dia         215.90    215.90  yes  B16.5
+port_shell_in NPS 6 RF height                 1.52      1.52  yes  B16.5
+port_shell_in NPS 6 thickness tf             23.88     23.88  yes  B16.5
+port_shell_in NPS 6 bore                    154.05    154.05  yes  B36.10
+port_shell_in NPS 6 bolt holes                8.00      8.00  yes  B16.5
+port_shell_in NPS 6 hole dia                 22.35     22.35  yes  B16.5
+port_shell_in NPS 6 bolt circle             241.30    241.30  yes  B16.5
+port_shell_out NPS 6 flange OD              279.40    279.40  yes  B16.5
+port_shell_out NPS 6 raised face dia        215.90    215.90  yes  B16.5
+port_shell_out NPS 6 RF height                1.52      1.52  yes  B16.5
+port_shell_out NPS 6 thickness tf            23.88     23.88  yes  B16.5
+port_shell_out NPS 6 bore                   154.05    154.05  yes  B36.10
+port_shell_out NPS 6 bolt holes               8.00      8.00  yes  B16.5
+port_shell_out NPS 6 hole dia                22.35     22.35  yes  B16.5
+port_shell_out NPS 6 bolt circle            241.30    241.30  yes  B16.5
+port_tube_out NPS 4 flange OD               228.60    228.60  yes  B16.5
+port_tube_out NPS 4 raised face dia         157.23    157.23  yes  B16.5
+port_tube_out NPS 4 RF height                 1.52      1.52  yes  B16.5
+port_tube_out NPS 4 thickness tf             22.35     22.35  yes  B16.5
+port_tube_out NPS 4 bore                    102.26    102.26  yes  B36.10
+port_tube_out NPS 4 bolt holes                8.00      8.00  yes  B16.5
+port_tube_out NPS 4 hole dia                 19.05     19.05  yes  B16.5
+port_tube_out NPS 4 bolt circle             190.50    190.50  yes  B16.5
+port_tube_in NPS 4 flange OD                228.60    228.60  yes  B16.5
+port_tube_in NPS 4 raised face dia          157.23    157.23  yes  B16.5
+port_tube_in NPS 4 RF height                  1.52      1.52  yes  B16.5
+port_tube_in NPS 4 thickness tf              22.35     22.35  yes  B16.5
+port_tube_in NPS 4 bore                     102.26    102.26  yes  B36.10
+port_tube_in NPS 4 bolt holes                 8.00      8.00  yes  B16.5
+port_tube_in NPS 4 hole dia                  19.05     19.05  yes  B16.5
+port_tube_in NPS 4 bolt circle              190.50    190.50  yes  B16.5
+shell OD (NPS 24 pipe, B36.10)              609.60    609.60  yes  B36.10
+girth flange studs per joint                 24.00     24.00  yes  assumption
+two saddles, each one connected solid         2.00      2.00  yes  geometry
+shell + channel + bonnets + nozzles is one connected solid      1.00      1.00  yes  geometry

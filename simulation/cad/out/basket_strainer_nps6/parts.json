@@ -1,0 +1,153 @@
+{
+ "asset": "basket_strainer_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 8056,
+   "bbox_mm": [
+    -279.4,
+    -200.27,
+    -308.87,
+    279.4,
+    200.27,
+    177.16
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "cover",
+   "material": "cast_valve_grey",
+   "stl": "cover.stl",
+   "triangles": 1342,
+   "bbox_mm": [
+    -200.27,
+    -200.27,
+    177.16,
+    200.27,
+    200.27,
+    264.39
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "hardware",
+   "material": "steel_machined",
+   "stl": "hardware.stl",
+   "triangles": 720,
+   "bbox_mm": [
+    -208.1,
+    -112.96,
+    -319.66,
+    208.1,
+    16.01,
+    289.04
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -331.8,
+    -129.8,
+    -127.34,
+    331.8,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_cover",
+   "material": "steel_bolting",
+   "stl": "bolting_cover.stl",
+   "triangles": 3792,
+   "bbox_mm": [
+    -191.72,
+    -193.75,
+    144.81,
+    191.72,
+    193.75,
+    209.51
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -279.4,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    279.4,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "strainer",
+  "subtype": "basket_simplex",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 558.8,
+  "flow_direction": "+X",
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    177.2
+   ],
+   "distance_mm": 616.2,
+   "direction": [
+    0.8,
+    -1.0,
+    0.6
+   ]
+  },
+  "assumptions": "Face-to-face (22 in) and chamber size from typical catalogues."
+ }
+}

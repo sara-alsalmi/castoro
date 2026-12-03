@@ -1,0 +1,7 @@
+Dimension check: butterfly_valve_nps6
+item                                      expected  measured   ok  ref
+face-to-face (API 609 wafer)                 55.63     55.63  yes  API 609 (to verify)
+body clears the studs (r_body < BC/2 - hole/2)      1.00      1.00  yes  geometry
+bore (= pipe ID)                            154.05    154.05  yes  B36.10
+through studs                                 8.00      8.00  yes  B16.5
+nuts (2 per stud)                            16.00     16.00  yes  B18.2.2

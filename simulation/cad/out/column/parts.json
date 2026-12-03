@@ -1,0 +1,281 @@
+{
+ "asset": "column",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "shell",
+   "material": "paint_white",
+   "stl": "shell.stl",
+   "triangles": 26816,
+   "bbox_mm": [
+    -912.0,
+    -612.0,
+    2194.0,
+    862.0,
+    612.0,
+    15056.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "skirt",
+   "material": "paint_white",
+   "stl": "skirt.stl",
+   "triangles": 2640,
+   "bbox_mm": [
+    -732.0,
+    -732.0,
+    0.0,
+    732.0,
+    732.0,
+    2500.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "manway_covers",
+   "material": "paint_white",
+   "stl": "manway_covers.stl",
+   "triangles": 568,
+   "bbox_mm": [
+    -1011.1,
+    -349.25,
+    3550.75,
+    -915.0,
+    349.25,
+    11049.25
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "ladder",
+   "material": "steel_galvanized",
+   "stl": "ladder.stl",
+   "triangles": 7024,
+   "bbox_mm": [
+    -1186.15,
+    -1186.15,
+    0.0,
+    -252.44,
+    -252.44,
+    15966.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "platforms",
+   "material": "steel_galvanized",
+   "stl": "platforms.stl",
+   "triangles": 3896,
+   "bbox_mm": [
+    -1801.38,
+    -1095.44,
+    2870.0,
+    338.2,
+    1169.79,
+    15983.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 29600,
+   "bbox_mm": [
+    -1008.11,
+    -340.21,
+    2622.66,
+    914.4,
+    484.09,
+    15108.4
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "tag_plate",
+   "material": "steel_stainless",
+   "stl": "tag_plate.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    -190.0,
+    -654.0,
+    2725.0,
+    190.0,
+    -650.0,
+    2875.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "tag_plate",
+   "texture": {
+    "file": "tag_plate.png",
+    "center_mm": [
+     0,
+     -652.0,
+     2800.0
+    ],
+    "size_mm": 380
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_overhead",
+   "pos_mm": [
+    0,
+    0,
+    15056.0
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "port_reflux",
+   "pos_mm": [
+    862.0,
+    0,
+    13800.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_feed",
+   "pos_mm": [
+    862.0,
+    0,
+    8500.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_reboiler_return",
+   "pos_mm": [
+    862.0,
+    0,
+    3400.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_bottoms",
+   "pos_mm": [
+    862.0,
+    0,
+    2750.0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_level_low",
+   "pos_mm": [
+    720.533135948653,
+    415.99999999999994,
+    3000.0
+   ],
+   "dir": [
+    0.8660254037844387,
+    0.49999999999999994,
+    0
+   ]
+  },
+  {
+   "name": "port_level_high",
+   "pos_mm": [
+    720.533135948653,
+    415.99999999999994,
+    4200.0
+   ],
+   "dir": [
+    0.8660254037844387,
+    0.49999999999999994,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "column",
+  "subtype": "tray_column",
+  "nps": 6,
+  "id_mm": 1200.0,
+  "tt_mm": 12000.0,
+  "skirt_mm": 2500.0,
+  "ports_nps": {
+   "port_overhead": 6,
+   "port_reflux": 4,
+   "port_feed": 6,
+   "port_reboiler_return": 6,
+   "port_bottoms": 6,
+   "port_level_low": 2,
+   "port_level_high": 2
+  },
+  "heads": "2:1 ellipsoidal",
+  "access": "caged ladder at 225 deg, platforms at both manways, top platform",
+  "origin": "floor, column axis",
+  "manway": "2 x NPS 20 Class 150 at 180 deg (assumption)",
+  "tag_plate": {
+   "part": "tag_plate",
+   "texture_replaceable": true
+  },
+  "detail_view": {
+   "target_mm": [
+    -612.0,
+    0,
+    10500.0
+   ],
+   "distance_mm": 4200,
+   "direction": [
+    -0.6,
+    -1.0,
+    0.2
+   ]
+  },
+  "assumptions": "Size, nozzle elevations and platform layout are nominal."
+ }
+}

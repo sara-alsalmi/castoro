@@ -1,0 +1,9 @@
+# Store 3D / image assets byte-exact (no line-ending conversion)
+*.glb  binary
+*.gltf -text
+*.stl  binary
+*.step -text
+*.png  binary
+*.jpg  binary
+*.exr  binary
+*.npy  binary

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "skills": {
+    "3d-cad-skill": {
+      "source": "registry:aresbit/3d-cad-skill",
+      "commit_sha": "d115cc093e90b4a6e2ec02e79a1a1f83907664b5",
+      "digest": "sha256:7e677eef3aed6dcf747fc9a2a2b1c70134d8516ec10a0738df8099f8809d9bd4",
+      "agents": [
+        "claude-code"
+      ],
+      "mode": {
+        "claude-code": "junction"
+      }
+    }
+  }
+}

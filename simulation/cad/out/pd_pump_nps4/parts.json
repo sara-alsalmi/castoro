@@ -1,0 +1,272 @@
+{
+ "asset": "pd_pump_nps4",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "power_end",
+   "material": "paint_ral5015",
+   "stl": "power_end.stl",
+   "triangles": 2328,
+   "bbox_mm": [
+    -860.0,
+    -440.0,
+    180.0,
+    365.0,
+    440.0,
+    1110.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "valve_covers",
+   "material": "paint_ral5015",
+   "stl": "valve_covers.stl",
+   "triangles": 984,
+   "bbox_mm": [
+    -900.0,
+    -315.0,
+    695.0,
+    -670.0,
+    315.0,
+    1080.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "manifolds",
+   "material": "paint_ral5015",
+   "stl": "manifolds.stl",
+   "triangles": 6100,
+   "bbox_mm": [
+    -784.3,
+    -760.0,
+    275.7,
+    -554.75,
+    560.0,
+    1275.25
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "dampener",
+   "material": "paint_ral5015",
+   "stl": "dampener.stl",
+   "triangles": 2335,
+   "bbox_mm": [
+    -830.0,
+    380.0,
+    1170.0,
+    -470.0,
+    740.0,
+    1720.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "plungers",
+   "material": "steel_machined",
+   "stl": "plungers.stl",
+   "triangles": 372,
+   "bbox_mm": [
+    -550.0,
+    -262.0,
+    748.0,
+    -335.0,
+    262.0,
+    812.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "gearbox",
+   "material": "paint_ral5015",
+   "stl": "gearbox.stl",
+   "triangles": 524,
+   "bbox_mm": [
+    -200.0,
+    440.0,
+    180.0,
+    320.0,
+    900.0,
+    940.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_pump",
+   "texture": null
+  },
+  {
+   "name": "motor",
+   "material": "paint_ral5015",
+   "stl": "motor.stl",
+   "triangles": 3016,
+   "bbox_mm": [
+    -70.58,
+    1158.0,
+    330.0,
+    370.61,
+    1883.4,
+    848.62
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_motor",
+   "texture": null
+  },
+  {
+   "name": "motor_details",
+   "material": "steel_machined",
+   "stl": "motor_details.stl",
+   "triangles": 628,
+   "bbox_mm": [
+    55.5,
+    1083.75,
+    528.0,
+    177.0,
+    1554.54,
+    811.5
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "coupling_guard",
+   "material": "paint_safety_yellow",
+   "stl": "coupling_guard.stl",
+   "triangles": 32,
+   "bbox_mm": [
+    20.0,
+    900.0,
+    425.0,
+    280.0,
+    1130.0,
+    685.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_guard",
+   "texture": null
+  },
+  {
+   "name": "baseplate",
+   "material": "paint_dark_grey",
+   "stl": "baseplate.stl",
+   "triangles": 40,
+   "bbox_mm": [
+    -1060.0,
+    -910.0,
+    0.0,
+    575.0,
+    2003.4,
+    330.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting",
+   "material": "steel_bolting",
+   "stl": "bolting.stl",
+   "triangles": 13200,
+   "bbox_mm": [
+    -909.6,
+    -809.23,
+    288.51,
+    -566.42,
+    307.7,
+    1247.38
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_suction",
+   "pos_mm": [
+    -670.0,
+    -760.0,
+    390.0
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "port_discharge",
+   "pos_mm": [
+    -650.0,
+    -760.0,
+    1180.0
+   ],
+   "dir": [
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "pump",
+  "subtype": "positive_displacement",
+  "nps": 4,
+  "design": "triplex plunger",
+  "ports_nps": {
+   "port_suction": 4,
+   "port_discharge": 3
+  },
+  "plungers": 3,
+  "motor": "IEC 225 frame (assumption)",
+  "origin": "floor, below the crankcase centre",
+  "detail_view": {
+   "target_mm": [
+    -710.0,
+    0,
+    780.0
+   ],
+   "distance_mm": 2200,
+   "direction": [
+    -1.0,
+    -0.8,
+    0.5
+   ]
+  },
+  "assumptions": "Package sizes typical for a ~30 m3/h triplex; nozzles Class 150 for consistency."
+ }
+}

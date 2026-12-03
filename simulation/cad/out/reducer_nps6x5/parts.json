@@ -1,0 +1,80 @@
+{
+ "asset": "reducer_nps6x5",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "reducer",
+   "material": "paint_pipe",
+   "stl": "reducer.stl",
+   "triangles": 1932,
+   "bbox_mm": [
+    -69.85,
+    -84.14,
+    -84.14,
+    69.85,
+    84.14,
+    84.14
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -69.85,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    69.85,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "fitting",
+  "subtype": "reducer_concentric",
+  "nps": 6.0,
+  "nps_large": 6.0,
+  "nps_small": 5.0,
+  "length_mm": 139.7,
+  "ports_nps": {
+   "port_in": 6.0,
+   "port_out": 5.0
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "distance_mm": 841.3749999999999,
+   "direction": [
+    0.6,
+    -1.0,
+    0.4
+   ]
+  }
+ }
+}

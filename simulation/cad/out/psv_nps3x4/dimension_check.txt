@@ -1,0 +1,23 @@
+Dimension check: psv_nps3x4
+item                                      expected  measured   ok  ref
+inlet NPS 3 flange OD                       190.50    190.50  yes  B16.5
+inlet NPS 3 raised face dia                 127.00    127.00  yes  B16.5
+inlet NPS 3 RF height                         1.52      1.52  yes  B16.5
+inlet NPS 3 thickness tf                     22.35     22.35  yes  B16.5
+inlet NPS 3 bore                             77.93     77.93  yes  B36.10
+inlet NPS 3 bolt holes                        4.00      4.00  yes  B16.5
+inlet NPS 3 hole dia                         19.05     19.05  yes  B16.5
+inlet NPS 3 bolt circle                     152.40    152.40  yes  B16.5
+outlet NPS 4 flange OD                      228.60    228.60  yes  B16.5
+outlet NPS 4 raised face dia                157.23    157.23  yes  B16.5
+outlet NPS 4 RF height                        1.52      1.52  yes  B16.5
+outlet NPS 4 thickness tf                    22.35     22.35  yes  B16.5
+outlet NPS 4 bore                           102.26    102.26  yes  B36.10
+outlet NPS 4 bolt holes                       8.00      8.00  yes  B16.5
+outlet NPS 4 hole dia                        19.05     19.05  yes  B16.5
+outlet NPS 4 bolt circle                    190.50    190.50  yes  B16.5
+inlet centre-to-face (API 526)              155.70    155.70  yes  API 526 (to verify)
+outlet centre-to-face (API 526)             123.95    123.95  yes  API 526 (to verify)
+inlet joint studs                             4.00      4.00  yes  B16.5
+inlet joint stud length                      95.25     95.25  yes  B16.5 annex
+inlet joint nuts                              8.00      8.00  yes  B18.2.2

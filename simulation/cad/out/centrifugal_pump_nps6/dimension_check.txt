@@ -1,0 +1,34 @@
+Dimension check: centrifugal_pump_nps6
+item                                      expected  measured   ok  ref
+suction NPS 6 flange OD                     279.40    279.40  yes  B16.5
+suction NPS 6 raised face dia               215.90    215.90  yes  B16.5
+suction NPS 6 RF height                       1.52      1.52  yes  B16.5
+suction NPS 6 thickness tf                   23.88     23.88  yes  B16.5
+suction NPS 6 bore                          154.05    154.05  yes  B36.10
+suction NPS 6 bolt holes                      8.00      8.00  yes  B16.5
+suction NPS 6 hole dia                       22.35     22.35  yes  B16.5
+suction NPS 6 bolt circle                   241.30    241.30  yes  B16.5
+discharge NPS 5 flange OD                   254.00    254.00  yes  B16.5
+discharge NPS 5 raised face dia             185.67    185.67  yes  B16.5
+discharge NPS 5 RF height                     1.52      1.52  yes  B16.5
+discharge NPS 5 thickness tf                 22.35     22.35  yes  B16.5
+discharge NPS 5 bore                        128.19    128.19  yes  B36.10
+discharge NPS 5 bolt holes                    8.00      8.00  yes  B16.5
+discharge NPS 5 hole dia                     22.35     22.35  yes  B16.5
+discharge NPS 5 bolt circle                 215.90    215.90  yes  B16.5
+suction joint studs                           8.00      8.00  yes  B16.5
+suction joint stud length                   101.60    101.60  yes  B16.5 annex
+suction joint nuts                           16.00     16.00  yes  B18.2.2
+discharge joint studs                         8.00      8.00  yes  B16.5
+discharge joint stud length                 101.60    101.60  yes  B16.5 annex
+discharge joint nuts                         16.00     16.00  yes  B18.2.2
+shaft height above baseplate (assump.)      420.00    420.00  yes  assumption
+baseplate length (assump.)                 2000.00   2000.00  yes  assumption
+baseplate width (assump.)                   800.00    800.00  yes  assumption
+impeller diameter (assump.)                 315.00    315.00  yes  ISO 2858 / assumption
+volute spiral solid valid (1 = yes)           1.00      1.00  yes  geometry
+volute spiral volume / analytic (~1)          1.00      1.00  yes  geometry
+discharge throat solid valid (1 = yes)        1.00      1.00  yes  geometry
+discharge nozzle overlaps volute (1 = yes)      1.00      1.00  yes  geometry
+casing is one connected solid                 1.00      1.00  yes  geometry
+volute clears baseplate (gap > 0)             1.00      1.00  yes  geometry

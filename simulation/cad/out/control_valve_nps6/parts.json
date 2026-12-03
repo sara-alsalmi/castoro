@@ -1,0 +1,287 @@
+{
+ "asset": "control_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 7549,
+   "bbox_mm": [
+    -225.43,
+    -139.7,
+    -139.7,
+    225.43,
+    139.7,
+    146.35
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bonnet",
+   "material": "cast_valve_grey",
+   "stl": "bonnet.stl",
+   "triangles": 2052,
+   "bbox_mm": [
+    -107.84,
+    -107.84,
+    146.35,
+    107.84,
+    107.84,
+    314.26
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "actuator_yoke",
+   "material": "paint_ral5015",
+   "stl": "actuator_yoke.stl",
+   "triangles": 368,
+   "bbox_mm": [
+    -95.51,
+    -95.51,
+    314.26,
+    95.51,
+    95.51,
+    560.75
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_actuator",
+   "texture": null
+  },
+  {
+   "name": "actuator_casing",
+   "material": "paint_ral5015",
+   "stl": "actuator_casing.stl",
+   "triangles": 2886,
+   "bbox_mm": [
+    -238.78,
+    -238.78,
+    552.04,
+    238.78,
+    238.78,
+    677.82
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_actuator",
+   "texture": null
+  },
+  {
+   "name": "actuator_stem",
+   "material": "steel_machined",
+   "stl": "actuator_stem.stl",
+   "triangles": 252,
+   "bbox_mm": [
+    -23.11,
+    -25.42,
+    314.26,
+    49.3,
+    12.32,
+    553.04
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    314.26403999999997
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "positioner",
+   "material": "paint_light_grey",
+   "stl": "positioner.stl",
+   "triangles": 348,
+   "bbox_mm": [
+    30.04,
+    -115.54,
+    348.54,
+    160.98,
+    -26.96,
+    494.89
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_housing",
+   "texture": null
+  },
+  {
+   "name": "filter_regulator",
+   "material": "steel_machined",
+   "stl": "filter_regulator.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    166.38,
+    -87.81,
+    355.09,
+    203.35,
+    -50.84,
+    416.71
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "air_tubing",
+   "material": "steel_stainless",
+   "stl": "air_tubing.stl",
+   "triangles": 184,
+   "bbox_mm": [
+    42.36,
+    -156.36,
+    491.9,
+    144.88,
+    -65.47,
+    633.92
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -277.82,
+    -129.8,
+    -127.34,
+    277.82,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_bonnet",
+   "material": "steel_bolting",
+   "stl": "bolting_bonnet.stl",
+   "triangles": 2976,
+   "bbox_mm": [
+    -104.67,
+    -82.18,
+    107.84,
+    104.67,
+    82.18,
+    321.97
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_actuator",
+   "material": "steel_bolting",
+   "stl": "bolting_actuator.stl",
+   "triangles": 6320,
+   "bbox_mm": [
+    -237.13,
+    -235.93,
+    584.62,
+    237.13,
+    235.93,
+    613.89
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -225.42499999999998,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    225.42499999999998,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "control",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 450.85,
+  "actuator": "pneumatic diaphragm, spring-opposed, with positioner",
+  "state_modelled": "open (stem up)",
+  "flow_direction": "+X",
+  "animation": {
+   "actuator_stem": {
+    "translate_axis": [
+     0,
+     0,
+     -1
+    ],
+    "stroke_mm": 38.5
+   }
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    -61.6,
+    422.1
+   ],
+   "distance_mm": 693.2,
+   "direction": [
+    0.5,
+    -1.0,
+    0.35
+   ]
+  },
+  "assumptions": "ISA-75.08.01 face-to-face (to verify); actuator size ~ 6\" class (proportional)."
+ }
+}

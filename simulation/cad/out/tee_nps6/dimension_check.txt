@@ -1,0 +1,5 @@
+Dimension check: tee_nps6
+item                                      expected  measured   ok  ref
+run centre-to-end C (B16.9)                 285.50    285.50  yes  B16.9 (2C)
+branch centre-to-end M (B16.9)              142.75    142.75  yes  B16.9
+tee OD (B36.10 NPS 6)                       168.27    168.27  yes  B36.10

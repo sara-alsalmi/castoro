@@ -1,0 +1,28 @@
+Dimension check: compressor_centrifugal
+item                                      expected  measured   ok  ref
+suction NPS 12 flange OD                    482.60    482.60  yes  B16.5
+suction NPS 12 raised face dia              381.00    381.00  yes  B16.5
+suction NPS 12 RF height                      1.52      1.52  yes  B16.5
+suction NPS 12 thickness tf                  30.23     30.23  yes  B16.5
+suction NPS 12 bore                         304.80    304.80  yes  B36.10
+suction NPS 12 bolt holes                    12.00     12.00  yes  B16.5
+suction NPS 12 hole dia                      25.40     25.40  yes  B16.5
+suction NPS 12 bolt circle                  431.80    431.80  yes  B16.5
+discharge NPS 10 flange OD                  406.40    406.40  yes  B16.5
+discharge NPS 10 raised face dia            323.85    323.85  yes  B16.5
+discharge NPS 10 RF height                    1.52      1.52  yes  B16.5
+discharge NPS 10 thickness tf                28.45     28.45  yes  B16.5
+discharge NPS 10 bore                       254.51    254.51  yes  B36.10
+discharge NPS 10 bolt holes                  12.00     12.00  yes  B16.5
+discharge NPS 10 hole dia                    25.40     25.40  yes  B16.5
+discharge NPS 10 bolt circle                361.95    361.95  yes  B16.5
+suction joint studs                          12.00     12.00  yes  B16.5
+suction joint stud length                   114.30    114.30  yes  B16.5 annex
+suction joint nuts                           24.00     24.00  yes  B18.2.2
+discharge joint studs                        12.00     12.00  yes  B16.5
+discharge joint stud length                 114.30    114.30  yes  B16.5 annex
+discharge joint nuts                         24.00     24.00  yes  B18.2.2
+split-line studs                             20.00     20.00  yes  design
+motor shaft height = gearbox input (mm)     850.00    850.00  yes  alignment
+casing one connected solid                    1.00      1.00  yes  geometry
+supports reach the baseplate (min z)        300.00    300.00  yes  geometry

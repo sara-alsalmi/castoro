@@ -1,0 +1,94 @@
+{
+ "asset": "flange_wn_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "flange",
+   "material": "paint_pipe",
+   "stl": "flange.stl",
+   "triangles": 3310,
+   "bbox_mm": [
+    -92.1,
+    -139.7,
+    -139.7,
+    -3.2,
+    139.7,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "gasket",
+   "material": "rubber_black",
+   "stl": "gasket.stl",
+   "triangles": 336,
+   "bbox_mm": [
+    -3.2,
+    -111.12,
+    -111.12,
+    0.0,
+    111.12,
+    111.12
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_pipe",
+   "pos_mm": [
+    -92.1,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_mate",
+   "pos_mm": [
+    0,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "fitting",
+  "subtype": "flange_wn",
+  "nps": 6.0,
+  "rating": "ASME Class 150 RF",
+  "note": "Mates with a valve/pump flange (their assets include the joint bolting).",
+  "detail_view": {
+   "target_mm": [
+    -40,
+    0,
+    0
+   ],
+   "distance_mm": 488.94999999999993,
+   "direction": [
+    0.9,
+    -1.0,
+    0.5
+   ]
+  }
+ }
+}

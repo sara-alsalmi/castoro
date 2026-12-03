@@ -1,0 +1,5 @@
+Dimension check: reducer_nps6x5
+item                                      expected  measured   ok  ref
+length H (B16.9)                            139.70    139.70  yes  B16.9
+large end OD (NPS 6)                        168.27    168.27  yes  B36.10
+small end OD (NPS 5)                        141.30    141.30  yes  B36.10

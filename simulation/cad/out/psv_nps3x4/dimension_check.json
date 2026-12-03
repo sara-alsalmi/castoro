@@ -1,0 +1,170 @@
+[
+ {
+  "item": "inlet NPS 3 flange OD",
+  "expected": 190.5,
+  "measured": 190.5,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 3 raised face dia",
+  "expected": 127.0,
+  "measured": 127.0,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 3 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 3 thickness tf",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 3 bore",
+  "expected": 77.93,
+  "measured": 77.93,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "inlet NPS 3 bolt holes",
+  "expected": 4,
+  "measured": 4,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 3 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet NPS 3 bolt circle",
+  "expected": 152.4,
+  "measured": 152.4,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 flange OD",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 raised face dia",
+  "expected": 157.23,
+  "measured": 157.23,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 RF height",
+  "expected": 1.52,
+  "measured": 1.52,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 thickness tf",
+  "expected": 22.35,
+  "measured": 22.35,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 bore",
+  "expected": 102.26,
+  "measured": 102.26,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "outlet NPS 4 bolt holes",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 hole dia",
+  "expected": 19.05,
+  "measured": 19.05,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "outlet NPS 4 bolt circle",
+  "expected": 190.5,
+  "measured": 190.5,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet centre-to-face (API 526)",
+  "expected": 155.7,
+  "measured": 155.7,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "API 526 (to verify)"
+ },
+ {
+  "item": "outlet centre-to-face (API 526)",
+  "expected": 123.95,
+  "measured": 123.95,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "API 526 (to verify)"
+ },
+ {
+  "item": "inlet joint studs",
+  "expected": 4,
+  "measured": 4,
+  "tol": 0,
+  "ok": true,
+  "ref": "B16.5"
+ },
+ {
+  "item": "inlet joint stud length",
+  "expected": 95.25,
+  "measured": 95.25,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "B16.5 annex"
+ },
+ {
+  "item": "inlet joint nuts",
+  "expected": 8,
+  "measured": 8,
+  "tol": 0,
+  "ok": true,
+  "ref": "B18.2.2"
+ }
+]

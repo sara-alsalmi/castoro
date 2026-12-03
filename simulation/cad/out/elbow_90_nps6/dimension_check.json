@@ -1,0 +1,34 @@
+[
+ {
+  "item": "centre-to-end, inlet leg (B16.9)",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.9"
+ },
+ {
+  "item": "centre-to-end, outlet leg (B16.9)",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.9"
+ },
+ {
+  "item": "bend radius = 1.5 x NPS",
+  "expected": 228.6,
+  "measured": 228.6,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B16.9 LR"
+ },
+ {
+  "item": "elbow OD (B36.10 NPS 6)",
+  "expected": 168.27,
+  "measured": 168.28,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ }
+]

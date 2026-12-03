@@ -1,0 +1,189 @@
+{
+ "asset": "butterfly_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 902,
+   "bbox_mm": [
+    -47.76,
+    -106.47,
+    -129.58,
+    47.76,
+    106.47,
+    187.67
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "disc",
+   "material": "steel_stainless",
+   "stl": "disc.stl",
+   "triangles": 392,
+   "bbox_mm": [
+    -75.03,
+    -10.78,
+    -77.03,
+    75.03,
+    10.78,
+    77.03
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "notch_plate",
+   "material": "steel_machined",
+   "stl": "notch_plate.stl",
+   "triangles": 100,
+   "bbox_mm": [
+    -0.0,
+    -64.59,
+    190.37,
+    64.59,
+    0.0,
+    194.22
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "lever",
+   "material": "paint_ral3000",
+   "stl": "lever.stl",
+   "triangles": 300,
+   "bbox_mm": [
+    -15.41,
+    -15.41,
+    189.21,
+    187.94,
+    15.41,
+    212.32
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    183.04835
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": "paint_handwheel",
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 2528,
+   "bbox_mm": [
+    -80.77,
+    -129.8,
+    -127.34,
+    80.77,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -27.813,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    27.813,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "butterfly",
+  "nps": 6.0,
+  "body": "wafer (between Class 150 flanges)",
+  "face_to_face_mm": 55.63,
+  "operator": "lever with notch plate",
+  "state_modelled": "open",
+  "animation": {
+   "disc": {
+    "rotate_axis": [
+     0,
+     0,
+     1
+    ],
+    "angle_deg_open_to_closed": 90
+   },
+   "lever": {
+    "rotate_axis": [
+     0,
+     0,
+     1
+    ],
+    "with": "disc"
+   }
+  },
+  "joint_bolting": "Through studs span both mating WN flanges + 2 gaskets (nuts on the outer faces).",
+  "detail_view": {
+   "target_mm": [
+    46.2,
+    0,
+    183.0
+   ],
+   "distance_mm": 523.8,
+   "direction": [
+    0.7,
+    -1.0,
+    0.6
+   ]
+  },
+  "assumptions": "Wafer face-to-face API 609 Cat. A (to verify); body/lever proportions scaled."
+ }
+}

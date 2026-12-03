@@ -1,0 +1,26 @@
+[
+ {
+  "item": "case diameter (EN 837-1 NS 100)",
+  "expected": 103.0,
+  "measured": 103.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "EN 837-1 (assump.)"
+ },
+ {
+  "item": "tap nipple OD (NPS 1/2, B36.10)",
+  "expected": 21.34,
+  "measured": 21.34,
+  "tol": 0.05,
+  "ok": true,
+  "ref": "B36.10"
+ },
+ {
+  "item": "process connection at origin (z)",
+  "expected": 0.0,
+  "measured": 0.0,
+  "tol": 0.01,
+  "ok": true,
+  "ref": "contract"
+ }
+]
