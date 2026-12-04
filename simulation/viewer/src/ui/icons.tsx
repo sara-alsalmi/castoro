@@ -8,9 +8,10 @@ export function NodeGlyph({ n, s, label }: { n: GNode; s: number; label?: boolea
     case "pump":
       return (
         <g className="g-pump">
+          <path fill="none" d={`M ${-h * 0.62} ${h * 0.78} L ${-h * 0.85} ${h * 1.18} L ${h * 0.85} ${h * 1.18} L ${h * 0.62} ${h * 0.78}`} />
           <circle r={h} />
-          <path d={`M ${-h * 0.2} ${-h} L ${h} ${-h} L ${h} ${-h * 0.55}`} />
-          <path d={`M ${-h * 0.62} ${h * 0.78} L ${-h * 0.9} ${h * 1.25} L ${h * 0.9} ${h * 1.25} L ${h * 0.62} ${h * 0.78}`} />
+          <path fill="none" d={`M 0 ${-h} L ${h} ${-h} M ${h} ${-h} L ${h} ${-h * 0.45}`} />
+          <circle r={h * 0.18} className="eye" />
         </g>
       );
     case "valve":

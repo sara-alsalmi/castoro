@@ -57,7 +57,7 @@ export function GraphView() {
         })}
         {graph.nodes.map((n) => {
           const [cx, cy] = nodeCentre(n);
-          const s = n.type === "junction" ? 10 : Math.max(22, Math.min(46, Math.max(n.bbox_px[2] - n.bbox_px[0], n.bbox_px[3] - n.bbox_px[1])));
+          const s = n.type === "junction" ? 10 : Math.max(22, Math.min(n.type === "pump" ? 62 : 50, Math.max(n.bbox_px[2] - n.bbox_px[0], n.bbox_px[3] - n.bbox_px[1])));
           return (
             <g key={n.id} className={`gv-node t-${n.type}${on("node", n.id)}${neigh.has(n.id) ? " is-near" : ""}`} transform={`translate(${cx} ${cy})`}
               onClick={(ev) => { ev.stopPropagation(); select({ kind: "node", id: n.id }); }}

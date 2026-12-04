@@ -46,7 +46,8 @@ await send("Page.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
 for (const job of jobs) {
   const eq = job.indexOf("=");
-  const name = job.slice(0, eq), query = job.slice(eq + 1);
+  const name = job.slice(0, eq);
+  const [query, js] = job.slice(eq + 1).split("||");   // optional JS run after load, e.g. a simulated drop
   await send("Page.navigate", { url: `${base}?${query}` });
   const wantTwin = /tab=twin/.test(query) || !/tab=/.test(query);
   const t0 = Date.now();
@@ -55,6 +56,7 @@ for (const job of jobs) {
     if (ok || Date.now() - t0 > 60000) break;
     await sleep(250);
   }
+  if (js) { await evaluate(js); await sleep(1500); }
   await sleep(wantTwin ? 4500 : 1500);     // camera fly-in, shadows, label fade
   const shot = await send("Page.captureScreenshot", { format: "png" });
   const file = resolve(outDir, `${name}.png`);

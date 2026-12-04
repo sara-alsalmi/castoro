@@ -228,13 +228,13 @@ h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .gv-gridline { fill: none; stroke: var(--grid); stroke-width: 1; }
 .gv-edge { cursor: pointer; }
 .gv-edge .hit { fill: none; stroke: transparent; stroke-width: 14; }
-.gv-edge .line { fill: none; stroke: var(--ink-3); stroke-width: 2.4; stroke-linejoin: round; transition: stroke .15s, stroke-width .15s; }
+.gv-edge .line { fill: none; vector-effect: non-scaling-stroke; stroke: var(--ink-3); stroke-width: 1.8; stroke-linejoin: round; transition: stroke .15s, stroke-width .15s; }
 .gv-edge.is-tap .line { stroke-width: 1.2; stroke-dasharray: 2 3; }
 .gv-edge.k-signal .line { stroke: var(--violet); stroke-dasharray: 7 5; stroke-width: 1.5; }
 .gv-edge .arrow { fill: var(--ink-3); transition: fill .15s; }
 .gv-edge.is-near .line { stroke: var(--ink-2); }
 .gv-edge.is-hov .line { stroke: var(--ink); }
-.gv-edge.is-sel .line { stroke: var(--amber); stroke-width: 4; }
+.gv-edge.is-sel .line { stroke: var(--amber); stroke-width: 3.2; }
 .gv-edge.is-sel .arrow { fill: var(--amber); }
 .gv-node { cursor: pointer; }
 .gv-node .halo { fill: transparent; stroke: none; transition: fill .2s; }
@@ -246,6 +246,7 @@ h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .gv-node .g-instr { stroke: var(--ink-2); }
 .gv-node .g-instr text { stroke: none; fill: var(--ink); font-family: var(--font-mono); text-anchor: middle; dominant-baseline: middle; }
 .gv-node .g-junction { fill: var(--ink-3); stroke: none; }
+.gv-node .g-pump .eye { fill: var(--cyan); stroke: none; }
 .gv-node .g-io { stroke: var(--green); }
 .gv-node.is-sel g { stroke: var(--amber); }
 .gv-tag { font: 500 13px var(--font-mono); fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }

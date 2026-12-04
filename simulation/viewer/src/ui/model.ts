@@ -62,3 +62,23 @@ export function uniqueProps<T>(props: (Prop<T> | undefined)[]): Prop<T>[] {
   for (const p of props) if (p && p.value !== null && p.value !== undefined && !out.some((o) => JSON.stringify(o.value) === JSON.stringify(p.value))) out.push(p);
   return out;
 }
+
+/** Neighbours seen through junctions / tap points: the next real items along each pipe. */
+export function reach(g: Graph, id: string): { node: GNode; via: string[]; edge: GEdge }[] {
+  const out: { node: GNode; via: string[]; edge: GEdge }[] = [];
+  const seen = new Set([id]);
+  const walk = (from: string, via: string[], first: GEdge | null) => {
+    for (const e of g.edges) {
+      if (e.from !== from && e.to !== from) continue;
+      const other = e.from === from ? e.to : e.from;
+      if (seen.has(other)) continue;
+      seen.add(other);
+      const n = g.nodes.find((x) => x.id === other);
+      if (!n) continue;
+      if (n.type === "junction") walk(other, [...via, other], first ?? e);
+      else out.push({ node: n, via, edge: first ?? e });
+    }
+  };
+  walk(id, [], null);
+  return out;
+}

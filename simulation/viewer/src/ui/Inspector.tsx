@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
-import { connected, human, nodeTitle, shortId, typeTitle, uniqueProps } from "./model";
+import { connected, human, nodeTitle, reach, shortId, typeTitle, uniqueProps } from "./model";
 import { TypeIcon } from "./icons";
 
 export function Badge({ src }: { src?: string }) {
@@ -30,6 +30,7 @@ function NodeInspector({ g, n }: { g: Graph; n: GNode }) {
   const toggleValve = useApp((s) => s.toggleValve);
   const togglePump = useApp((s) => s.togglePump);
   const conns = connected(g, n.id);
+  const near = n.type === "junction" ? conns.filter((c) => c.other).map((c) => ({ node: c.other!, via: [] as string[], edge: c.edge })) : reach(g, n.id);
   const pipes = conns.filter((c) => c.edge.kind === "pipe");
   const lines = uniqueProps(pipes.map((c) => c.edge.line_no));
   const sizes = uniqueProps(pipes.map((c) => c.edge.props.nps));
@@ -77,14 +78,14 @@ function NodeInspector({ g, n }: { g: Graph; n: GNode }) {
       )}
 
       <div className="card">
-        <h4>Connected <span className="cnt">{conns.length}</span></h4>
+        <h4>Connected <span className="cnt">{near.length}</span></h4>
         <ul className="conns">
-          {conns.map(({ edge, other }) => (
-            <li key={edge.id}>
-              <button onClick={() => other && select({ kind: "node", id: other.id })}>
-                {other && <TypeIcon n={other} />}
-                <span>{other ? nodeTitle(other) : "?"}</span>
-                <small>{other ? shortId(other.id) : ""}</small>
+          {near.map(({ node: other, via, edge }) => (
+            <li key={other.id}>
+              <button onClick={() => select({ kind: "node", id: other.id })}>
+                <TypeIcon n={other} />
+                <span>{nodeTitle(other)}</span>
+                <small>{via.length ? `via ${via.length === 1 ? "tee" : `${via.length} tees`}` : shortId(other.id)}</small>
               </button>
               <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="select the pipe">
                 {edge.props.role?.value === "instrument_tap" ? "tap" : edge.kind} · NPS {fmt(edge.props.nps?.value)}
