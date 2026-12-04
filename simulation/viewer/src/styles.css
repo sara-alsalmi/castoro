@@ -371,12 +371,3 @@ details.more[open] summary::before { content: "▾ "; }
 .row.wide .badge { grid-area: b; }
 .row.wide .v { grid-area: v; }
 .row.wide .line-val .ell { font-size: 12.5px; }
-
-.view-btn { margin-right: 4px; }
-.view-btn.on { border-color: var(--ink-3); color: var(--ink); }
-.view-menu { width: 280px; right: 0; padding: 6px; gap: 2px; }
-.menu-row { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 7px; font-size: 13px; cursor: pointer; }
-.menu-row:hover { background: var(--panel-2); }
-.menu-row input { accent-color: var(--amber); width: 15px; height: 15px; }
-.menu-row span { flex: 1; }
-.menu-row small { color: var(--ink-2); font: 12px var(--font-mono); }

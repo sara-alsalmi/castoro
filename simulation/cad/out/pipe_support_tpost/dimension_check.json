@@ -8,33 +8,25 @@
   "ref": "B36.10"
  },
  {
-  "item": "column depth HEA 100",
-  "expected": 96.0,
-  "measured": 96.0,
-  "tol": 0.1,
+  "item": "post OD (NPS 4 post)",
+  "expected": 114.3,
+  "measured": 114.3,
+  "tol": 0.2,
   "ok": true,
-  "ref": "EN 10365"
- },
- {
-  "item": "column width HEA 100",
-  "expected": 100.0,
-  "measured": 100.0,
-  "tol": 0.1,
-  "ok": true,
-  "ref": "EN 10365"
+  "ref": "B36.10"
  },
  {
   "item": "base plate width",
-  "expected": 220.0,
-  "measured": 220.0,
+  "expected": 300.0,
+  "measured": 300.0,
   "tol": 0.1,
   "ok": true,
   "ref": "design"
  },
  {
-  "item": "head seats on column top",
-  "expected": 1000.0,
-  "measured": 1000.0,
+  "item": "head cap seats on post top (12 mm socket)",
+  "expected": 988.0,
+  "measured": 988.0,
   "tol": 0.5,
   "ok": true,
   "ref": "contract"

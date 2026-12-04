@@ -15,7 +15,7 @@ export function buildTwin(graph: Graph): Promise<BuiltTwin> {
       const layout = buildLayout(graph, lib);
       if (layout.warnings.length) console.warn("[layout]", layout.warnings);
       const ms = performance.now() - t0;
-      (window as unknown as Record<string, unknown>).__twin = { layout, ms, startedAt: Math.round(t0), readyAt: Math.round(performance.now()) };
+      (window as unknown as Record<string, unknown>).__twin = { layout, ms };
       return { layout, lib, ms };
     })();
     cache.set(graph, p);

@@ -72,13 +72,10 @@ log(`assets: ${Object.keys(index.assets).length} (${built} rebuilt)`);
 // HDRI (CC0, Poly Haven studio_small, shipped with Blender)
 const hdrDir = join(pub, "hdri");
 mkdirSync(hdrDir, { recursive: true });
-// CC0 Poly Haven HDRIs shipped with Blender: studio (asset previews) + city (outdoor lighting)
-const worldDir = process.env.TAKWEEN_HDRI_DIR ?? "C:/Program Files/Blender Foundation/Blender 5.3/5.3/datafiles/studiolights/world";
-for (const f of ["studio.exr", "city.exr"]) {
-  const src = join(worldDir, f);
-  if (existsSync(src) && newer(src, join(hdrDir, f))) copyFileSync(src, join(hdrDir, f));
-  log(existsSync(src) ? `hdri: ${f}` : `hdri: ${f} not found (viewer falls back to the sky only)`);
-}
+const hdrCandidates = [process.env.TAKWEEN_HDRI, "C:/Program Files/Blender Foundation/Blender 5.3/5.3/datafiles/studiolights/world/studio.exr"].filter(Boolean);
+const hdr = hdrCandidates.find((p) => existsSync(p));
+if (hdr && newer(hdr, join(hdrDir, "studio.exr"))) copyFileSync(hdr, join(hdrDir, "studio.exr"));
+log(hdr ? "hdri: studio.exr" : "hdri: not found (viewer falls back to a procedural environment)");
 
 // draco decoder
 const dDir = join(pub, "draco");

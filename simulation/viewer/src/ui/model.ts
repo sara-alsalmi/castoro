@@ -170,6 +170,6 @@ export function baseName(n: GNode): string {
     case "junction": return st === "tee" ? "Tee" : "Junction";
     case "boundary": return "Section cut";
     case "inlet_outlet": return "Off-page connector";
-    default: return known && n.type !== "equipment" ? `${human(st)} ${typeTitle(n.type).toLowerCase()}` : typeTitle(n.type);
+    default: return typeTitle(n.type);
   }
 }

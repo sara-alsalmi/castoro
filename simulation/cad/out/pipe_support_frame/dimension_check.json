@@ -1,6 +1,6 @@
 [
  {
-  "item": "column spacing",
+  "item": "post spacing",
   "expected": 1000.0,
   "measured": 1000.0,
   "tol": 0.1,
@@ -8,28 +8,12 @@
   "ref": "design"
  },
  {
-  "item": "beam depth HEA 120",
-  "expected": 114.0,
-  "measured": 114.0,
-  "tol": 0.1,
-  "ok": true,
-  "ref": "EN 10365"
- },
- {
-  "item": "cap plates seat on column tops",
+  "item": "cap plates seat on post tops",
   "expected": 990.0,
   "measured": 990.0,
   "tol": 0.5,
   "ok": true,
   "ref": "contract"
- },
- {
-  "item": "knee brace reaches 300 mm below beam",
-  "expected": 700.0,
-  "measured": 678.79,
-  "tol": 25,
-  "ok": true,
-  "ref": "design"
  },
  {
   "item": "shoe centred on beam",

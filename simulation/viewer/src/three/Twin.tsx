@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Box3, BoxGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Box3, BoxGeometry, Color, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
 import type { TwinLayout } from "./layout";
 import type { LoadedLib } from "./assets";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { Graph } from "../data/types";
 import { verifyTwin } from "./verify";
 import { attachOutline } from "./outline";
-import { serviceIndex } from "./service";
-import { buildInstances, type Instances } from "./instancing";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
@@ -30,49 +27,9 @@ export interface TwinObjects {
   objects: Object3D[];
   meshes: Mesh[][];               // visible meshes per placement (outline selections)
   anims: Anim[];
-  merged: Object3D;               // all pipe supports, merged per material (not selectable)
-  instances: Instances;           // pipes / fittings / instruments / markers drawn instanced
-  report: ReturnType<typeof verifyTwin>;
 }
 
 const proxyMat = new MeshBasicMaterial({ visible: false });
-
-const ANIMATED = /^(handwheel|yoke_nut|lock_nut|stem|impeller|disc|actuator_stem|shafts)$/;
-
-/** Merge the non-animated meshes under `root` that share a material into one mesh each. */
-function mergeStatic(root: Object3D) {
-  root.updateMatrixWorld(true);
-  const inv = new Matrix4().copy(root.matrixWorld).invert();
-  const groups = new Map<MeshStandardMaterial, Mesh[]>();
-  root.traverse((c) => {
-    const m = c as Mesh;
-    if (!m.isMesh || Array.isArray(m.material)) return;
-    for (let q: Object3D | null = m; q && q !== root; q = q.parent) if (ANIMATED.test(q.name) || q.userData.anim_axis) return;
-    const mat = m.material as MeshStandardMaterial;
-    groups.set(mat, [...(groups.get(mat) ?? []), m]);
-  });
-  for (const [mat, list] of groups) {
-    if (list.length < 2) continue;
-    const keys = Object.keys(list[0].geometry.attributes).sort().join(",");
-    if (!list.every((m) => Object.keys(m.geometry.attributes).sort().join(",") === keys && !!m.geometry.index === !!list[0].geometry.index)) continue;
-    const geos = list.map((m) => m.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(inv, m.matrixWorld)));
-    const merged = mergeGeometries(geos, false);
-    if (!merged) continue;
-    const mm = new Mesh(merged, mat);
-    mm.name = `merged_${mat.name}`;
-    mm.castShadow = mm.receiveShadow = true;
-    mm.userData.zone = list[0].userData.zone;
-    for (const m of list) m.removeFromParent();
-    root.add(mm);
-  }
-}
-
-/** Stable pseudo-random 0..1 from a string (per-placement weathering). */
-function hash01(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return ((h >>> 0) % 10000) / 10000;
-}
 
 /** One cloned asset per placement. Every placement gets its own materials (state tints, selection
  *  glow); geometry and textures stay shared. Small items get an invisible, larger pick box. */
@@ -81,12 +38,9 @@ export function useTwinObjects(layout: TwinLayout, lib: LoadedLib, graph: Graph)
     const anims: Anim[] = [];
     const types = new Map(graph.nodes.map((n) => [n.id, n.type]));
     const meshes: Mesh[][] = [];
-    const svc = serviceIndex(graph);
-    const NEUTRAL = 0.92;     // paint zones are baked at this grey; colour = paint / NEUTRAL
     const objects = layout.placements.map((p) => {
       const o: Object3D = lib.scenes[p.asset].clone(true);
       o.matrixAutoUpdate = false;
-      o.userData.kindKey = p.support ? "support" : `${p.kind}:${p.asset}`;
       o.matrix.copy(p.matrix);
       o.matrixWorldNeedsUpdate = true;
       if (p.parts) {
@@ -97,34 +51,14 @@ export function useTwinObjects(layout: TwinLayout, lib: LoadedLib, graph: Graph)
           if (ov.y !== undefined) c.position.y = ov.y;
         }
       }
-      // one material clone per original material (per object) -> state tints / glow stay per item
-      const cloneOf = new Map<string, MeshStandardMaterial>();
+      const own: Mesh[] = [];
       o.traverse((c) => {
         const m = c as Mesh;
-        if (!m.isMesh || Array.isArray(m.material) || p.support) return;
-        const orig = m.material as MeshStandardMaterial;
-        if (!cloneOf.has(orig.uuid)) cloneOf.set(orig.uuid, orig.clone());
-        m.material = cloneOf.get(orig.uuid)!;
+        if (!m.isMesh) return;
+        own.push(m);
+        if (!p.support && !Array.isArray(m.material)) m.material = (m.material as MeshStandardMaterial).clone();
       });
-      // fewer draw calls: merge the static meshes of this item that share a material
-      // (animated parts - handwheel, stem, nuts, impeller, supports' height parts - stay separate)
-      if (!p.support) mergeStatic(o);
-      const own: Mesh[] = [];
-      o.traverse((c) => { if ((c as Mesh).isMesh) own.push(c as Mesh); });
       meshes.push(own);
-      // service colour on the pipe paint zone (pipes, elbows, flanges, tees, reducers) + weathering
-      const service = (p.edgeId && !p.nodeId ? svc.edge.get(p.edgeId) : undefined) ?? (p.nodeId ? svc.node.get(p.nodeId) : undefined);
-      const rnd = hash01(p.key);
-      for (const m of own) {
-        const mat = m.material as MeshStandardMaterial;
-        if (!mat || p.support) continue;
-        if (/^paint_pipe/.test(mat.name)) {
-          if (service) mat.color.set(service.basic).multiplyScalar(1 / NEUTRAL);
-          mat.color.multiplyScalar(0.96 + rnd * 0.08);                 // slight shade variation per spool
-          mat.roughness = Math.min(1, mat.roughness * (0.9 + rnd * 0.25));
-        }
-        mat.userData.baseColor = mat.color.clone();
-      }
       const t = p.nodeId ? types.get(p.nodeId) : undefined;
       // generous pick box for small items (valves, instruments, fittings at nodes)
       if (p.nodeId) {
@@ -160,41 +94,7 @@ export function useTwinObjects(layout: TwinLayout, lib: LoadedLib, graph: Graph)
       }
       return o;
     });
-    // verify the rendered geometry (supports seated, no ghosts) BEFORE the supports get merged
-    const report = verifyTwin(layout, objects, lib.index);
-    // supports are not selectable: merge all of them into one mesh per material
-    const supportIdx = layout.placements.map((p, i) => (p.support ? i : -1)).filter((i) => i >= 0);
-    const merged = new Object3D();
-    if (supportIdx.length) {
-      const groups = new Map<string, { mat: MeshStandardMaterial; geos: import("three").BufferGeometry[] }>();
-      for (const i of supportIdx) {
-        const o = objects[i];
-        o.updateMatrixWorld(true);
-        o.traverse((c) => {
-          const m = c as Mesh;
-          if (!m.isMesh || Array.isArray(m.material)) return;
-          const mat = m.material as MeshStandardMaterial;
-          const g = groups.get(mat.uuid) ?? { mat, geos: [] };
-          g.geos.push(m.geometry.clone().applyMatrix4(m.matrixWorld));
-          groups.set(mat.uuid, g);
-        });
-        objects[i] = new Object3D();          // placeholder keeps the placement index
-        meshes[i] = [];
-      }
-      for (const { mat, geos } of groups.values()) {
-        const keys = Object.keys(geos[0].attributes).sort().join(",");
-        const ok = geos.filter((g) => Object.keys(g.attributes).sort().join(",") === keys);
-        const geo = mergeGeometries(ok, false);
-        if (!geo) continue;
-        const mm = new Mesh(geo, mat);
-        mm.castShadow = mm.receiveShadow = true;
-        merged.add(mm);
-      }
-      merged.matrixAutoUpdate = false;
-      merged.updateMatrix();
-    }
-    const instances = buildInstances(layout, objects);
-    return { objects, meshes, anims, merged, report, instances };
+    return { objects, meshes, anims };
   }, [layout, lib, graph]);
 }
 
@@ -234,12 +134,6 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
   }, [selected, layout, graph]);
   const hov = useMemo(() => (hovered && selected && hovered.id === selected.id ? [] : layout.placements.map((_, i) => i).filter(matchOf(hovered))), [hovered, selected, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // instanced items: while highlighted, draw the real object instead of the instance
-  useEffect(() => {
-    const ids = [...new Set([...sel, ...near, ...hov])].filter((i) => twin.instances.has(i));
-    for (const i of ids) { twin.instances.setVisible(i, false); twin.objects[i].visible = true; }
-    return () => { for (const i of ids) { twin.objects[i].visible = false; twin.instances.setVisible(i, true); } };
-  }, [sel, near, hov, twin]);
   useEffect(() => attachOutline(near.flatMap((i) => twin.meshes[i]), { color: colors.near, px: 2 }, 5, 1), [near, twin, colors.near]);
   useEffect(() => attachOutline(hov.flatMap((i) => twin.meshes[i]), { color: colors.hover, px: 1.5 }, 6, 2), [hov, twin, colors.hover]);
   useEffect(() => attachOutline(sel.flatMap((i) => twin.meshes[i]), { color: colors.accent, px: 2.5, xray: true, dash: 3 }, 8, 4), [sel, twin, colors.accent]);
@@ -259,10 +153,11 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
   }, [sel, twin, colors.accent]);
 }
 
-export function Twin({ twin, layout, graph }: { twin: TwinObjects; layout: TwinLayout; lib?: LoadedLib; graph: Graph }) {
+export function Twin({ twin, layout, lib, graph }: { twin: TwinObjects; layout: TwinLayout; lib: LoadedLib; graph: Graph }) {
   const isolated = useApp((s) => s.isolated);
   const select = useApp((s) => s.select);
   const hover = useApp((s) => s.hover);
+  const set = useApp((s) => s.set);
   const { objects, anims } = twin;
 
   // isolate: hide everything but the node, its neighbours and the pipes between them
@@ -272,16 +167,15 @@ export function Twin({ twin, layout, graph }: { twin: TwinObjects; layout: TwinL
     const edges = new Set(graph.edges.filter((e) => keep.has(e.from) && keep.has(e.to)).map((e) => e.id));
     return layout.placements.map((p) => (p.nodeId ? keep.has(p.nodeId) : p.edgeId ? edges.has(p.edgeId) : false));
   }, [isolated, graph, layout]);
-  useEffect(() => objects.forEach((o, i) => {
-    const v = visible ? visible[i] : true;
-    if (twin.instances.has(i)) twin.instances.setVisible(i, v);
-    else o.visible = v;
-  }), [objects, visible, twin]);
+  useEffect(() => objects.forEach((o, i) => (o.visible = visible ? visible[i] : true)), [objects, visible]);
   useEffect(() => {
-    const rep = twin.report;
-    (window as unknown as Record<string, unknown>).__verify = rep;
-    if (rep.supports.ok !== rep.supports.count || rep.placementsPerNode.duplicates.length || rep.openEnds.length || rep.backtracks.length) console.warn("[verify]", rep);
-  }, [twin]);
+    const t = setTimeout(() => {
+      const rep = verifyTwin(layout, objects, lib.index);
+      (window as unknown as Record<string, unknown>).__verify = rep;
+      if (rep.supports.ok !== rep.supports.count || rep.placementsPerNode.duplicates.length || rep.openEnds.length || rep.backtracks.length) console.warn("[verify]", rep);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [layout, objects, lib]);
 
   const animRef = useRef(anims);
   animRef.current = anims;
@@ -313,8 +207,6 @@ export function Twin({ twin, layout, graph }: { twin: TwinObjects; layout: TwinL
   };
   return (
     <group>
-      <primitive object={twin.merged} />
-      <primitive object={twin.instances.root} />
       {objects.map((o, i) => {
         const k = keyOf(i);
         return (
@@ -323,8 +215,8 @@ export function Twin({ twin, layout, graph }: { twin: TwinObjects; layout: TwinL
             object={o}
             onPointerOver={k ? (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); hover(k); document.body.style.cursor = "pointer"; } : undefined}
             onPointerOut={k ? () => { hover(null); document.body.style.cursor = ""; } : undefined}
-            onClick={k ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); select(k, { fly: false }); } : undefined}
-            onDoubleClick={k ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); select(k, { fly: true }); } : undefined}
+            onClick={k ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); select(k); } : undefined}
+            onDoubleClick={k?.kind === "node" ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); set({ isolated: k.id }); select(k); } : undefined}
           />
         );
       })}

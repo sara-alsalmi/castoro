@@ -31,7 +31,6 @@ PALETTE = {
     "paint_white":     ((0.799, 0.831, 0.701), 0.0, 0.45, 0.15, False, 0.0015),  # RAL 9002 grey white (tanks)
     "paint_enclosure": ((0.235, 0.300, 0.330), 0.0, 0.42, 0.15, False, 0.0020),  # RAL 7031-ish blue grey
     "steel_galvanized": ((0.560, 0.570, 0.575), 1.0, 0.55, 0.0, False, 0.0010),
-    "paint_galvanized": ((0.330, 0.345, 0.350), 0.55, 0.52, 0.06, False, 0.0010),  # hot-dip galvanized steel (recolourable zone)
     "paint_cladding":  ((0.640, 0.655, 0.670), 0.75, 0.40, 0.10, False, 0.0015),  # aluminium insulation jacket
 }
 # Slots that are NOT baked into the shared atlas (own material in the GLB):
