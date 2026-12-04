@@ -33,13 +33,13 @@
   const p1 = cc.getPosition(new cam.position.constructor()), t1 = cc.getTarget(new cam.position.constructor());
   out.esc2 = { restoredPosErr_m: +p1.distanceTo(p0).toFixed(3), restoredTgtErr_m: +t1.distanceTo(t0).toFixed(3), backButtonGone: !document.querySelector(".back-btn") };
   // 3. off-mesh picking: click 18 px beside a small valve's silhouette centre
-  const vb = L.nodeBoxes["valve11"];
-  const vc = vb.getCenter(new cam.position.constructor()).project(cam);
-  const px = R.left + (vc.x * 0.5 + 0.5) * R.width, py = R.top + (-vc.y * 0.5 + 0.5) * R.height;
   const results = [];
   for (const [dx, dy] of [[0, 0], [18, 0], [-18, 0], [0, 14]]) {
     app.getState().set({ flyOnSelect: false });
     app.getState().select(null);
+    await sleep(1500);                                    // camera re-aims at the scene centre
+    const vc = L.nodeBoxes["valve11"].getCenter(new cam.position.constructor()).project(cam);
+    const px = R.left + (vc.x * 0.5 + 0.5) * R.width, py = R.top + (-vc.y * 0.5 + 0.5) * R.height;
     const opts = { clientX: px + dx, clientY: py + dy, bubbles: true, pointerId: 1, pointerType: "mouse", button: 0, isPrimary: true };
     canvas.dispatchEvent(new PointerEvent("pointermove", opts)); await sleep(60);
     canvas.dispatchEvent(new PointerEvent("pointerdown", opts)); await sleep(30);

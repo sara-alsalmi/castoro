@@ -18,6 +18,8 @@ export interface AppState {
   hovered: Sel | null;
   isolated: string | null;          // node id isolated with its neighbours
   labels: boolean;
+  markings: boolean;            // service bands + flow labels on pipes
+  human: boolean;               // 1.75 m scale figure
   valve: Record<string, "open" | "closed">;
   pump: Record<string, "running" | "stopped">;
   focusTick: number;
@@ -26,7 +28,8 @@ export interface AppState {
   canGoBack: boolean;           // a fly-to saved the previous camera
   flyOnSelect: boolean;
   set: (p: Partial<AppState>) => void;
-  select: (s: Sel | null) => void;
+  /** fly: move the camera to the item (tree, labels, double-click); 3D single click only selects */
+  select: (s: Sel | null, opts?: { fly?: boolean }) => void;
   hover: (s: Sel | null) => void;
   focus: () => void;
   reset: () => void;
@@ -52,6 +55,8 @@ export const useApp = create<AppState>((set, get) => ({
   hovered: null,
   isolated: null,
   labels: false,
+  markings: true,
+  human: false,
   valve: {},
   pump: {},
   focusTick: 0,
@@ -63,7 +68,10 @@ export const useApp = create<AppState>((set, get) => ({
     if (p.theme) localStorage.setItem("takween.theme", p.theme);
     set(p);
   },
-  select: (s) => set({ selected: s, focusTick: s && get().flyOnSelect ? get().focusTick + 1 : get().focusTick }),
+  select: (s, opts) => {
+    const fly = opts?.fly ?? get().flyOnSelect;
+    set({ selected: s, focusTick: s && fly ? get().focusTick + 1 : get().focusTick });
+  },
   hover: (s) => {
     const h = get().hovered;
     if (h?.id === s?.id && h?.kind === s?.kind) return;

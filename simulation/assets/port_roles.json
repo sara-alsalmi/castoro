@@ -1486,12 +1486,12 @@
   },
   "pipe_support_frame": {
    "type": "support",
-   "subtype": "frame_2post",
+   "subtype": "portal_frame",
    "ports": {
     "port_pipe": {
      "pos_m": [
       0.0,
-      1.306138,
+      1.288138,
       -0.0
      ],
      "dir": [
@@ -1525,7 +1525,7 @@
     "port_pipe": {
      "pos_m": [
       0.0,
-      1.286138,
+      1.284138,
       -0.0
      ],
      "dir": [

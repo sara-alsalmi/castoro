@@ -52,6 +52,37 @@ function SheetPicker({ sheets, current, onPick }: { sheets: SheetEntry[]; curren
   );
 }
 
+function ViewMenu() {
+  const s = useApp();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const off = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener("pointerdown", off);
+    return () => window.removeEventListener("pointerdown", off);
+  }, []);
+  const rows: { key: "human" | "labels" | "markings"; label: string; hint: string }[] = [
+    { key: "human", label: "Human scale figure", hint: "1.75 m" },
+    { key: "markings", label: "Service bands & flow labels", hint: "pipes" },
+    { key: "labels", label: "Tag labels", hint: "L" },
+  ];
+  return (
+    <div className="pop-wrap" ref={ref}>
+      <button className={`btn-ghost view-btn${open ? " on" : ""}`} onClick={() => setOpen(!open)} aria-expanded={open}>View<Icon name="down" size={14} /></button>
+      {open && (
+        <div className="popover view-menu" role="menu">
+          {rows.map((r) => (
+            <label key={r.key} className="menu-row">
+              <input type="checkbox" checked={s[r.key]} onChange={() => s.set({ [r.key]: !s[r.key] } as never)} />
+              <span>{r.label}</span><small>{r.hint}</small>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function App() {
   const s = useApp();
   const [sheets, setSheets] = useState<SheetEntry[]>([]);
@@ -89,6 +120,7 @@ export function App() {
     if (th === "light" || th === "dark") useApp.getState().set({ theme: th });
     if (params.get("labels") === "1") useApp.getState().set({ labels: true });
     if (params.get("tree") === "1") useApp.getState().set({ treeOpen: true });
+    if (params.get("human") === "1") useApp.getState().set({ human: true });
     load({ kind: "sheet", id: params.get("sheet") ?? "open100_7_pumps" }).then(() => {
       const st = useApp.getState();
       params.get("closed")?.split(",").forEach((id) => st.toggleValve(id));
@@ -158,6 +190,7 @@ export function App() {
         <input ref={fileInput} type="file" accept="image/*,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) load({ kind: "upload", file: f }); e.target.value = ""; }} />
         <div className="top-actions">
           <IconButton icon="fit" label="Fit view" kbd="F" onClick={() => s.fit()} />
+          <ViewMenu />
           <IconButton icon="labels" label="Labels" kbd="L" on={s.labels} onClick={() => s.set({ labels: !s.labels })} />
           <IconButton icon="camera" label="Screenshot" onClick={screenshot} />
           <div className="pop-wrap">

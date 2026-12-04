@@ -1,5 +1,7 @@
 Dimension check: pipe_support_frame
 item                                      expected  measured   ok  ref
-post spacing                               1000.00   1000.00  yes  design
-cap plates seat on post tops                990.00    990.00  yes  contract
+column spacing                             1000.00   1000.00  yes  design
+beam depth HEA 120                          114.00    114.00  yes  EN 10365
+cap plates seat on column tops              990.00    990.00  yes  contract
+knee brace reaches 300 mm below beam        700.00    678.79  yes  design
 shoe centred on beam                          0.00      0.00  yes  design

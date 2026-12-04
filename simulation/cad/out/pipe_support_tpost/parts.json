@@ -6,16 +6,16 @@
  "parts": [
   {
    "name": "base",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "base.stl",
    "triangles": 60,
    "bbox_mm": [
-    -150.0,
-    -150.0,
+    -120.0,
+    -110.0,
     0.0,
-    150.0,
-    150.0,
-    108.08
+    120.0,
+    110.0,
+    95.0
    ],
    "pivot_mm": null,
    "axis": null,
@@ -25,15 +25,15 @@
   },
   {
    "name": "post",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "post.stl",
-   "triangles": 504,
+   "triangles": 44,
    "bbox_mm": [
-    -57.15,
-    -57.15,
+    -50.0,
+    -48.0,
     0.0,
-    57.15,
-    57.15,
+    50.0,
+    48.0,
     1000.0
    ],
    "pivot_mm": [
@@ -52,16 +52,16 @@
   },
   {
    "name": "head",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "head.stl",
-   "triangles": 728,
+   "triangles": 308,
    "bbox_mm": [
-    -125.0,
-    -225.0,
-    988.0,
-    125.0,
-    225.0,
-    1332.21
+    -110.0,
+    -190.0,
+    1000.0,
+    110.0,
+    190.0,
+    1242.07
    ],
    "pivot_mm": [
     0,
@@ -83,12 +83,12 @@
    "stl": "anchor_bolts.stl",
    "triangles": 960,
    "bbox_mm": [
-    -127.0,
-    -127.0,
-    20.0,
-    127.0,
-    127.0,
-    50.0
+    -96.0,
+    -96.0,
+    15.0,
+    96.0,
+    96.0,
+    45.0
    ],
    "pivot_mm": null,
    "axis": null,
@@ -103,7 +103,7 @@
    "pos_mm": [
     0,
     0,
-    1286.1375
+    1284.1375
    ],
    "dir": [
     0,
@@ -117,11 +117,15 @@
   "subtype": "t_post",
   "nps": 6.0,
   "rating": null,
+  "sections": {
+   "column": "HEA 100",
+   "cross_arm": "UPN 100"
+  },
   "height_contract": {
    "post_node": "post",
    "head_node": "head",
    "post_modelled_mm": 1000.0,
-   "pipe_above_post_top_mm": 286.1
+   "pipe_above_post_top_mm": 284.1
   },
   "note": "Scale node 'post' in Y and move 'head' to set the height; base stays on the floor.",
   "detail_view": {

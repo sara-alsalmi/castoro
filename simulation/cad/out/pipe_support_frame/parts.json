@@ -6,16 +6,16 @@
  "parts": [
   {
    "name": "base",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "base.stl",
-   "triangles": 152,
+   "triangles": 104,
    "bbox_mm": [
-    -138.08,
-    -638.08,
+    -130.0,
+    -630.0,
     0.0,
-    138.08,
-    638.08,
-    108.08
+    130.0,
+    630.0,
+    95.0
    ],
    "pivot_mm": null,
    "axis": null,
@@ -25,15 +25,15 @@
   },
   {
    "name": "post_l",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "post_l.stl",
-   "triangles": 32,
+   "triangles": 44,
    "bbox_mm": [
-    -50.0,
-    -550.0,
+    -60.0,
+    -557.0,
     0.0,
-    50.0,
-    -450.0,
+    60.0,
+    -443.0,
     1000.0
    ],
    "pivot_mm": [
@@ -52,15 +52,15 @@
   },
   {
    "name": "post_r",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "post_r.stl",
-   "triangles": 32,
+   "triangles": 44,
    "bbox_mm": [
-    -50.0,
-    450.0,
+    -60.0,
+    443.0,
     0.0,
-    50.0,
-    550.0,
+    60.0,
+    557.0,
     1000.0
    ],
    "pivot_mm": [
@@ -79,16 +79,16 @@
   },
   {
    "name": "head",
-   "material": "paint_light_grey",
+   "material": "paint_galvanized",
    "stl": "head.stl",
-   "triangles": 520,
+   "triangles": 460,
    "bbox_mm": [
-    -125.0,
-    -590.0,
-    990.0,
-    125.0,
-    590.0,
-    1352.21
+    -110.0,
+    -637.0,
+    678.79,
+    110.0,
+    637.0,
+    1246.07
    ],
    "pivot_mm": [
     0,
@@ -110,12 +110,12 @@
    "stl": "anchor_bolts.stl",
    "triangles": 1920,
    "bbox_mm": [
-    -112.0,
-    -612.0,
-    20.0,
-    112.0,
-    612.0,
-    50.0
+    -111.0,
+    -611.0,
+    15.0,
+    111.0,
+    611.0,
+    45.0
    ],
    "pivot_mm": null,
    "axis": null,
@@ -130,7 +130,7 @@
    "pos_mm": [
     0,
     0,
-    1306.1375
+    1288.1375
    ],
    "dir": [
     0,
@@ -141,10 +141,15 @@
  ],
  "meta": {
   "type": "support",
-  "subtype": "frame_2post",
+  "subtype": "portal_frame",
   "nps": 6.0,
   "rating": null,
   "span_mm": 1000.0,
+  "sections": {
+   "columns": "HEA 120",
+   "beam": "HEA 120",
+   "knee_braces": "L 60x6"
+  },
   "height_contract": {
    "post_nodes": [
     "post_l",
@@ -152,9 +157,10 @@
    ],
    "head_node": "head",
    "post_modelled_mm": 1000.0,
-   "pipe_above_post_top_mm": 306.1
+   "pipe_above_post_top_mm": 288.1,
+   "min_post_mm": 350
   },
-  "note": "Scale the post nodes in Y and move 'head' to set the height.",
+  "note": "Scale the column nodes in Y and move 'head' to set the height (knee braces hang 300 mm below the beam).",
   "detail_view": {
    "target_mm": [
     0,

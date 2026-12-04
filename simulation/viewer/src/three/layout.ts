@@ -39,6 +39,12 @@ const OD: Record<number, number> = {
   0.5: 21.3, 0.75: 26.7, 1: 33.4, 1.5: 48.3, 2: 60.3, 2.5: 73.0, 3: 88.9, 4: 114.3,
   5: 141.3, 6: 168.3, 8: 219.1, 10: 273.1, 12: 323.9, 14: 355.6, 16: 406.4, 20: 508, 24: 610,
 };
+/** Visual scale of fittings (flanges, elbows, tees, reducers, valves) made from the NPS 6
+ *  masters, clamped so bolting never looks odd; the Properties panel shows the real size. */
+export const FIT_MIN = 0.6, FIT_MAX = 1.6;
+export function fitScale(nps: number): number {
+  return Math.min(FIT_MAX, Math.max(FIT_MIN, npsScale(nps)));
+}
 export function npsScale(nps: number): number {
   const keys = Object.keys(OD).map(Number).sort((a, b) => a - b);
   const k = keys.reduce((best, x) => (Math.abs(x - nps) < Math.abs(best - nps) ? x : best), 6);
@@ -72,6 +78,8 @@ export interface TwinLayout {
   plinths: Box3[];
   keepouts: Box3[];
   labels: LabelAnchor[];
+  /** routed centrelines per pipe edge (decorations: service bands, flow arrows, drains, vents) */
+  runs: { edgeId: string; nps: number; pts: Vector3[] }[];
   /** runs that leave a nozzle against its outward direction (must be empty) */
   backtracks: string[];
   stats: { nodes: number; pipes: number; elbows: number; flanges: number; reducers: number; tees: number; pipeLength: number; supports: number; unsupported: number };
@@ -550,14 +558,14 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const end = assetPortWorld(s, name);
     const portNps = index.assets[s.asset].ports[name].nps ?? lineNps;
     if (flanged(s)) {
-      const k = npsScale(portNps);
+      const k = fitScale(portNps);
       const at = end.pos.clone().addScaledVector(end.dir, GASKET);
       placements.push({ key: `${edgeId}:fl:${id}`, edgeId, asset: "flange_wn_nps6", kind: "fitting", matrix: basis(end.dir.clone().negate(), perpendicularUp(end.dir), at, new Vector3(k, k, k)) });
       stats.flanges++;
       end.pos = at.addScaledVector(end.dir, FLANGE_LEN6 * k);
     }
     if (Math.abs(portNps - lineNps) > 0.01 && lineNps >= 1) {
-      const big = Math.max(portNps, lineNps), k = npsScale(big);
+      const big = Math.max(portNps, lineNps), k = fitScale(big);
       const len = 0.1397 * k;
       // reducer asset: port_in (large) at -X, port_out (small) at +X
       const smallTowardsOwner = portNps < lineNps;
@@ -575,7 +583,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
 
   const runs: { pts: Vector3[]; nps: number; edgeId: string; ends: [string, string] }[] = [];
   function addRun(points: Vector3[], nps: number, edgeId: string, ends: [string, string] = ["", ""]) {
-    const k = npsScale(nps), R = ELBOW_R6 * k;
+    const k = npsScale(nps), kf = fitScale(nps), R = ELBOW_R6 * kf;
     const pts = points.filter((p, i) => i === 0 || p.distanceTo(points[i - 1]) > 1e-4);
     for (let i = 1; i < pts.length - 1;) {   // drop colinear
       const u = pts[i].clone().sub(pts[i - 1]).normalize(), v = pts[i + 1].clone().sub(pts[i]).normalize();
@@ -586,7 +594,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     for (let i = 1; i < pts.length - 1; i++) {
       const u = pts[i].clone().sub(pts[i - 1]).normalize(), v = pts[i + 1].clone().sub(pts[i]).normalize();
       if (Math.abs(u.dot(v)) > 0.05) warnings.push(`${edgeId}: non-orthogonal bend`);
-      placements.push({ key: `${edgeId}:el${i}`, edgeId, asset: "elbow_90_nps6", kind: "fitting", matrix: basis(u, v, pts[i], new Vector3(k, k, k)) });
+      placements.push({ key: `${edgeId}:el${i}`, edgeId, asset: "elbow_90_nps6", kind: "fitting", matrix: basis(u, v, pts[i], new Vector3(kf, kf, kf)) });
       stats.elbows++;
       trimEnd[i - 1] = R; trimStart[i] = R;
     }
@@ -605,7 +613,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   }
 
   function route(A: End, B: End, yPlan: number, nps: number, edgeId: string): Vector3[] {
-    const R = ELBOW_R6 * npsScale(nps);
+    const R = ELBOW_R6 * fitScale(nps);
     const AB = B.pos.clone().sub(A.pos);
     // straight shot
     if (A.dir.dot(B.dir) < -0.999 && AB.clone().normalize().dot(A.dir) > 0.999) return [A.pos, B.pos];
@@ -726,7 +734,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     distToSeg2(p, r.pts[i - 1], q) < 0.35));
   for (const r of runs) {
     if (r.nps < 1) continue;
-    const R = ELBOW_R6 * npsScale(r.nps);
+    const R = ELBOW_R6 * fitScale(r.nps);
     for (let i = 1; i < r.pts.length; i++) {
       const a = r.pts[i - 1], b = r.pts[i];
       if (Math.abs(a.y - b.y) > 1e-3 || a.y < 0.25) continue;            // horizontal runs only
@@ -810,5 +818,6 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const c = b.getCenter(new Vector3());
     labels.push({ nodeId: s.node.id, text: tag ?? st2, sub: tag ? st2 : s.node.id, pos: new Vector3(c.x, b.max.y + 0.22, c.z), kind: s.node.type });
   }
-  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks };
+  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks,
+    runs: runs.map((r) => ({ edgeId: r.edgeId, nps: r.nps, pts: r.pts.map((p) => p.clone()) })) };
 }

@@ -1,10 +1,15 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
-import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { CameraControls, ContactShadows, Environment, GizmoHelper, GizmoViewcube, RoundedBox } from "@react-three/drei";
-import { EffectComposer, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { CameraControls, ContactShadows, Environment, GizmoHelper, GizmoViewcube, PerformanceMonitor, RoundedBox } from "@react-three/drei";
+import { BrightnessContrast, EffectComposer, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
+import { HORIZON, OutdoorSite, PAD_MARGIN, SUN_DIR, padBox } from "./environment";
+/** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
+export const LENS_FOV = 27;
+
+import { ControlStations, RunDetails } from "./decorations";
 import { outlineResolution } from "./outline";
 import { ToneMappingMode } from "postprocessing";
-import { Box3, CanvasTexture, Color, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
+import { Box3, CanvasTexture, Color, Ray, Raycaster, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
 import { LabelProjector } from "./labels";
 import { Twin, useHighlights, useTwinObjects } from "./Twin";
 import type { TwinLayout } from "./layout";
@@ -21,7 +26,6 @@ export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
 };
 
 // ------------------------------------------------------------------ concrete
-const JOINT = 6;  // m between expansion joints
 function concreteTexture(): CanvasTexture {
   const n = 1024, c = document.createElement("canvas");
   c.width = c.height = n;
@@ -54,26 +58,6 @@ function concreteTexture(): CanvasTexture {
   return t;
 }
 
-function Slab({ bounds, theme }: { bounds: Box3; theme: Theme3D }) {
-  const tex = useMemo(concreteTexture, []);
-  const c = bounds.getCenter(new Vector3());
-  const s = bounds.getSize(new Vector3());
-  const w = Math.ceil((s.x + 5) / JOINT) * JOINT, d = Math.ceil((s.z + 5) / JOINT) * JOINT;
-  const map = useMemo(() => { const t = tex.clone(); t.repeat.set(w / JOINT, d / JOINT); t.needsUpdate = true; return t; }, [tex, w, d]);
-  return (
-    <group position={[c.x, 0, c.z]}>
-      <mesh position={[0, -0.1, 0]} receiveShadow>
-        <boxGeometry args={[w, 0.2, d]} />
-        <meshStandardMaterial color={theme.slab} map={map} roughness={0.88} metalness={0} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.2, 0]} receiveShadow>
-        <planeGeometry args={[w * 8, d * 8]} />
-        <meshStandardMaterial color={theme.ground} roughness={1} />
-      </mesh>
-    </group>
-  );
-}
-
 function Plinths({ layout, theme }: { layout: TwinLayout; theme: Theme3D }) {
   const tex = useMemo(concreteTexture, []);
   return (
@@ -100,31 +84,102 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   const focusTick = useApp((s) => s.focusTick);
   const resetTick = useApp((s) => s.resetTick);
   const graph = useApp((s) => s.graph);
-  const { camera, size } = useThree();
+  const { camera, size, gl, scene } = useThree();
 
   const home = (animate: boolean) => {
     const cc = ref.current;
     if (!cc) return;
+    // ?cam=px,py,pz,tx,ty,tz : exact camera (QA before/after shots from identical positions)
+    const camParam = new URLSearchParams(location.search).get("cam");
+    if (camParam && !animate) {
+      const v = camParam.split(",").map(Number);
+      if (v.length === 6 && v.every(Number.isFinite)) { cc.setLookAt(v[0], v[1], v[2], v[3], v[4], v[5], false); return; }
+    }
     const b = layout.bounds, c = b.getCenter(new Vector3()), s = b.getSize(new Vector3());
     const r = Math.max(s.x, s.z) * 0.5;
-    const el = (35 * Math.PI) / 180, az = (-38 * Math.PI) / 180;
+    const el = (27 * Math.PI) / 180, az = (-38 * Math.PI) / 180;
     const tgt = new Vector3(c.x, 0.6, c.z);
-    const dist = (r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360)) * 0.82;
+    const dist = (r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360)) * 0.78;
     let pos: Vector3;
     if (view === "top") pos = new Vector3(c.x, dist * 1.25, c.z + 0.001);
     else pos = tgt.clone().add(new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist));
     cc.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, animate);
   };
 
+  // camera rules: target stays above the ground and over the pad, polar angle < 83 deg (never
+  // below ground), distance limits, colliders so the camera stops in front of a model
+  useEffect(() => {
+    const cc = ref.current;
+    if (!cc) return;
+    const pb = padBox(layout.bounds);
+    cc.setBoundary(new Box3(new Vector3(pb.min.x - 1, 0, pb.min.z - 1), new Vector3(pb.max.x + 1, 12, pb.max.z + 1)));
+    cc.boundaryFriction = 0;
+    cc.maxDistance = pb.getSize(new Vector3()).length() * 1.4;
+  }, [layout]);
+  // never inside a model: if the camera enters an item's box, pull it back along the line of
+  // sight to just outside that box (the target stays put)
+  const guardBoxes = useMemo(() => [
+    ...Object.entries(layout.nodeBoxes).filter(([id]) => graph?.nodes.find((n) => n.id === id && n.type !== "junction")).map(([, b]) => b.clone().expandByScalar(0.08)),
+    ...layout.plinths.map((b) => b.clone().expandByScalar(0.05)),
+  ], [layout, graph]);
+  const guardRay = useMemo(() => new Ray(), []);
+  const tgtBox = useMemo(() => {
+    const pb = padBox(layout.bounds);
+    return new Box3(new Vector3(pb.min.x - 1, 0, pb.min.z - 1), new Vector3(pb.max.x + 1, 12, pb.max.z + 1));
+  }, [layout]);
+  useFrame(() => {
+    const cc = ref.current;
+    if (!cc) return;
+    // the orbit target never leaves the pad volume (y >= 0 -> with polar <= 83 deg the camera stays above ground)
+    const t0 = cc.getTarget(new Vector3());
+    if (!tgtBox.containsPoint(t0)) { const c = tgtBox.clampPoint(t0, new Vector3()); cc.moveTo(c.x, c.y, c.z, false); }
+    const cam = camera.position, tgt = cc.getTarget(new Vector3());
+    // last line of defence: keep the camera >= 0.3 m above the ground
+    if (cam.y < 0.3 && cc.distance > 1e-3) {
+      const polar = Math.acos(Math.min(1, Math.max(-1, (0.3 - tgt.y) / cc.distance)));
+      cc.rotatePolarTo(Math.min(polar, cc.polarAngle), false);
+    }
+    if (guardBoxes.some((b) => b.containsPoint(cam))) {
+      const dir = cam.clone().sub(tgt).normalize();
+      const at = (d: number) => tgt.clone().addScaledVector(dir, d);
+      const blocked = (d: number) => guardBoxes.find((b) => b.containsPoint(at(d)));
+      const d0 = cc.distance;
+      // 1) stop in front of the item (between target and item), if that spot is free
+      let best: number | null = null;
+      const first = blocked(d0)!;
+      if (!first.containsPoint(tgt)) {
+        guardRay.set(tgt, dir);
+        const entry = guardRay.intersectBox(first, new Vector3());
+        if (entry) { const d = entry.distanceTo(tgt) - 0.05; if (d >= cc.minDistance && !blocked(d)) best = d; }
+      }
+      // 2) otherwise step outwards through every box on the line of sight
+      if (best === null) {
+        let d = d0;
+        for (let k = 0; k < 12; k++) {
+          const b = blocked(d);
+          if (!b) break;
+          guardRay.set(at(d), dir);
+          const exit = guardRay.intersectBox(b, new Vector3());
+          d = exit ? exit.distanceTo(tgt) + 0.1 : d + 0.5;
+        }
+        best = d;
+      }
+      cc.dollyTo(best, false);
+    }
+  });
   useEffect(() => {
     controlsRef.current = ref.current;
-    if (import.meta.env.DEV) Object.assign(window, { __cc: ref.current, __cam: camera });
+    if (import.meta.env.DEV) Object.assign(window, { __cc: ref.current, __cam: camera, __gl: gl, __scene: scene, __THREE_RC: Raycaster });
     home(false);
   }, [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (resetTick) home(true); }, [resetTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // previous camera, restored by "Back to overview" / Esc / F
   const saved = useRef<{ pos: Vector3; tgt: Vector3 } | null>(null);
+  const focusPending = useRef(false);
+  const prevSel = useRef<typeof selected>(null);
+  const retarget = useRef<number | undefined>(undefined);
+  useEffect(() => { if (focusTick) { focusPending.current = true; clearTimeout(retarget.current); } }, [focusTick]);
   const backTick = useApp((s) => s.backTick);
   useEffect(() => {
     const cc = ref.current;
@@ -139,11 +194,32 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   }, [backTick]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { saved.current = null; useApp.getState().set({ canGoBack: false }); }, [layout]);
   // the properties panel covers the right side: keep the target centred in the free area
+  // orbit around the selected item (pivot moves, view does not jump); otherwise around the
+  // scene centre. The minimum distance keeps the camera outside the selected item.
   useEffect(() => {
     const cc = ref.current;
     if (!cc) return;
-    if (!selected) cc.setFocalOffset(0, 0, 0, true);
-  }, [selected]);
+    const was = prevSel.current;
+    prevSel.current = selected;
+    if (!selected) {
+      cc.minDistance = 1.0;
+      if (!was) return;                       // mount / nothing changed: keep the home view
+      cc.setFocalOffset(0, 0, 0, true);
+      const c = layout.bounds.getCenter(new Vector3());
+      cc.setTarget(c.x, 0.6, c.z, true);          // orbit around the scene centre again
+      return;
+    }
+    const b = selected.kind === "node" ? layout.nodeBoxes[selected.id] : layout.edgeBoxes[selected.id];
+    if (!b) return;
+    const c = b.getCenter(new Vector3());
+    cc.minDistance = Math.max(0.6, (b.getSize(new Vector3()).length() / 2) * 1.05);
+    // orbit around the item: re-aim after a short delay so a double-click (fly-to) isn't disturbed
+    if (!focusPending.current) {
+      clearTimeout(retarget.current);
+      retarget.current = window.setTimeout(() => { if (!focusPending.current) cc.setTarget(c.x, Math.max(0, c.y), c.z, true); }, 320);
+    }
+    focusPending.current = false;
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // fly-to: pick a viewing direction from which no other model blocks the selection, frame the
   // whole object in the free viewport (left of the properties panel) and centre it there
@@ -199,7 +275,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     cc.setFocalOffset((panel / 2) * worldPerPx, 0, 0, true);
   }, [focusTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <CameraControls ref={ref} makeDefault smoothTime={0.45} maxPolarAngle={Math.PI * 0.49} minDistance={0.8} maxDistance={80} />;
+  return <CameraControls ref={ref} makeDefault smoothTime={0.3} draggingSmoothTime={0.12} minPolarAngle={0.03} maxPolarAngle={(83 * Math.PI) / 180} minDistance={1} maxDistance={200} />;
 }
 
 function ViewCube({ theme }: { theme: Theme3D }) {
@@ -217,13 +293,35 @@ function ViewCube({ theme }: { theme: Theme3D }) {
     return null;
   };
   return (
-    <GizmoHelper alignment="top-right" margin={[propsOpen ? 64 + 350 : 64, 64]}>
+    <GizmoHelper alignment="top-right" margin={[propsOpen ? 64 + 350 : 64, 64]} renderPriority={2}>
       <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px Instrument Sans, sans-serif" />
     </GizmoHelper>
   );
 }
 
 // ------------------------------------------------------------------ twin + outlines
+
+/** The plant is static: render the shadow map once per scene change instead of every frame. */
+function StaticShadows({ deps }: { deps: unknown[] }) {
+  const { gl } = useThree();
+  const left = useRef(0);
+  useEffect(() => { gl.shadowMap.autoUpdate = false; left.current = 4; }, deps); // eslint-disable-line react-hooks/exhaustive-deps
+  useFrame(() => {
+    if (left.current > 0) {
+      gl.shadowMap.needsUpdate = true;
+      left.current--;
+      // load metric: navigation start -> first complete frame (twin + shadows rendered)
+      if (left.current === 0 && !(window as unknown as { __firstFrameMs?: number }).__firstFrameMs) (window as unknown as { __firstFrameMs?: number }).__firstFrameMs = Math.round(performance.now());
+    }
+  });
+  return null;
+}
+
+function FirstFrameMark() {
+  const done = useRef(false);
+  useFrame(() => { if (!done.current) { done.current = true; (window as unknown as Record<string, unknown>).__canvasFirstFrame = Math.round(performance.now()); } });
+  return null;
+}
 
 function OutlineSize() {
   const { size, viewport } = useThree();
@@ -233,14 +331,19 @@ function OutlineSize() {
 
 function TwinWithEffects({ layout, lib, graph, theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; theme: Theme3D }) {
   const twin = useTwinObjects(layout, lib, graph);
+  const human = useApp((s) => s.human);
+  const markings = useApp((s) => s.markings);
   const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover }), [theme]);
   useHighlights(twin, layout, graph, colors);
   return (
     <>
       <OutlineSize />
-      <EffectComposer multisampling={0} autoClear={false}>
-        <N8AO aoRadius={0.45} distanceFalloff={0.6} intensity={2.0} quality="high" halfRes />
+      <FirstFrameMark />
+      <StaticShadows deps={[twin, human, markings]} />
+      <EffectComposer multisampling={0} stencilBuffer autoClear={false}>
+        {new URLSearchParams(location.search).get("ao") !== "0" ? <N8AO aoRadius={0.45} distanceFalloff={0.6} intensity={2.0} quality="medium" halfRes /> : <></>}
         <ToneMapping mode={ToneMappingMode.AGX} />
+        <BrightnessContrast contrast={0.07} brightness={0.0} />
         <SMAA />
       </EffectComposer>
       <Twin twin={twin} layout={layout} lib={lib} graph={graph} />
@@ -267,7 +370,7 @@ function nearPick(e: MouseEvent, layout: TwinLayout, graph: Graph): boolean {
     const d = Math.hypot(r.left + (v.x * 0.5 + 0.5) * r.width - e.clientX, r.top + (-v.y * 0.5 + 0.5) * r.height - e.clientY);
     if (d < bestD) { bestD = d; best = id; }
   }
-  if (best) useApp.getState().select({ kind: "node", id: best });
+  if (best) useApp.getState().select({ kind: "node", id: best }, { fly: false });
   return !!best;
 }
 
@@ -276,39 +379,49 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
   const size = useMemo(() => layout.bounds.getSize(new Vector3()), [layout]);
   const centre = useMemo(() => layout.bounds.getCenter(new Vector3()), [layout]);
   const span = Math.max(size.x, size.z) * 1.6 + 6;
+  const pad = Math.max(size.x, size.z) + 2 * PAD_MARGIN;
   const select = useApp((s) => s.select);
+  // adaptive resolution: start at up to 1.5x, drop to 1x when the frame rate is low
+  const qp = new URLSearchParams(location.search);
+  const [dpr, setDpr] = useState(qp.get("dpr") ? Number(qp.get("dpr")) : Math.min(1.25, window.devicePixelRatio || 1));
   return (
     <Canvas
       flat
       shadows="soft"
-      dpr={[1, 2]}
+      dpr={dpr}
       gl={{ antialias: false, stencil: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
-      camera={{ fov: 32, near: 0.05, far: 400, position: [10, 8, 12] }}
+      camera={{ fov: LENS_FOV, near: 0.05, far: 6000, position: [10, 8, 12] }}
       onPointerMissed={(e) => { if (e.type === "click" && !nearPick(e as MouseEvent, layout, graph)) select(null); }}
     >
-      <color attach="background" args={[theme.background]} />
-      <fog attach="fog" args={[theme.background, span * 1.1, span * 2.6]} />
+      {!qp.get("dpr") && <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(Math.min(1.25, window.devicePixelRatio || 1))} flipflops={3} onFallback={() => setDpr(1)} />}
+      <fog attach="fog" args={[HORIZON, pad * 1.3, pad * 4.2]} />
       <Suspense fallback={null}>
-        <Environment files="hdri/studio.exr" environmentIntensity={1.05} />
+        <Environment files="hdri/city.exr" environmentIntensity={0.42} />
       </Suspense>
+      <OutdoorSite bounds={layout.bounds} />
       <directionalLight
-        position={[centre.x - 7, 13, centre.z + 9]}
-        intensity={2.0}
+        position={centre.clone().addScaledVector(SUN_DIR, 60).toArray()}
+        target-position={centre.toArray()}
+        color="#fff0da"
+        intensity={2.4}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-        shadow-camera-left={-span / 2}
-        shadow-camera-right={span / 2}
-        shadow-camera-top={span / 2}
-        shadow-camera-bottom={-span / 2}
-        shadow-camera-far={60}
+        shadow-mapSize={[4096, 4096]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.025}
+        shadow-radius={2}
+        shadow-camera-left={-pad / 1.6}
+        shadow-camera-right={pad / 1.6}
+        shadow-camera-top={pad / 1.6}
+        shadow-camera-bottom={-pad / 1.6}
+        shadow-camera-near={1}
+        shadow-camera-far={160}
       />
-      <hemisphereLight args={["#e6ecf2", "#5a5650", 0.4]} />
+      <hemisphereLight args={["#cfe0f2", "#7a6f61", 0.28]} />
       <TwinWithEffects layout={layout} lib={lib} graph={graph} theme={theme} />
-      <Slab bounds={layout.bounds} theme={theme} />
       <Plinths layout={layout} theme={theme} />
-      <ContactShadows position={[centre.x, 0.003, centre.z]} scale={span} resolution={1024} blur={2.4} far={2.5} opacity={0.45} frames={1} />
+      <RunDetails layout={layout} graph={graph} />
+      <ControlStations layout={layout} lib={lib} graph={graph} />
+      <ContactShadows position={[centre.x, 0.003, centre.z]} scale={span} resolution={1024} blur={2.4} far={2.5} opacity={0.35} frames={1} />
       <LabelProjector layout={layout} graph={graph} />
       <CameraRig layout={layout} view={view} />
       <ViewCube theme={theme} />
