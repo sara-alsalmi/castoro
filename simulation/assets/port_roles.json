@@ -1484,6 +1484,74 @@
     ]
    }
   },
+  "pipe_support_frame": {
+   "type": "support",
+   "subtype": "frame_2post",
+   "ports": {
+    "port_pipe": {
+     "pos_m": [
+      0.0,
+      1.306138,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [],
+    "discharge": [],
+    "in": [],
+    "out": [],
+    "branch": [],
+    "tap": [],
+    "inlet": [],
+    "outlet": [],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_pipe"
+    ]
+   }
+  },
+  "pipe_support_tpost": {
+   "type": "support",
+   "subtype": "t_post",
+   "ports": {
+    "port_pipe": {
+     "pos_m": [
+      0.0,
+      1.286138,
+      -0.0
+     ],
+     "dir": [
+      0,
+      1,
+      0
+     ],
+     "nps": 6.0
+    }
+   },
+   "roles": {
+    "suction": [],
+    "discharge": [],
+    "in": [],
+    "out": [],
+    "branch": [],
+    "tap": [],
+    "inlet": [],
+    "outlet": [],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_pipe"
+    ]
+   }
+  },
   "pressure_gauge": {
    "type": "instrument",
    "subtype": "pressure_gauge",

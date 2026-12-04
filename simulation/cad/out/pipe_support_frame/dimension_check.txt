@@ -1,0 +1,5 @@
+Dimension check: pipe_support_frame
+item                                      expected  measured   ok  ref
+post spacing                               1000.00   1000.00  yes  design
+cap plates seat on post tops                990.00    990.00  yes  contract
+shoe centred on beam                          0.00      0.00  yes  design

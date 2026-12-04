@@ -1,0 +1,64 @@
+import type { GEdge, GNode, Graph, Prop } from "../data/types";
+
+export type V2 = [number, number];
+
+export const nodeCentre = (n: GNode): V2 => [(n.bbox_px[0] + n.bbox_px[2]) / 2, (n.bbox_px[1] + n.bbox_px[3]) / 2];
+
+export function edgePoints(g: Graph, e: GEdge): V2[] {
+  const pl = e.props.polyline_px?.value;
+  if (pl && pl.length >= 2) return pl;
+  const a = g.nodes.find((n) => n.id === e.from), b = g.nodes.find((n) => n.id === e.to);
+  const pa = a?.ports.find((p) => p.id === e.from_port)?.pos_px ?? (a ? nodeCentre(a) : [0, 0]);
+  const pb = b?.ports.find((p) => p.id === e.to_port)?.pos_px ?? (b ? nodeCentre(b) : [0, 0]);
+  return [pa, pb];
+}
+
+export function graphBounds(g: Graph, pad = 40): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const n of g.nodes) {
+    x0 = Math.min(x0, n.bbox_px[0]); y0 = Math.min(y0, n.bbox_px[1]);
+    x1 = Math.max(x1, n.bbox_px[2]); y1 = Math.max(y1, n.bbox_px[3]);
+  }
+  for (const e of g.edges) for (const p of edgePoints(g, e)) {
+    x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]);
+  }
+  return [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
+}
+
+export function boundsOf(g: Graph, sel: { kind: "node" | "edge"; id: string } | null, pad = 60): [number, number, number, number] | null {
+  if (!sel) return null;
+  if (sel.kind === "node") {
+    const n = g.nodes.find((x) => x.id === sel.id);
+    return n ? [n.bbox_px[0] - pad, n.bbox_px[1] - pad, n.bbox_px[2] + pad, n.bbox_px[3] + pad] : null;
+  }
+  const e = g.edges.find((x) => x.id === sel.id);
+  if (!e) return null;
+  const pts = edgePoints(g, e);
+  return [Math.min(...pts.map((p) => p[0])) - pad, Math.min(...pts.map((p) => p[1])) - pad, Math.max(...pts.map((p) => p[0])) + pad, Math.max(...pts.map((p) => p[1])) + pad];
+}
+
+const TITLE: Record<string, string> = {
+  pump: "Pump", valve: "Valve", instrument: "Instrument", tank: "Tank", vessel: "Vessel",
+  heat_exchanger: "Heat exchanger", equipment: "Equipment", inlet_outlet: "Inlet / outlet",
+  junction: "Junction", boundary: "Section cut",
+};
+export const human = (s: string | null | undefined) => (s ? s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "—");
+export const typeTitle = (t: string) => TITLE[t] ?? human(t);
+
+export function nodeTitle(n: GNode): string {
+  if (n.tag?.value) return n.tag.value;
+  const st = n.subtype?.value;
+  return st ? `${human(st)} ${n.type === "valve" ? "valve" : ""}`.trim() : typeTitle(n.type);
+}
+
+export const shortId = (id: string) => id.replace(/^instrumentation/, "instr ").replace(/^crossing/, "x").replace(/^cut_pipe_.*/, "section cut");
+
+export function connected(g: Graph, id: string): { edge: GEdge; other: GNode | undefined }[] {
+  return g.edges.filter((e) => e.from === id || e.to === id).map((e) => ({ edge: e, other: g.nodes.find((n) => n.id === (e.from === id ? e.to : e.from)) }));
+}
+
+export function uniqueProps<T>(props: (Prop<T> | undefined)[]): Prop<T>[] {
+  const out: Prop<T>[] = [];
+  for (const p of props) if (p && p.value !== null && p.value !== undefined && !out.some((o) => JSON.stringify(o.value) === JSON.stringify(p.value))) out.push(p);
+  return out;
+}

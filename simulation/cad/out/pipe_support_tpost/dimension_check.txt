@@ -1,0 +1,6 @@
+Dimension check: pipe_support_tpost
+item                                      expected  measured   ok  ref
+shoe saddle radius = pipe OD/2               84.14     84.14  yes  B36.10
+post OD (NPS 4 post)                        114.30    114.30  yes  B36.10
+base plate width                            300.00    300.00  yes  design
+head cap seats on post top (12 mm socket)    988.00    988.00  yes  contract

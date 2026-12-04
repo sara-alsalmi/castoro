@@ -1,0 +1,26 @@
+[
+ {
+  "item": "post spacing",
+  "expected": 1000.0,
+  "measured": 1000.0,
+  "tol": 0.1,
+  "ok": true,
+  "ref": "design"
+ },
+ {
+  "item": "cap plates seat on post tops",
+  "expected": 990.0,
+  "measured": 990.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "contract"
+ },
+ {
+  "item": "shoe centred on beam",
+  "expected": 0.0,
+  "measured": 0.0,
+  "tol": 0.5,
+  "ok": true,
+  "ref": "design"
+ }
+]

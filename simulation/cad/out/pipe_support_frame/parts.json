@@ -1,0 +1,172 @@
+{
+ "asset": "pipe_support_frame",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "base",
+   "material": "paint_light_grey",
+   "stl": "base.stl",
+   "triangles": 152,
+   "bbox_mm": [
+    -138.08,
+    -638.08,
+    0.0,
+    138.08,
+    638.08,
+    108.08
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "post_l",
+   "material": "paint_light_grey",
+   "stl": "post_l.stl",
+   "triangles": 32,
+   "bbox_mm": [
+    -50.0,
+    -550.0,
+    0.0,
+    50.0,
+    -450.0,
+    1000.0
+   ],
+   "pivot_mm": [
+    0,
+    -500.0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "post_r",
+   "material": "paint_light_grey",
+   "stl": "post_r.stl",
+   "triangles": 32,
+   "bbox_mm": [
+    -50.0,
+    450.0,
+    0.0,
+    50.0,
+    550.0,
+    1000.0
+   ],
+   "pivot_mm": [
+    0,
+    500.0,
+    0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "head",
+   "material": "paint_light_grey",
+   "stl": "head.stl",
+   "triangles": 520,
+   "bbox_mm": [
+    -125.0,
+    -590.0,
+    990.0,
+    125.0,
+    590.0,
+    1352.21
+   ],
+   "pivot_mm": [
+    0,
+    0,
+    1000.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "thread": null,
+   "zone": "paint_support",
+   "texture": null
+  },
+  {
+   "name": "anchor_bolts",
+   "material": "steel_bolting",
+   "stl": "anchor_bolts.stl",
+   "triangles": 1920,
+   "bbox_mm": [
+    -112.0,
+    -612.0,
+    20.0,
+    112.0,
+    612.0,
+    50.0
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_pipe",
+   "pos_mm": [
+    0,
+    0,
+    1306.1375
+   ],
+   "dir": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "meta": {
+  "type": "support",
+  "subtype": "frame_2post",
+  "nps": 6.0,
+  "rating": null,
+  "span_mm": 1000.0,
+  "height_contract": {
+   "post_nodes": [
+    "post_l",
+    "post_r"
+   ],
+   "head_node": "head",
+   "post_modelled_mm": 1000.0,
+   "pipe_above_post_top_mm": 306.1
+  },
+  "note": "Scale the post nodes in Y and move 'head' to set the height.",
+  "detail_view": {
+   "target_mm": [
+    0,
+    0,
+    1100.0
+   ],
+   "distance_mm": 1800,
+   "direction": [
+    0.9,
+    -1.0,
+    0.5
+   ]
+  }
+ }
+}
