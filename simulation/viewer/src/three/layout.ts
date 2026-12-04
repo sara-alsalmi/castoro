@@ -72,6 +72,8 @@ export interface TwinLayout {
   plinths: Box3[];
   keepouts: Box3[];
   labels: LabelAnchor[];
+  /** runs that leave a nozzle against its outward direction (must be empty) */
+  backtracks: string[];
   stats: { nodes: number; pipes: number; elbows: number; flanges: number; reducers: number; tees: number; pipeLength: number; supports: number; unsupported: number };
   warnings: string[];
 }
@@ -178,10 +180,12 @@ function headingOf(d: Vector3): number {
   return d.z >= 0 ? 1 : 3;
 }
 
-function planRoute(S: V2, hS: number | null, T: V2, hT: number | null, obs: Rect[]): V2[] | null {
+function planRoute(S: V2, hS: number | null, T: V2, hT: number | null, obs: Rect[], minRun = 0, bendAtS = false, bendAtT = false): V2[] | null {
   const uniq = (a: number[]) => [...new Set(a.map((v) => Math.round(v * 1e4) / 1e4))].sort((p, q) => p - q);
-  const xs = uniq([S[0], T[0], (S[0] + T[0]) / 2, ...obs.flatMap((o) => [o.x0, o.x1])]);
-  const zs = uniq([S[1], T[1], (S[1] + T[1]) / 2, ...obs.flatMap((o) => [o.z0, o.z1])]);
+  // extra lines 1.5 x minRun around both ends let the router approach a nozzle from any side
+  const m = Math.max(minRun * 1.5, 0.3);
+  const xs = uniq([S[0], T[0], (S[0] + T[0]) / 2, S[0] - m, S[0] + m, T[0] - m, T[0] + m, ...obs.flatMap((o) => [o.x0, o.x1])]);
+  const zs = uniq([S[1], T[1], (S[1] + T[1]) / 2, S[1] - m, S[1] + m, T[1] - m, T[1] + m, ...obs.flatMap((o) => [o.z0, o.z1])]);
   const ix = (v: number) => xs.indexOf(Math.round(v * 1e4) / 1e4);
   const iz = (v: number) => zs.indexOf(Math.round(v * 1e4) / 1e4);
   const inside = (x: number, z: number) => obs.some((o) => x > o.x0 + 1e-6 && x < o.x1 - 1e-6 && z > o.z0 + 1e-6 && z < o.z1 - 1e-6);
@@ -191,27 +195,30 @@ function planRoute(S: V2, hS: number | null, T: V2, hT: number | null, obs: Rect
       return x0 > o.x0 + 1e-6 && x0 < o.x1 - 1e-6 && Math.max(z0, z1) > o.z0 + 1e-6 && Math.min(z0, z1) < o.z1 - 1e-6;
     });
   const nx = xs.length, nz = zs.length;
-  const key = (i: number, j: number, h: number) => (i * nz + j) * 4 + h;
+  // state = (cell, heading, may-bend flag): a cheaper arrival that may not bend yet must not prune one that may
+  const key = (i: number, j: number, h: number, ok = 1) => ((i * nz + j) * 4 + h) * 2 + ok;
   const si = ix(S[0]), sj = iz(S[1]), ti = ix(T[0]), tj = iz(T[1]);
   const dist = new Map<number, number>();
   const prev = new Map<number, number>();
+  const run = new Map<number, number>();      // straight length since the last bend (>= minRun before bending again)
   const open: { k: number; f: number; g: number }[] = [];
   const h0 = (i: number, j: number) => Math.abs(xs[i] - xs[ti]) + Math.abs(zs[j] - zs[tj]);
   for (const h of hS === null ? [0, 1, 2, 3] : [hS]) {
-    const k = key(si, sj, h);
+    const k = key(si, sj, h, bendAtS && hS === null ? (minRun <= 0 ? 1 : 0) : 1);
     dist.set(k, 0);
+    run.set(k, bendAtS && hS === null ? 0 : Infinity);
     open.push({ k, f: h0(si, sj), g: 0 });
   }
   while (open.length) {
     open.sort((a, b) => b.f - a.f);
     const { k, g } = open.pop()!;
     if (g > (dist.get(k) ?? Infinity)) continue;
-    const h = k % 4, cell = (k - h) / 4, i = Math.floor(cell / nz), j = cell % nz;
-    if (i === ti && j === tj && (hT === null || h === hT)) {
+    const k4 = k >> 1, h = k4 % 4, cell = (k4 - h) / 4, i = Math.floor(cell / nz), j = cell % nz;
+    if (i === ti && j === tj && (hT === null || h === hT) && (!bendAtT || (run.get(k) ?? 0) >= minRun - 1e-6)) {
       const path: V2[] = [];
       let c: number | undefined = k;
       while (c !== undefined) {
-        const cc = (c - (c % 4)) / 4;
+        const c4 = c >> 1, cc = (c4 - (c4 % 4)) / 4;
         path.push([xs[Math.floor(cc / nz)], zs[cc % nz]]);
         c = prev.get(c);
       }
@@ -224,11 +231,15 @@ function planRoute(S: V2, hS: number | null, T: V2, hT: number | null, obs: Rect
       if (ni < 0 || nj < 0 || ni >= nx || nj >= nz) continue;
       if (inside(xs[ni], zs[nj]) && !(ni === ti && nj === tj)) continue;
       if (crosses(xs[i], zs[j], xs[ni], zs[nj])) continue;
-      const ng = g + Math.abs(xs[ni] - xs[i]) + Math.abs(zs[nj] - zs[j]) + (d !== h ? TURN_PENALTY : 0);
-      const nk = key(ni, nj, d);
+      const step = Math.abs(xs[ni] - xs[i]) + Math.abs(zs[nj] - zs[j]);
+      if (d !== h && (run.get(k) ?? 0) < minRun - 1e-6) continue;      // bends too close for two elbows
+      const ng = g + step + (d !== h ? TURN_PENALTY : 0);
+      const nrun = d === h ? (run.get(k) ?? 0) + step : step;
+      const nk = key(ni, nj, d, nrun >= minRun - 1e-6 ? 1 : 0);
       if (ng < (dist.get(nk) ?? Infinity)) {
         dist.set(nk, ng);
         prev.set(nk, k);
+        run.set(nk, nrun);
         open.push({ k: nk, g: ng, f: ng + h0(ni, nj) });
       }
     }
@@ -254,6 +265,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   const placements: Placement[] = [];
   const stats = { nodes: 0, pipes: 0, elbows: 0, flanges: 0, reducers: 0, tees: 0, pipeLength: 0, supports: 0, unsupported: 0 };
   const plinths: Box3[] = [];
+  const backtracks: string[] = [];
   const keepouts: Box3[] = [];
   const lineNpsDefault = Number(graph.assumptions?.find((a) => a.key === "pipe_nps")?.value ?? LINE_NPS_DEFAULT);
 
@@ -350,6 +362,20 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       pos = new Vector3(w[0] - c.x, 0, w[1] - c.z);
     }
     const parts = lib.parts[s.asset!] ?? {};
+    // a connected bottom nozzle needs room under it for flange + elbow above the slab: lift the
+    // equipment onto a concrete plinth
+    let lift = 0;
+    for (const gp of s.node.ports) {
+      const nm = bestMap[gp.id];
+      if (!nm || !edgesAt(s.node.id).some((e) => (e.from === s.node.id && e.from_port === gp.id) || (e.to === s.node.id && e.to_port === gp.id))) continue;
+      const pp = entry.ports[nm];
+      if (pp.dir[1] < -0.7) lift = Math.max(lift, FLANGE_LEN6 + 0.14 + ELBOW_R6 + OD[6] / 2000 + 0.12 - pp.pos_m[1]);
+    }
+    if (lift > 0 && !parts.baseplate) {
+      pos.y = Math.ceil(lift * 20) / 20;
+      const fb = lib.bounds[s.asset!].clone().applyMatrix4(new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
+      plinths.push(new Box3(new Vector3(fb.min.x - PLINTH_MARGIN, 0, fb.min.z - PLINTH_MARGIN), new Vector3(fb.max.x + PLINTH_MARGIN, pos.y, fb.max.z + PLINTH_MARGIN)));
+    }
     if (parts.baseplate) {
       pos.y = PLINTH_H;
       const bp = parts.baseplate.clone().applyMatrix4(new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
@@ -380,7 +406,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       const root = net.find(b);
       const list = elevCandidates.get(root) ?? [];
       if (!isVertical(end.dir)) list.unshift(end.pos.y);
-      else if (end.dir.y > 0) list.push(Math.max(end.pos.y + 0.55, equipTop(sa) + 0.5));
+      else if (end.dir.y > 0) list.push(Math.max(end.pos.y + 0.75, equipTop(sa) + 0.5));   // flange + reducer + 2 elbows
       else list.push(Math.max(0.45, end.pos.y - 0.6));
       elevCandidates.set(root, list);
     }
@@ -585,8 +611,22 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (A.dir.dot(B.dir) < -0.999 && AB.clone().normalize().dot(A.dir) > 0.999) return [A.pos, B.pos];
     const pts: Vector3[] = [A.pos.clone()];
     let S: V2, hS: number | null;
+    // a vertical nozzle must be left in its own direction (never back through its flange):
+    // the plan level is at least two elbow radii beyond an up/down nozzle at either end
+    const clearOf = (E: End) => (isVertical(E.dir) ? (E.dir.y > 0 ? (y: number) => Math.max(y, E.pos.y + R) : (y: number) => Math.min(y, E.pos.y - R)) : (y: number) => y);
+    yPlan = clearOf(B)(clearOf(A)(yPlan));
+    // a level change next to a horizontal end needs >= 2R of vertical pipe (two elbows)
+    if (!isVertical(A.dir) && !isVertical(B.dir) && Math.abs(A.pos.y - B.pos.y) > 1e-3 && Math.abs(A.pos.y - B.pos.y) < 2 * R)
+      yPlan = Math.max(A.pos.y, B.pos.y) + 2 * R;
+    else for (const E of [A, B]) {
+      if (isVertical(E.dir)) continue;
+      const d = yPlan - E.pos.y;
+      if (Math.abs(d) < 1e-3 || Math.abs(d) >= 2 * R) continue;
+      const flat = clearOf(B)(clearOf(A)(E.pos.y));
+      yPlan = Math.abs(flat - E.pos.y) < 1e-3 ? E.pos.y : E.pos.y + Math.sign(d) * 2 * R;
+    }
     if (isVertical(A.dir)) {
-      const y = isVertical(B.dir) ? Math.max(A.pos.y, B.pos.y) + 2 * R : yPlan;
+      const y = isVertical(B.dir) ? (A.dir.y > 0 || B.dir.y > 0 ? Math.max(A.pos.y, B.pos.y) + 2 * R : Math.min(A.pos.y, B.pos.y) - 2 * R) : yPlan;
       pts.push(new Vector3(A.pos.x, y, A.pos.z)); S = [A.pos.x, A.pos.z]; hS = null;
       yPlan = y;
     } else {
@@ -630,10 +670,13 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const eT = hT === null ? escape(T) : null;
     if (eT) tail.unshift(new Vector3(T[0], yPlan, T[1]));
     const Tt: V2 = eT ? eT.p : T;
-    let plan = planRoute(S, hS, Tt, eT ? null : hT, obs);
+    // grid lines every 2R near the ends give the router room to keep bends >= 2R apart
+    const free = obs.filter((o) => ![S, Tt].some((P) => P[0] > o.x0 && P[0] < o.x1 && P[1] > o.z0 && P[1] < o.z1));
+    const bS = hS === null && pts.length > 1, bT = (eT ? null : hT) === null && tail.length > 1;
+    let plan = planRoute(S, hS, Tt, eT ? null : hT, free, 2 * R, bS, bT) ?? planRoute(S, hS, Tt, eT ? null : hT, [], 2 * R, bS, bT) ?? planRoute(S, hS, Tt, eT ? null : hT, free);
     if (!plan) {
       warnings.push(`${edgeId}: no clear route, going straight through`);
-      plan = planRoute(S, hS, Tt, hT, []) ?? [S, [Tt[0], S[1]], Tt];
+      plan = planRoute(S, hS, Tt, hT, [], 2 * R) ?? planRoute(S, hS, Tt, hT, []) ?? [S, [Tt[0], S[1]], Tt];
     }
     for (const p of plan) pts.push(new Vector3(p[0], yPlan, p[1]));
     return [...pts, ...tail];
@@ -646,7 +689,12 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const A = endOf(e.from, e.from_port, nps, e.id);
     const B = endOf(e.to, e.to_port, nps, e.id);
     const yPlan = inNet(e.from) ? elevation(e.from) : inNet(e.to) ? elevation(e.to) : Math.max(A.pos.y, B.pos.y);
-    addRun(route(A, B, yPlan, nps, e.id), nps, e.id, [st.get(e.from)!.node.type, st.get(e.to)!.node.type]);
+    const pts = route(A, B, yPlan, nps, e.id);
+    // checks: the run leaves each nozzle along the nozzle's outward direction
+    const first = pts.find((q) => q.distanceTo(A.pos) > 1e-3), last = [...pts].reverse().find((q) => q.distanceTo(B.pos) > 1e-3);
+    if (first && first.clone().sub(A.pos).normalize().dot(A.dir) < 0.99) backtracks.push(`${e.id} @ ${e.from}`);
+    if (last && last.clone().sub(B.pos).normalize().dot(B.dir) < 0.99) backtracks.push(`${e.id} @ ${e.to}`);
+    addRun(pts, nps, e.id, [st.get(e.from)!.node.type, st.get(e.to)!.node.type]);
   }
 
   // ---- 8. tap instruments on top of their pipe
@@ -736,6 +784,12 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const b = lib.bounds[p.asset];
     if (b) bounds.union(b.clone().applyMatrix4(p.matrix));
   }
+  const seenKeys = new Map<string, number>();
+  for (const p of placements) {
+    const n = seenKeys.get(p.key) ?? 0;
+    seenKeys.set(p.key, n + 1);
+    if (n) { warnings.push(`duplicate placement key ${p.key}`); p.key = `${p.key}#${n}`; }
+  }
   const nodeBoxes: Record<string, Box3> = {};
   const edgeBoxes: Record<string, Box3> = {};
   for (const p of placements) {
@@ -756,5 +810,5 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const c = b.getCenter(new Vector3());
     labels.push({ nodeId: s.node.id, text: tag ?? st2, sub: tag ? st2 : s.node.id, pos: new Vector3(c.x, b.max.y + 0.22, c.z), kind: s.node.type });
   }
-  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings };
+  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks };
 }

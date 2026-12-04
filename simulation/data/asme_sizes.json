@@ -1,0 +1,686 @@
+{
+  "_readme": "Dimensions for NPS 2-12 used by CAD (simulation/cad) and layout (viewer). Tables are in INCHES as printed in the standards (convert x25.4 for mm). Each table lists its standard, edition notes and 'to_verify' entries: values recalled from the standard tables that have NOT been checked against a copy of the standard yet. Rows are keyed by NPS as a string.",
+  "units": "in",
+  "nps_list": [
+    "2",
+    "2.5",
+    "3",
+    "4",
+    "5",
+    "6",
+    "8",
+    "10",
+    "12"
+  ],
+  "pipe": {
+    "standard": "ASME B36.10M (welded and seamless wrought steel pipe), STD wall",
+    "columns": [
+      "od",
+      "wall_std"
+    ],
+    "rows": {
+      "0.5": [
+        0.84,
+        0.109
+      ],
+      "2": [
+        2.375,
+        0.154
+      ],
+      "2.5": [
+        2.875,
+        0.203
+      ],
+      "3": [
+        3.5,
+        0.216
+      ],
+      "4": [
+        4.5,
+        0.237
+      ],
+      "5": [
+        5.563,
+        0.258
+      ],
+      "6": [
+        6.625,
+        0.28
+      ],
+      "8": [
+        8.625,
+        0.322
+      ],
+      "10": [
+        10.75,
+        0.365
+      ],
+      "12": [
+        12.75,
+        0.375
+      ]
+    },
+    "note": "NPS 0.5 is included for instrument tap lines (assumptions.yaml).",
+    "to_verify": []
+  },
+  "flange_wn_cl150": {
+    "standard": "ASME B16.5 Class 150, weld neck, raised face (1/16 in = 1.6 mm RF)",
+    "columns": [
+      "o_outside_dia",
+      "tf_thickness",
+      "r_raised_face_dia",
+      "rf_height",
+      "w_bolt_circle",
+      "n_bolts",
+      "bolt_dia",
+      "hole_dia",
+      "x_hub_dia",
+      "y_length_thru_hub"
+    ],
+    "rows": {
+      "2": [
+        6.0,
+        0.69,
+        3.62,
+        0.06,
+        4.75,
+        4,
+        0.625,
+        0.75,
+        3.06,
+        2.5
+      ],
+      "2.5": [
+        7.0,
+        0.81,
+        4.12,
+        0.06,
+        5.5,
+        4,
+        0.625,
+        0.75,
+        3.56,
+        2.75
+      ],
+      "3": [
+        7.5,
+        0.88,
+        5.0,
+        0.06,
+        6.0,
+        4,
+        0.625,
+        0.75,
+        4.25,
+        2.75
+      ],
+      "4": [
+        9.0,
+        0.88,
+        6.19,
+        0.06,
+        7.5,
+        8,
+        0.625,
+        0.75,
+        5.31,
+        3.0
+      ],
+      "5": [
+        10.0,
+        0.88,
+        7.31,
+        0.06,
+        8.5,
+        8,
+        0.75,
+        0.88,
+        6.44,
+        3.5
+      ],
+      "6": [
+        11.0,
+        0.94,
+        8.5,
+        0.06,
+        9.5,
+        8,
+        0.75,
+        0.88,
+        7.56,
+        3.5
+      ],
+      "8": [
+        13.5,
+        1.06,
+        10.62,
+        0.06,
+        11.75,
+        8,
+        0.75,
+        0.88,
+        9.69,
+        4.0
+      ],
+      "10": [
+        16.0,
+        1.12,
+        12.75,
+        0.06,
+        14.25,
+        12,
+        0.875,
+        1.0,
+        12.0,
+        4.0
+      ],
+      "12": [
+        19.0,
+        1.19,
+        15.0,
+        0.06,
+        17.0,
+        12,
+        0.875,
+        1.0,
+        14.38,
+        4.5
+      ]
+    },
+    "note": "tf = minimum flange thickness EXCLUDING the raised face (B16.5-2003 and later; older editions printed tf including the 1/16 in RF, i.e. +0.06). Y includes the raised face. Hub diameter at the weld bevel A = pipe OD. Bolt holes straddle the centrelines.",
+    "to_verify": [
+      "tf_thickness for 10 and 12",
+      "x_hub_dia and y_length_thru_hub for 2.5 and 5"
+    ]
+  },
+  "gasket_cl150": {
+    "standard": "ASME B16.20 / B16.21 ring gasket for Class 150 raised face (fits inside the bolts)",
+    "columns": [
+      "od",
+      "thickness"
+    ],
+    "rows": {
+      "2": [
+        4.12,
+        0.125
+      ],
+      "2.5": [
+        4.88,
+        0.125
+      ],
+      "3": [
+        5.38,
+        0.125
+      ],
+      "4": [
+        6.88,
+        0.125
+      ],
+      "5": [
+        7.75,
+        0.125
+      ],
+      "6": [
+        8.75,
+        0.125
+      ],
+      "8": [
+        11.0,
+        0.125
+      ],
+      "10": [
+        13.38,
+        0.125
+      ],
+      "12": [
+        16.12,
+        0.125
+      ]
+    },
+    "note": "Gasket ID taken = pipe OD for modelling. 1/8 in thickness is a common choice (assumption).",
+    "to_verify": [
+      "all od values"
+    ]
+  },
+  "studs_cl150": {
+    "standard": "ASME B16.5 Annex (stud bolt length for RF Class 150 joints); heavy hex nuts ASME B18.2.2",
+    "columns": [
+      "stud_length",
+      "nut_across_flats",
+      "nut_height"
+    ],
+    "rows": {
+      "2": [
+        3.5,
+        1.0625,
+        0.609
+      ],
+      "2.5": [
+        3.75,
+        1.0625,
+        0.609
+      ],
+      "3": [
+        3.75,
+        1.0625,
+        0.609
+      ],
+      "4": [
+        3.75,
+        1.0625,
+        0.609
+      ],
+      "5": [
+        4.0,
+        1.25,
+        0.734
+      ],
+      "6": [
+        4.0,
+        1.25,
+        0.734
+      ],
+      "8": [
+        4.25,
+        1.25,
+        0.734
+      ],
+      "10": [
+        4.5,
+        1.4375,
+        0.859
+      ],
+      "12": [
+        4.5,
+        1.4375,
+        0.859
+      ]
+    },
+    "note": "Heavy hex nut across flats = 1.5 d + 1/8 in; nut height ~ d - 1/64 in (B18.2.2).",
+    "to_verify": [
+      "stud_length all sizes"
+    ]
+  },
+  "valve_face_to_face_cl150": {
+    "standard": "ASME B16.10 Class 150, flanged raised face",
+    "columns": [
+      "gate",
+      "check_swing",
+      "globe",
+      "ball_short",
+      "ball_long",
+      "butterfly_wafer"
+    ],
+    "rows": {
+      "2": [
+        7.0,
+        8.0,
+        8.0,
+        7.0,
+        7.0,
+        1.69
+      ],
+      "2.5": [
+        7.5,
+        8.5,
+        8.5,
+        7.5,
+        7.5,
+        1.81
+      ],
+      "3": [
+        8.0,
+        9.5,
+        9.5,
+        8.0,
+        8.0,
+        1.81
+      ],
+      "4": [
+        9.0,
+        11.5,
+        11.5,
+        9.0,
+        9.0,
+        2.06
+      ],
+      "5": [
+        10.0,
+        13.0,
+        14.0,
+        10.0,
+        10.0,
+        2.19
+      ],
+      "6": [
+        10.5,
+        14.0,
+        16.0,
+        10.5,
+        15.5,
+        2.19
+      ],
+      "8": [
+        11.5,
+        19.5,
+        19.5,
+        11.5,
+        18.0,
+        2.38
+      ],
+      "10": [
+        13.0,
+        24.5,
+        24.5,
+        13.0,
+        21.0,
+        2.69
+      ],
+      "12": [
+        14.0,
+        27.5,
+        27.5,
+        14.0,
+        24.0,
+        3.06
+      ]
+    },
+    "note": "butterfly_wafer is NOT in B16.10 (wafer valves: API 609 / MSS SP-67); listed for the asset library only.",
+    "to_verify": [
+      "check_swing 5",
+      "globe 5 and 6",
+      "ball_long all",
+      "butterfly_wafer all"
+    ]
+  },
+  "fittings_bw": {
+    "standard": "ASME B16.9 butt-welding fittings",
+    "columns": [
+      "elbow90_lr_center_to_end",
+      "tee_center_to_end",
+      "reducer_length"
+    ],
+    "rows": {
+      "2": [
+        3.0,
+        2.5,
+        3.0
+      ],
+      "2.5": [
+        3.75,
+        3.0,
+        3.5
+      ],
+      "3": [
+        4.5,
+        3.38,
+        3.5
+      ],
+      "4": [
+        6.0,
+        4.12,
+        4.0
+      ],
+      "5": [
+        7.5,
+        4.88,
+        5.0
+      ],
+      "6": [
+        9.0,
+        5.62,
+        5.5
+      ],
+      "8": [
+        12.0,
+        7.0,
+        6.0
+      ],
+      "10": [
+        15.0,
+        8.5,
+        7.0
+      ],
+      "12": [
+        18.0,
+        10.0,
+        8.0
+      ]
+    },
+    "note": "Long-radius 90 deg elbow: centre-to-end = bend radius = 1.5 x NPS (the project's '1.5D'). Reducer length H is for the concentric reducer whose LARGE end is this NPS.",
+    "to_verify": [
+      "reducer_length all"
+    ]
+  },
+  "pump_end_suction": {
+    "standard": "ASSUMPTION - ISO 2858 style end-suction pump sets, overall sizes approximated from typical catalogues",
+    "source": "assumption",
+    "units": "m (except designation)",
+    "columns": [
+      "iso2858_designation",
+      "suction_dn",
+      "discharge_dn",
+      "impeller_dia",
+      "shaft_height_above_base",
+      "baseplate_length",
+      "baseplate_width",
+      "baseplate_height",
+      "motor_frame_iec",
+      "motor_kw",
+      "overall_height"
+    ],
+    "rows": {
+      "2": [
+        "50-32-160",
+        50,
+        32,
+        0.16,
+        0.22,
+        1.1,
+        0.4,
+        0.1,
+        "112M",
+        4.0,
+        0.45
+      ],
+      "2.5": [
+        "65-50-160",
+        65,
+        50,
+        0.16,
+        0.22,
+        1.2,
+        0.45,
+        0.1,
+        "132S",
+        5.5,
+        0.5
+      ],
+      "3": [
+        "80-65-160",
+        80,
+        65,
+        0.16,
+        0.24,
+        1.3,
+        0.45,
+        0.12,
+        "132M",
+        7.5,
+        0.52
+      ],
+      "4": [
+        "100-80-200",
+        100,
+        80,
+        0.2,
+        0.28,
+        1.5,
+        0.55,
+        0.12,
+        "160L",
+        18.5,
+        0.62
+      ],
+      "5": [
+        "125-100-250",
+        125,
+        100,
+        0.25,
+        0.34,
+        1.7,
+        0.65,
+        0.14,
+        "200L",
+        37.0,
+        0.72
+      ],
+      "6": [
+        "150-125-315",
+        150,
+        125,
+        0.315,
+        0.42,
+        2.0,
+        0.8,
+        0.16,
+        "250M",
+        55.0,
+        0.85
+      ],
+      "8": [
+        "200-150-315",
+        200,
+        150,
+        0.315,
+        0.44,
+        2.3,
+        0.9,
+        0.18,
+        "280M",
+        90.0,
+        0.95
+      ],
+      "10": [
+        "250-200-400",
+        250,
+        200,
+        0.4,
+        0.55,
+        2.7,
+        1.0,
+        0.2,
+        "315M",
+        132.0,
+        1.15
+      ],
+      "12": [
+        "300-250-400",
+        300,
+        250,
+        0.4,
+        0.58,
+        3.0,
+        1.1,
+        0.2,
+        "315L",
+        200.0,
+        1.25
+      ]
+    },
+    "note": "Row key = connected line NPS; suction nozzle = line size, discharge one size smaller (concentric reducer to the line). 250-200 and 300-250 are beyond the ISO 2858 range (catalogue extension). Shaft height is above the baseplate top; IEC frame number = motor shaft height in mm. Shaft height is chosen so the volute (outer radius ~0.9 x impeller dia) clears the baseplate.",
+    "to_verify": [
+      "all (assumption table)"
+    ]
+  },
+  "control_valve_face_to_face": {
+    "standard": "ANSI/ISA-75.08.01 face-to-face, flanged globe-style control valves, Class 150 RF",
+    "columns": [
+      "globe"
+    ],
+    "rows": {
+      "2": [
+        10.0
+      ],
+      "2.5": [
+        10.88
+      ],
+      "3": [
+        11.75
+      ],
+      "4": [
+        13.88
+      ],
+      "5": [
+        16.5
+      ],
+      "6": [
+        17.75
+      ],
+      "8": [
+        21.38
+      ],
+      "10": [
+        26.5
+      ],
+      "12": [
+        29.0
+      ]
+    },
+    "note": "Values recalled from the standard tables.",
+    "to_verify": [
+      "all"
+    ]
+  },
+  "psv_api526": {
+    "standard": "API 526 flanged steel pressure-relief valves, Class 150 inlet / Class 150 outlet",
+    "columns": [
+      "inlet_nps",
+      "outlet_nps",
+      "inlet_center_to_face",
+      "outlet_center_to_face",
+      "height"
+    ],
+    "rows": {
+      "1.5": [
+        1.5,
+        2.5,
+        4.88,
+        4.75,
+        17.0
+      ],
+      "2": [
+        2,
+        3,
+        5.38,
+        4.88,
+        20.0
+      ],
+      "3": [
+        3,
+        4,
+        6.13,
+        4.88,
+        24.0
+      ],
+      "4": [
+        4,
+        6,
+        7.13,
+        6.0,
+        30.0
+      ],
+      "6": [
+        6,
+        8,
+        9.5,
+        7.13,
+        40.0
+      ]
+    },
+    "note": "Row key = inlet NPS. Height = overall height above the inlet face incl. lifting lever (approximate).",
+    "to_verify": [
+      "all"
+    ]
+  }
+}

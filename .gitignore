@@ -10,8 +10,8 @@ __pycache__/
 .claude/skills/
 
 # --- data & generated outputs (CLAUDE.md: never commit data/, outputs/, *.pt, *.zip)
-data/
-outputs/
+/data/
+/outputs/
 *.pt
 *.pth
 *.zip

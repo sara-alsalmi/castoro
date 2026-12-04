@@ -163,6 +163,10 @@ def is_anchor(g: nx.Graph, n: str) -> bool:
     return not is_point(g, n) or g.degree(n) != 2
 
 
+def polyline_length(pl: list[list[float]]) -> float:
+    return float(sum(math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]) for i in range(1, len(pl))))
+
+
 def build_runs(g: nx.Graph) -> list[Run]:
     runs, seen = [], set()
     anchors = [n for n in g if is_anchor(g, n)]
@@ -533,6 +537,11 @@ def convert(graphml: Path, assumptions: dict, tags: dict | None = None,
     split = split_crossings(g)
     runs = build_runs(g)
     set_polylines(g, runs)
+    # a run that leaves and re-enters the same symbol at one point is a tracing artefact
+    # (a connector touching the outline twice); it carries no flow path -> drop and log it
+    loops = [r for r in runs if r.a == r.b]
+    runs = [r for r in runs if r.a != r.b]
+    loop_items = [f"{r.a} ({polyline_length(r.polyline):.0f} px)" for r in loops]
     mark_instrument_taps(g, runs)
     n_arrow = flow_from_arrows(g, runs, img)
     n_prop = propagate_flow(g, runs)
@@ -564,11 +573,13 @@ def convert(graphml: Path, assumptions: dict, tags: dict | None = None,
              "note": "Point chains touching no symbol/junction (e.g. text leader lines traced as pipes)."},
             {"kind": "snapped_dangling_end", "items": snapped,
              "note": f"Line ends within {SNAP_PX} px of a pipe became tees."},
+            {"kind": "dropped_self_loop", "items": loop_items,
+             "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."},
             {"kind": "split_crossing", "items": split,
              "note": "4-way crossings split into two straight pass-throughs."},
         ],
     }
-    stats = {"dropped": len(dropped), "snapped": len(snapped), "split": len(split),
+    stats = {"self_loops": len(loops), "dropped": len(dropped), "snapped": len(snapped), "split": len(split),
              "flow_arrow": n_arrow, "flow_prop": n_prop, "runs": len(runs)}
     return graph, stats
 

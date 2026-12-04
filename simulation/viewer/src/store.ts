@@ -22,12 +22,16 @@ export interface AppState {
   pump: Record<string, "running" | "stopped">;
   focusTick: number;
   resetTick: number;
+  backTick: number;
+  canGoBack: boolean;           // a fly-to saved the previous camera
+  flyOnSelect: boolean;
   set: (p: Partial<AppState>) => void;
   select: (s: Sel | null) => void;
   hover: (s: Sel | null) => void;
   focus: () => void;
   reset: () => void;
   fit: () => void;
+  back: () => void;
   toggleValve: (id: string) => void;
   togglePump: (id: string) => void;
 }
@@ -52,11 +56,14 @@ export const useApp = create<AppState>((set, get) => ({
   pump: {},
   focusTick: 0,
   resetTick: 0,
+  backTick: 0,
+  canGoBack: false,
+  flyOnSelect: true,
   set: (p) => {
     if (p.theme) localStorage.setItem("takween.theme", p.theme);
     set(p);
   },
-  select: (s) => set({ selected: s, focusTick: s ? get().focusTick + 1 : get().focusTick }),
+  select: (s) => set({ selected: s, focusTick: s && get().flyOnSelect ? get().focusTick + 1 : get().focusTick }),
   hover: (s) => {
     const h = get().hovered;
     if (h?.id === s?.id && h?.kind === s?.kind) return;
@@ -65,11 +72,13 @@ export const useApp = create<AppState>((set, get) => ({
   focus: () => set({ focusTick: get().focusTick + 1 }),
   reset: () => {
     const s = get();
-    // Esc peels one layer at a time: overlays, then selection / isolation, then the camera
+    // Esc peels one layer at a time: overlays, then the selection, then back to the saved view
     if (s.drawingOpen || s.infoOpen) return set({ drawingOpen: false, infoOpen: false });
     if (s.selected || s.isolated) return set({ selected: null, isolated: null });
+    if (s.canGoBack) return set({ backTick: s.backTick + 1 });
     set({ resetTick: s.resetTick + 1 });
   },
+  back: () => set({ backTick: get().backTick + 1 }),
   fit: () => set({ resetTick: get().resetTick + 1 }),
   toggleValve: (id) => {
     const cur = get().valve[id] ?? (get().graph?.nodes.find((n) => n.id === id)?.state?.value === "closed" ? "closed" : "open");
@@ -85,3 +94,5 @@ export const valveStateOf = (s: AppState, id: string) =>
   s.valve[id] ?? (s.graph?.nodes.find((n) => n.id === id)?.state?.value === "closed" ? "closed" : "open");
 export const pumpStateOf = (s: AppState, id: string) =>
   s.pump[id] ?? (s.graph?.nodes.find((n) => n.id === id)?.state?.value === "stopped" ? "stopped" : "running");
+
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__app = useApp;   // QA automation

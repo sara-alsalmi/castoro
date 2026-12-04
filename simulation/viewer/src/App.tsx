@@ -5,7 +5,7 @@ import { Inspector, SheetSummary } from "./ui/Inspector";
 import { DrawingView } from "./ui/DrawingView";
 import { ModelTree } from "./ui/ModelTree";
 import { Icon, IconButton, Logo } from "./ui/chrome";
-import { nameIndex, typeTitle } from "./ui/model";
+import { baseName, nameIndex, typeTitle } from "./ui/model";
 import { Scene, THEMES_3D, type ViewPreset } from "./three/Scene";
 import { buildTwin, type BuiltTwin } from "./three/buildTwin";
 import { LabelLayer } from "./three/labels";
@@ -93,7 +93,12 @@ export function App() {
       const st = useApp.getState();
       params.get("closed")?.split(",").forEach((id) => st.toggleValve(id));
       const sel = params.get("sel");
-      if (sel) { const [kind, id] = sel.split(":"); st.select({ kind: kind as "node" | "edge", id }); }
+      if (sel) {
+        const [kind, id] = sel.split(":");
+        if (params.get("nofly") === "1") st.set({ flyOnSelect: false });
+        st.select({ kind: kind as "node" | "edge", id });
+        st.set({ flyOnSelect: true });
+      }
       if (params.get("drawing") === "1") st.set({ drawingOpen: true });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,7 +108,7 @@ export function App() {
       if ((e.target as HTMLElement).tagName === "INPUT") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }
       const st = useApp.getState();
       if (e.key === "Escape") st.reset();
-      else if (e.key === "f" || e.key === "F") (st.selected ? st.focus() : st.fit());
+      else if (e.key === "f" || e.key === "F") (st.selected ? st.focus() : st.canGoBack ? st.back() : st.fit());
       else if (e.key === "l" || e.key === "L") st.set({ labels: !st.labels });
       else if (e.key === "t" || e.key === "T") st.set({ theme: st.theme === "dark" ? "light" : "dark" });
       else if (e.key === "m" || e.key === "M") st.set({ treeOpen: !st.treeOpen });
@@ -128,8 +133,8 @@ export function App() {
       const n = s.graph.nodes.find((x) => x.id === hovered.id);
       if (!n) return null;
       const info = names.get(n.id);
-      const type = n.subtype?.value ? `${String(n.subtype.value).replace(/_/g, " ")} ${n.type === "valve" ? "valve" : ""}`.trim() : typeTitle(n.type);
-      return { title: info?.tagged ? info.full : type, sub: info?.tagged ? type : n.id };
+      const type = baseName(n);
+      return { title: info?.full ?? type, sub: info?.tagged ? type.toLowerCase() : typeTitle(n.type).toLowerCase() };
     }
     const e = s.graph.edges.find((x) => x.id === hovered.id);
     return e ? { title: e.line_no?.value ?? "Pipe", sub: `NPS ${e.props.nps?.value ?? "?"}″ · ${e.props.role?.value === "instrument_tap" ? "instrument tap" : e.kind}` } : null;
@@ -211,6 +216,11 @@ export function App() {
               <div className="modal-body"><DrawingView entry={entry} /></div>
             </div>
           </div>
+        )}
+        {s.canGoBack && !s.drawingOpen && (
+          <button className="back-btn" onClick={() => s.back()} title="Back to the previous view (Esc / F)">
+            <Icon name="fit" size={15} /><span>Back to overview</span><kbd>Esc</kbd>
+          </button>
         )}
         {hoverText && !s.drawingOpen && (
           <div className="tooltip" style={{ left: mouse[0] + 14, top: mouse[1] + 16 }}><b>{hoverText.title}</b><span>{hoverText.sub}</span></div>

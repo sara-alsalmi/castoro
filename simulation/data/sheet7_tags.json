@@ -1,0 +1,44 @@
+{
+  "sheet": "OPEN100/7",
+  "source": "drawing",
+  "note": "Hand-read from data/PID2Graph/Complete/PID2Graph OPEN100/7.png for the demo section. Text is copied verbatim; the drawing itself repeats PIT 210208 and PIT 211210 on two pumps.",
+  "nodes": {
+    "pump44": { "tag": "ACW-PU-211A", "subtype": "centrifugal" },
+    "pump45": { "tag": "ACW-PU-211B", "subtype": "centrifugal" },
+    "pump46": { "tag": "ACW-PU-211C", "subtype": "centrifugal" },
+
+    "valve53": { "subtype": "gate", "props": { "service": "suction isolation" } },
+    "valve51": { "subtype": "gate", "props": { "service": "suction isolation" } },
+    "valve47": { "subtype": "gate", "props": { "service": "suction isolation" } },
+    "valve49": { "subtype": "gate", "props": { "service": "discharge isolation" } },
+    "valve50": { "subtype": "gate", "props": { "service": "discharge isolation" } },
+    "valve48": { "subtype": "gate", "props": { "service": "discharge isolation" } },
+    "valve10": { "subtype": "check", "props": { "service": "discharge non-return" } },
+    "valve11": { "subtype": "check", "props": { "service": "discharge non-return" } },
+    "valve9":  { "subtype": "check", "props": { "service": "discharge non-return" } },
+
+    "instrumentation18": { "tag": "PIT 210208", "subtype": "pressure_transmitter" },
+    "instrumentation19": { "tag": "PIT 210208", "subtype": "pressure_transmitter" },
+    "instrumentation21": { "tag": "PIT 210209", "subtype": "pressure_transmitter" },
+    "instrumentation17": { "tag": "PIT 211210", "subtype": "pressure_transmitter" },
+    "instrumentation16": { "tag": "PIT 211210", "subtype": "pressure_transmitter" },
+    "instrumentation20": { "tag": "PIT 211211", "subtype": "pressure_transmitter" },
+    "instrumentation94": { "tag": "TE 211212A", "subtype": "temperature_element" }
+  },
+  "line_numbers": [
+    { "line_no": "SIZE-ACW-210147-SPEC-HC-X", "nodes": ["crossing135", "crossing192"],
+      "note": "Suction feed entering the header from the left (label left of the header)." },
+    { "line_no": "SIZE-ACW-210148-HC-X", "nodes": ["crossing133", "valve47", "crossing207", "pump46"],
+      "note": "Leader arrow points at the bottom header corner feeding pump C." },
+    { "line_no": "SIZE-ACW-211150-SPEC-HC-X", "nodes": ["pump45", "crossing168", "valve50", "valve11", "crossing248"] },
+    { "line_no": "SIZE-ACW-211149-SPEC-HC-X", "nodes": ["pump46", "crossing200", "valve48", "valve9", "crossing210"] }
+  ],
+  "demo_checks": {
+    "description": "Removing valve50 keeps the discharge header connected through pumps A and C.",
+    "suction_header": "crossing135",
+    "discharge_header": ["crossing248", "crossing210"],
+    "remove": "valve50",
+    "through": ["pump44", "pump46"],
+    "blocked": "pump45"
+  }
+}

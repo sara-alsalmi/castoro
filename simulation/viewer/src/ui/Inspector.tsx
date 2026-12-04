@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
 import { useMemo } from "react";
-import { connected, human, nameIndex, nodeTitle, reach, shortId, typeTitle, uniqueProps, type NameInfo } from "./model";
+import { baseName, connected, human, nameIndex, nodeTitle, reach, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
 
 export function Badge({ src }: { src?: string }) {
@@ -10,14 +10,38 @@ export function Badge({ src }: { src?: string }) {
   return <span className={`badge src-${src}`} title={`source: ${src}`}>{src}</span>;
 }
 
-function Row({ k, children, src }: { k: string; children: ReactNode; src?: string }) {
+function Row({ k, children, src, wide }: { k: string; children: ReactNode; src?: string; wide?: boolean }) {
   return (
-    <div className="row">
+    <div className={`row${wide ? " wide" : ""}`}>
       <span className="k">{k}</span>
       <span className="v">{children}</span>
       <Badge src={src} />
     </div>
   );
+}
+
+/** One-line monospace value with ellipsis and a copy button (line numbers). */
+function LineValue({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <span className="line-val">
+      <span className="mono ell" title={text}>{text}</span>
+      <button className="icon-btn xs" title="Copy" onClick={() => { navigator.clipboard?.writeText(text); setDone(true); setTimeout(() => setDone(false), 1200); }}>{done ? "✓" : "⧉"}</button>
+    </span>
+  );
+}
+
+/** Role of the neighbour reached over `edge`, seen from node `id`. */
+function roleOf(g: Graph, id: string, edge: GEdge): string {
+  const n = g.nodes.find((x) => x.id === id);
+  const pid = edge.from === id ? edge.from_port : edge.to_port;
+  const pr = n?.ports.find((p) => p.id === pid)?.role?.value;
+  if (n?.type === "pump" && (pr === "suction" || pr === "discharge")) return pr;
+  if (edge.props.role?.value === "instrument_tap") return "tap";
+  const f = edge.props.flow?.value;
+  if (f === "forward") return edge.from === id ? "downstream" : "upstream";
+  if (f === "reverse") return edge.from === id ? "upstream" : "downstream";
+  return "connected";
 }
 
 const fmt = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
@@ -43,14 +67,14 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
         <div>
           <small>{typeTitle(n.type)}{n.subtype?.value ? ` · ${human(n.subtype.value)}` : ""}</small>
           <h2>{names.get(n.id)?.name ?? nodeTitle(n)}</h2>
-          <code>{names.get(n.id)?.qualifier ? <b className="qual">{names.get(n.id)!.qualifier}</b> : null}{n.id}</code>
+          {names.get(n.id)?.qualifier && <span className="qual">{names.get(n.id)!.qualifier}</span>}
         </div>
       </header>
       <div className="card">
         <Row k="Type" src="drawing">{typeTitle(n.type)}</Row>
-        <Row k="Subtype" src={n.subtype?.source}>{human(n.subtype?.value)}</Row>
+        <Row k="Subtype" src={n.subtype?.source}>{baseName(n)}</Row>
         <Row k="Tag" src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">not on drawing</i>}</Row>
-        <Row k="Line no." src={lines[0]?.source}>{lines.length ? lines.map((l) => <div key={String(l.value)} className="mono">{String(l.value)}</div>) : <i className="muted">—</i>}</Row>
+        <Row k="Line no." wide src={lines[0]?.source}>{lines.length ? lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />) : <i className="muted">—</i>}</Row>
         <Row k="Size" src={sizes[0]?.source}>{sizes.length ? sizes.map((s) => `NPS ${s.value}${s.unit === "in" ? "″" : ""}`).join(" · ") : "—"}</Row>
         {extra.map(([k, p]) => <Row key={k} k={human(k)} src={(p as Prop<unknown>).source}>{fmt((p as Prop<unknown>).value)}</Row>)}
       </div>
@@ -81,21 +105,31 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
       <div className="card">
         <h4>Connected <span className="cnt">{near.length}</span></h4>
         <ul className="conns">
-          {near.map(({ node: other, via, edge }) => (
+          {near.map(({ node: other, edge }) => (
             <li key={other.id}>
               <button onClick={() => select({ kind: "node", id: other.id })}>
                 <TypeIcon n={other} />
-                <span>{names.get(other.id)?.full ?? nodeTitle(other)}</span>
-                <small>{via.length ? `via ${via.length === 1 ? "tee" : `${via.length} tees`}` : shortId(other.id)}</small>
+                <span className="conn-name">{names.get(other.id)?.full ?? nodeTitle(other)}</span>
+                <em className={`role r-${roleOf(g, n.id, edge)}`}>{roleOf(g, n.id, edge)}</em>
               </button>
-              <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="select the pipe">
-                {edge.props.role?.value === "instrument_tap" ? "tap" : edge.kind} · NPS {fmt(edge.props.nps?.value)}
+              <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="Select the pipe">
+                NPS {fmt(edge.props.nps?.value)}
               </button>
             </li>
           ))}
         </ul>
       </div>
+      <MoreDetails rows={[["Graph id", n.id], ["Type (raw)", `${n.type}${n.subtype?.value ? ` / ${n.subtype.value}` : ""}`], ["Ports", n.ports.map((p) => `${p.id}:${p.role?.value ?? "?"}`).join("  ")], ["Box (px)", n.bbox_px.map((v) => Math.round(v)).join(", ")]]} />
     </>
+  );
+}
+
+function MoreDetails({ rows }: { rows: [string, string][] }) {
+  return (
+    <details className="card more">
+      <summary>More details</summary>
+      {rows.map(([k, v]) => <Row key={k} k={k}><span className="mono">{v}</span></Row>)}
+    </details>
   );
 }
 
@@ -108,12 +142,11 @@ function EdgeInspector({ g, e, names }: { g: Graph; e: GEdge; names: Map<string,
         <span className="insp-ic pipe-ic"><svg viewBox="0 0 26 26" width={26} height={26}><path d="M3 9 h20 M3 17 h20" /><path d="M10 13 l6 0 m-3 -3 l3 3 l-3 3" /></svg></span>
         <div>
           <small>{e.kind === "signal" ? "Signal line" : e.props.role?.value === "instrument_tap" ? "Instrument tap" : "Process pipe"}</small>
-          <h2 className="mono-h">{e.line_no?.value ?? "No line number"}</h2>
-          <code>{e.id}</code>
+          <h2 className="mono-h" title={e.line_no?.value ?? ""}>{e.line_no?.value ?? "No line number"}</h2>
         </div>
       </header>
       <div className="card">
-        <Row k="Line no." src={e.line_no?.value ? e.line_no.source : undefined}>{e.line_no?.value ?? <i className="muted">not on drawing</i>}</Row>
+        <Row k="Line no." wide src={e.line_no?.value ? e.line_no.source : undefined}>{e.line_no?.value ? <LineValue text={e.line_no.value} /> : <i className="muted">not on drawing</i>}</Row>
         <Row k="Size" src={e.props.nps?.source}>{e.props.nps ? `NPS ${e.props.nps.value}″` : "—"}</Row>
         <Row k="Schedule" src={e.props.schedule?.source}>{fmt(e.props.schedule?.value)}</Row>
         <Row k="Flow" src={e.props.flow?.source}>{fmt(e.props.flow?.value)}{e.props.flow?.method ? <small className="method"> · {e.props.flow.method.replace(/_/g, " ")}</small> : null}</Row>
@@ -124,11 +157,12 @@ function EdgeInspector({ g, e, names }: { g: Graph; e: GEdge; names: Map<string,
         <ul className="conns">
           {[a, b].map((n, i) => n && (
             <li key={i}>
-              <button onClick={() => select({ kind: "node", id: n.id })}><TypeIcon n={n} /><span>{names.get(n.id)?.full ?? nodeTitle(n)}</span><small>{i === 0 ? "from" : "to"} · {shortId(n.id)}</small></button>
+              <button onClick={() => select({ kind: "node", id: n.id })}><TypeIcon n={n} /><span className="conn-name">{names.get(n.id)?.full ?? nodeTitle(n)}</span><em className="role">{i === 0 ? "from" : "to"}</em></button>
             </li>
           ))}
         </ul>
       </div>
+      <MoreDetails rows={[["Graph id", e.id], ["From", `${e.from}.${e.from_port}`], ["To", `${e.to}.${e.to_port}`]]} />
     </>
   );
 }

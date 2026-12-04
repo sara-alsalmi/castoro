@@ -1,0 +1,8183 @@
+{
+ "schema_version": "1.0",
+ "source": "reference",
+ "sheet": {
+  "id": "OPEN100/9",
+  "image": "data/PID2Graph/Complete/PID2Graph OPEN100/9.png",
+  "width_px": 3198,
+  "height_px": 2128,
+  "section_px": null
+ },
+ "assumptions": [
+  {
+   "key": "pipe_nps",
+   "value": 6,
+   "source": "assumption",
+   "unit": "in",
+   "note": "Process pipe size for every pipe run (diameter is not given on OPEN100 drawings)."
+  },
+  {
+   "key": "instrument_tap_nps",
+   "value": 0.5,
+   "source": "assumption",
+   "unit": "in",
+   "note": "Impulse/tap line from a process pipe to an instrument (a 6 in tap would be unrealistic)."
+  },
+  {
+   "key": "pipe_schedule",
+   "value": "STD",
+   "source": "assumption",
+   "note": "Wall thickness per ASME B36.10 standard weight."
+  },
+  {
+   "key": "flange_class",
+   "value": 150,
+   "source": "assumption",
+   "note": "ASME B16.5 pressure class for all flanges and flanged valves."
+  },
+  {
+   "key": "valve_state",
+   "value": "open",
+   "source": "assumption",
+   "note": "Initial state of every valve."
+  },
+  {
+   "key": "pump_state",
+   "value": "running",
+   "source": "assumption",
+   "note": "Initial state of every pump."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "valve1",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2370.4,
+    657.0,
+    2393.6,
+    689.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2381.0,
+      690.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2381.0,
+      657.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "inlet/outlet2",
+   "type": "inlet_outlet",
+   "subtype": {
+    "value": "off_page",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    133.7,
+    502.5,
+    359.6,
+    549.9
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      360.0,
+      526.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "inlet/outlet",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation3",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    418.4,
+    435.6,
+    466.3,
+    483.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      443.0,
+      484.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation4",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    463.1,
+    435.6,
+    511.0,
+    483.7
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general5",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2466.1,
+    935.5,
+    2474.1,
+    955.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2466.1,
+      949.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2474.0,
+      944.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "tank6",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2286.0,
+    851.4,
+    2473.6,
+    1214.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2381.0,
+      851.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2470.1,
+      945.2
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "tank",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve7",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2549.3,
+    1490.6,
+    2568.6,
+    1521.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2559.0,
+      1521.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2560.0,
+      1491.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "tank8",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1932.7,
+    841.1,
+    2120.2,
+    1214.3
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "tank",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "tank9",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1575.7,
+    840.3,
+    1765.9,
+    1210.7
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "tank",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "tank10",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1221.0,
+    839.3,
+    1410.1,
+    1211.0
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "tank",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation11",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    528.4,
+    435.8,
+    576.3,
+    483.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      576.0,
+      459.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "tank12",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    866.7,
+    838.5,
+    1057.5,
+    1211.8
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "tank",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general14",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    772.3,
+    1449.9,
+    794.3,
+    1458.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      783.0,
+      1458.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "tank15",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    511.4,
+    841.6,
+    701.4,
+    1211.6
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "tank",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation16",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    596.0,
+    436.0,
+    642.9,
+    484.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      596.0,
+      459.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general17",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    950.6,
+    720.1,
+    971.7,
+    730.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      960.0,
+      720.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve18",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    949.2,
+    657.2,
+    972.9,
+    689.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      959.0,
+      690.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      960.0,
+      657.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "instrumentation19",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    693.5,
+    590.5,
+    741.4,
+    638.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      693.5,
+      614.2
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve20",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    623.4,
+    1607.1,
+    638.6,
+    1632.9
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      631.0,
+      1633.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      631.0,
+      1607.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "general21",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2370.5,
+    726.1,
+    2392.4,
+    734.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2381.0,
+      734.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2381.0,
+      726.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve22",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1837.2,
+    1488.6,
+    1858.7,
+    1522.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1850.0,
+      1522.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1848.0,
+      1489.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "instrumentation23",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    508.0,
+    1562.0,
+    556.4,
+    1609.9
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      508.0,
+      1586.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation24",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    648.3,
+    590.0,
+    696.1,
+    638.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      696.1,
+      614.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      648.0,
+      615.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general25",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    595.0,
+    718.5,
+    619.1,
+    730.9
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      606.0,
+      718.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve27",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    577.9,
+    480.8,
+    594.4,
+    505.6
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      587.0,
+      506.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      587.0,
+      481.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "instrumentation30",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1047.5,
+    590.9,
+    1095.4,
+    639.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1047.5,
+      614.8
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation31",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    574.3,
+    1562.8,
+    620.7,
+    1610.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      621.0,
+      1587.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation32",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1712.2,
+    590.1,
+    1760.0,
+    638.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1712.0,
+      614.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1760.0,
+      614.1
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation33",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2112.9,
+    591.0,
+    2160.8,
+    639.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2112.9,
+      615.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation34",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2068.5,
+    589.7,
+    2116.4,
+    640.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2069.0,
+      615.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2116.4,
+      615.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation35",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2467.5,
+    591.0,
+    2515.4,
+    639.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2467.5,
+      614.7
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve37",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    774.1,
+    1490.4,
+    792.6,
+    1521.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      784.0,
+      1521.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      783.0,
+      1490.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "instrumentation38",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2424.2,
+    590.5,
+    2472.1,
+    638.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2472.1,
+      614.8
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2424.0,
+      614.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation39",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    463.5,
+    1562.2,
+    510.4,
+    1610.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      488.0,
+      1610.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      510.4,
+      1586.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general40",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1836.8,
+    1449.4,
+    1859.8,
+    1459.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1850.0,
+      1459.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation42",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1002.7,
+    589.4,
+    1050.6,
+    639.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1050.6,
+      614.8
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1003.0,
+      615.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve44",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1483.7,
+    1490.7,
+    1503.3,
+    1521.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1494.0,
+      1521.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1494.0,
+      1491.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "instrumentation45",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1403.3,
+    590.1,
+    1451.2,
+    638.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1403.3,
+      614.3
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation46",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1358.2,
+    590.5,
+    1406.1,
+    638.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1358.0,
+      614.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1406.1,
+      614.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general49",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1482.8,
+    1450.2,
+    1504.6,
+    1458.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1493.0,
+      1458.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve50",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2015.7,
+    655.9,
+    2036.6,
+    692.4
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2026.0,
+      692.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2025.0,
+      656.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "general51",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2193.1,
+    1450.2,
+    2213.5,
+    1459.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2205.0,
+      1459.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general52",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1128.4,
+    1449.6,
+    1149.3,
+    1458.9
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1138.0,
+      1459.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve54",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2193.4,
+    1490.3,
+    2213.1,
+    1522.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2203.0,
+      1523.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2204.0,
+      1490.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "instrumentation55",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1758.6,
+    590.0,
+    1806.5,
+    638.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1758.6,
+      614.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "inlet/outlet59",
+   "type": "inlet_outlet",
+   "subtype": {
+    "value": "off_page",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    132.3,
+    1629.1,
+    359.7,
+    1677.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      360.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "inlet/outlet",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general63",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2370.9,
+    836.4,
+    2391.6,
+    844.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2381.0,
+      844.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2382.0,
+      836.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general64",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2547.2,
+    1450.2,
+    2569.3,
+    1458.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2560.0,
+      1459.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2559.0,
+      1450.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "general67",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2015.2,
+    726.0,
+    2037.6,
+    734.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2026.0,
+      726.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve69",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1660.2,
+    657.9,
+    1681.7,
+    688.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1671.0,
+      689.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1672.0,
+      658.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "general70",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1660.1,
+    721.4,
+    1682.1,
+    728.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1671.0,
+      721.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve73",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1128.9,
+    1490.9,
+    1148.2,
+    1521.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1138.0,
+      1521.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1139.0,
+      1491.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "general74",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1305.5,
+    725.4,
+    1327.1,
+    734.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1316.0,
+      725.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "general",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "instrumentation78",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    640.3,
+    1562.2,
+    689.1,
+    1611.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      640.0,
+      1587.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "instrumentation",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "valve79",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    595.4,
+    658.0,
+    616.2,
+    690.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      607.0,
+      690.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      607.0,
+      658.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "valve80",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "assumption"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1305.3,
+    657.1,
+    1325.7,
+    691.6
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1315.0,
+      692.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1316.0,
+      657.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "valve",
+     "source": "reference"
+    },
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "crossing87",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1135,
+    1650,
+    1143,
+    1658
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1139.0,
+      1654.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1139.0,
+      1654.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1139.0,
+      1654.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing90",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    601,
+    611,
+    609,
+    619
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      605.0,
+      615.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      605.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      605.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing92",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1489,
+    1649,
+    1497,
+    1657
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1493.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1493.0,
+      1653.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1493.0,
+      1653.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing93",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    779,
+    1649,
+    787,
+    1657
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      783.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      783.0,
+      1653.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      783.0,
+      1653.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing94",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    627,
+    1649,
+    635,
+    1657
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      631.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      631.0,
+      1653.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      631.0,
+      1653.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing98",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1667,
+    610,
+    1675,
+    618
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1671.0,
+      614.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1671.0,
+      614.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1671.0,
+      614.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing100",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1845,
+    1649,
+    1853,
+    1657
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1849.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1849.0,
+      1653.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1849.0,
+      1653.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing104",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2378,
+    610,
+    2386,
+    618
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2382.0,
+      614.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2382.0,
+      614.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      2382.0,
+      614.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing108",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2022,
+    611,
+    2030,
+    619
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2026.0,
+      615.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2026.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      2026.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing112",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1311,
+    523,
+    1319,
+    531
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1315.0,
+      527.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1315.0,
+      527.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1315.0,
+      527.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing114",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    582,
+    455,
+    590,
+    463
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      586.0,
+      459.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      586.0,
+      459.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      586.0,
+      459.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing127",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    626,
+    1583,
+    634,
+    1591
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      630.0,
+      1587.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      630.0,
+      1587.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      630.0,
+      1587.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing132",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1667,
+    522,
+    1675,
+    530
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1671.0,
+      526.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1671.0,
+      526.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1671.0,
+      526.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing142",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    439,
+    522,
+    447,
+    530
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      443.0,
+      526.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      443.0,
+      526.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      443.0,
+      526.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing145",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    483,
+    1649,
+    491,
+    1657
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      487.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      487.0,
+      1653.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      487.0,
+      1653.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing147",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    581,
+    523,
+    589,
+    531
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      585.0,
+      527.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      585.0,
+      527.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      585.0,
+      527.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing156",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    602,
+    523,
+    610,
+    531
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      606.0,
+      527.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      606.0,
+      527.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      606.0,
+      527.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing171",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    957,
+    611,
+    965,
+    619
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      961.0,
+      615.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      961.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      961.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing173",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    1312,
+    611,
+    1320,
+    619
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1316.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1316.0,
+      615.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1316.0,
+      615.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "reference"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing179",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    957,
+    522,
+    965,
+    530
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      961.0,
+      526.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      961.0,
+      526.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      961.0,
+      526.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing181",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2022,
+    523,
+    2030,
+    531
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2026.0,
+      527.0
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2026.0,
+      527.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      2026.0,
+      527.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  },
+  {
+   "id": "crossing195",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "reference"
+   },
+   "tag": {
+    "value": null,
+    "source": "reference"
+   },
+   "bbox_px": [
+    2201,
+    1649,
+    2209,
+    1657
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2205.0,
+      1653.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2205.0,
+      1653.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      2205.0,
+      1653.0
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "gt_label": {
+     "value": "crossing",
+     "source": "reference"
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "pipe_general21__valve1",
+   "from": "general21",
+   "from_port": "p1",
+   "to": "valve1",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2381.0,
+       726.0
+      ],
+      [
+       2381.0,
+       690.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing104__valve1",
+   "from": "valve1",
+   "from_port": "p1",
+   "to": "crossing104",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2381.0,
+       657.0
+      ],
+      [
+       2382.0,
+       614.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing142__inlet/outlet2",
+   "from": "inlet/outlet2",
+   "from_port": "p0",
+   "to": "crossing142",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       360.0,
+       526.0
+      ],
+      [
+       443.0,
+       526.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing142__instrumentation3",
+   "from": "instrumentation3",
+   "from_port": "p0",
+   "to": "crossing142",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       443.0,
+       484.0
+      ],
+      [
+       443.0,
+       526.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general5__tank6",
+   "from": "general5",
+   "from_port": "p0",
+   "to": "tank6",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2466.1,
+       949.1
+      ],
+      [
+       2470.1,
+       945.2
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general5__general64",
+   "from": "general5",
+   "from_port": "p1",
+   "to": "general64",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2474.0,
+       944.0
+      ],
+      [
+       2482.0,
+       944.0
+      ],
+      [
+       2562.0,
+       1105.0
+      ],
+      [
+       2526.0,
+       1251.0
+      ],
+      [
+       2559.0,
+       1450.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general63__tank6",
+   "from": "tank6",
+   "from_port": "p0",
+   "to": "general63",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2381.0,
+       851.0
+      ],
+      [
+       2381.0,
+       844.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general64__valve7",
+   "from": "valve7",
+   "from_port": "p1",
+   "to": "general64",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2560.0,
+       1491.0
+      ],
+      [
+       2560.0,
+       1459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing195__valve7",
+   "from": "crossing195",
+   "from_port": "p0",
+   "to": "valve7",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2205.0,
+       1653.0
+      ],
+      [
+       2372.0,
+       1653.0
+      ],
+      [
+       2379.2,
+       1652.9
+      ],
+      [
+       2387.0,
+       1653.0
+      ],
+      [
+       2559.0,
+       1653.0
+      ],
+      [
+       2559.0,
+       1579.0
+      ],
+      [
+       2559.5,
+       1571.3
+      ],
+      [
+       2559.0,
+       1563.0
+      ],
+      [
+       2559.0,
+       1521.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing114__instrumentation11",
+   "from": "instrumentation11",
+   "from_port": "p0",
+   "to": "crossing114",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       576.0,
+       459.0
+      ],
+      [
+       586.0,
+       459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general14__valve37",
+   "from": "valve37",
+   "from_port": "p1",
+   "to": "general14",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       783.0,
+       1490.0
+      ],
+      [
+       783.0,
+       1458.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing114__instrumentation16",
+   "from": "instrumentation16",
+   "from_port": "p0",
+   "to": "crossing114",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       596.0,
+       459.0
+      ],
+      [
+       586.0,
+       459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general17__valve18",
+   "from": "general17",
+   "from_port": "p0",
+   "to": "valve18",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       960.0,
+       720.0
+      ],
+      [
+       959.0,
+       690.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing171__valve18",
+   "from": "valve18",
+   "from_port": "p1",
+   "to": "crossing171",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       960.0,
+       657.0
+      ],
+      [
+       961.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation19__instrumentation24",
+   "from": "instrumentation19",
+   "from_port": "p0",
+   "to": "instrumentation24",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       693.5,
+       614.2
+      ],
+      [
+       696.1,
+       614.3
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing94__valve20",
+   "from": "valve20",
+   "from_port": "p0",
+   "to": "crossing94",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       631.0,
+       1633.0
+      ],
+      [
+       631.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing127__valve20",
+   "from": "valve20",
+   "from_port": "p1",
+   "to": "crossing127",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       631.0,
+       1607.0
+      ],
+      [
+       630.0,
+       1587.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general21__general63",
+   "from": "general21",
+   "from_port": "p0",
+   "to": "general63",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2381.0,
+       734.0
+      ],
+      [
+       2381.0,
+       742.0
+      ],
+      [
+       2368.0,
+       776.0
+      ],
+      [
+       2384.0,
+       808.0
+      ],
+      [
+       2381.0,
+       828.0
+      ],
+      [
+       2382.0,
+       836.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing100__valve22",
+   "from": "crossing100",
+   "from_port": "p2",
+   "to": "valve22",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1849.0,
+       1653.0
+      ],
+      [
+       1849.0,
+       1589.0
+      ],
+      [
+       1848.9,
+       1579.5
+      ],
+      [
+       1849.0,
+       1570.0
+      ],
+      [
+       1850.0,
+       1522.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general40__valve22",
+   "from": "valve22",
+   "from_port": "p1",
+   "to": "general40",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1848.0,
+       1489.0
+      ],
+      [
+       1850.0,
+       1459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation23__instrumentation39",
+   "from": "instrumentation23",
+   "from_port": "p0",
+   "to": "instrumentation39",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       508.0,
+       1586.0
+      ],
+      [
+       510.4,
+       1586.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing90__instrumentation24",
+   "from": "instrumentation24",
+   "from_port": "p1",
+   "to": "crossing90",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       648.0,
+       615.0
+      ],
+      [
+       605.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general25__valve79",
+   "from": "general25",
+   "from_port": "p0",
+   "to": "valve79",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       606.0,
+       718.0
+      ],
+      [
+       607.0,
+       690.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing114__valve27",
+   "from": "valve27",
+   "from_port": "p1",
+   "to": "crossing114",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       587.0,
+       481.0
+      ],
+      [
+       586.0,
+       459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing147__valve27",
+   "from": "valve27",
+   "from_port": "p0",
+   "to": "crossing147",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       587.0,
+       506.0
+      ],
+      [
+       585.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation30__instrumentation42",
+   "from": "instrumentation30",
+   "from_port": "p0",
+   "to": "instrumentation42",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1047.5,
+       614.8
+      ],
+      [
+       1050.6,
+       614.8
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing127__instrumentation31",
+   "from": "instrumentation31",
+   "from_port": "p0",
+   "to": "crossing127",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       621.0,
+       1587.0
+      ],
+      [
+       630.0,
+       1587.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation32__instrumentation55",
+   "from": "instrumentation32",
+   "from_port": "p1",
+   "to": "instrumentation55",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1760.0,
+       614.1
+      ],
+      [
+       1758.6,
+       614.1
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing98__instrumentation32",
+   "from": "instrumentation32",
+   "from_port": "p0",
+   "to": "crossing98",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1712.0,
+       614.0
+      ],
+      [
+       1671.0,
+       614.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation33__instrumentation34",
+   "from": "instrumentation33",
+   "from_port": "p0",
+   "to": "instrumentation34",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2112.9,
+       615.1
+      ],
+      [
+       2116.4,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing108__instrumentation34",
+   "from": "instrumentation34",
+   "from_port": "p0",
+   "to": "crossing108",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2069.0,
+       615.0
+      ],
+      [
+       2026.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation35__instrumentation38",
+   "from": "instrumentation35",
+   "from_port": "p0",
+   "to": "instrumentation38",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2467.5,
+       614.7
+      ],
+      [
+       2472.1,
+       614.8
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing93__valve37",
+   "from": "crossing93",
+   "from_port": "p2",
+   "to": "valve37",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       783.0,
+       1653.0
+      ],
+      [
+       783.0,
+       1588.0
+      ],
+      [
+       783.4,
+       1580.0
+      ],
+      [
+       783.0,
+       1573.0
+      ],
+      [
+       784.0,
+       1521.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing104__instrumentation38",
+   "from": "instrumentation38",
+   "from_port": "p1",
+   "to": "crossing104",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2424.0,
+       614.0
+      ],
+      [
+       2382.0,
+       614.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing145__instrumentation39",
+   "from": "instrumentation39",
+   "from_port": "p0",
+   "to": "crossing145",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       488.0,
+       1610.0
+      ],
+      [
+       487.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing171__instrumentation42",
+   "from": "instrumentation42",
+   "from_port": "p1",
+   "to": "crossing171",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1003.0,
+       615.0
+      ],
+      [
+       961.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing92__valve44",
+   "from": "crossing92",
+   "from_port": "p2",
+   "to": "valve44",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1493.0,
+       1653.0
+      ],
+      [
+       1493.0,
+       1588.0
+      ],
+      [
+       1493.6,
+       1578.7
+      ],
+      [
+       1494.0,
+       1570.0
+      ],
+      [
+       1494.0,
+       1521.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general49__valve44",
+   "from": "valve44",
+   "from_port": "p1",
+   "to": "general49",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1494.0,
+       1491.0
+      ],
+      [
+       1493.0,
+       1458.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_instrumentation45__instrumentation46",
+   "from": "instrumentation45",
+   "from_port": "p0",
+   "to": "instrumentation46",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1403.3,
+       614.3
+      ],
+      [
+       1406.1,
+       614.3
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing173__instrumentation46",
+   "from": "instrumentation46",
+   "from_port": "p0",
+   "to": "crossing173",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1358.0,
+       614.0
+      ],
+      [
+       1316.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general67__valve50",
+   "from": "general67",
+   "from_port": "p0",
+   "to": "valve50",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2026.0,
+       726.0
+      ],
+      [
+       2026.0,
+       692.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing108__valve50",
+   "from": "valve50",
+   "from_port": "p1",
+   "to": "crossing108",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2025.0,
+       656.0
+      ],
+      [
+       2026.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general51__valve54",
+   "from": "valve54",
+   "from_port": "p1",
+   "to": "general51",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2204.0,
+       1490.0
+      ],
+      [
+       2205.0,
+       1459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general52__valve73",
+   "from": "valve73",
+   "from_port": "p1",
+   "to": "general52",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1139.0,
+       1491.0
+      ],
+      [
+       1138.0,
+       1459.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing195__valve54",
+   "from": "crossing195",
+   "from_port": "p2",
+   "to": "valve54",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2205.0,
+       1653.0
+      ],
+      [
+       2204.0,
+       1587.0
+      ],
+      [
+       2203.8,
+       1580.0
+      ],
+      [
+       2204.0,
+       1573.0
+      ],
+      [
+       2203.0,
+       1523.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing145__inlet/outlet59",
+   "from": "inlet/outlet59",
+   "from_port": "p0",
+   "to": "crossing145",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       360.0,
+       1653.0
+      ],
+      [
+       487.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing98__valve69",
+   "from": "valve69",
+   "from_port": "p1",
+   "to": "crossing98",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1672.0,
+       658.0
+      ],
+      [
+       1671.0,
+       614.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general70__valve69",
+   "from": "general70",
+   "from_port": "p0",
+   "to": "valve69",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1671.0,
+       721.0
+      ],
+      [
+       1671.0,
+       689.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing87__valve73",
+   "from": "crossing87",
+   "from_port": "p1",
+   "to": "valve73",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1139.0,
+       1654.0
+      ],
+      [
+       1138.0,
+       1588.0
+      ],
+      [
+       1138.7,
+       1579.4
+      ],
+      [
+       1138.0,
+       1571.0
+      ],
+      [
+       1138.0,
+       1521.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_general74__valve80",
+   "from": "general74",
+   "from_port": "p0",
+   "to": "valve80",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1316.0,
+       725.0
+      ],
+      [
+       1315.0,
+       692.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing127__instrumentation78",
+   "from": "instrumentation78",
+   "from_port": "p0",
+   "to": "crossing127",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       640.0,
+       1587.0
+      ],
+      [
+       630.0,
+       1587.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing90__valve79",
+   "from": "valve79",
+   "from_port": "p1",
+   "to": "crossing90",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       607.0,
+       658.0
+      ],
+      [
+       605.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing173__valve80",
+   "from": "valve80",
+   "from_port": "p1",
+   "to": "crossing173",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1316.0,
+       657.0
+      ],
+      [
+       1316.0,
+       615.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing87__crossing92",
+   "from": "crossing87",
+   "from_port": "p2",
+   "to": "crossing92",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1139.0,
+       1654.0
+      ],
+      [
+       1329.0,
+       1653.0
+      ],
+      [
+       1337.0,
+       1653.1
+      ],
+      [
+       1345.0,
+       1653.0
+      ],
+      [
+       1493.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing87__crossing93",
+   "from": "crossing93",
+   "from_port": "p0",
+   "to": "crossing87",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       783.0,
+       1653.0
+      ],
+      [
+       965.0,
+       1653.0
+      ],
+      [
+       971.9,
+       1653.2
+      ],
+      [
+       979.0,
+       1653.0
+      ],
+      [
+       1139.0,
+       1654.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing156__crossing90",
+   "from": "crossing90",
+   "from_port": "p2",
+   "to": "crossing156",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       605.0,
+       615.0
+      ],
+      [
+       606.0,
+       595.0
+      ],
+      [
+       605.3,
+       586.7
+      ],
+      [
+       606.0,
+       579.0
+      ],
+      [
+       606.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing100__crossing92",
+   "from": "crossing92",
+   "from_port": "p0",
+   "to": "crossing100",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1493.0,
+       1653.0
+      ],
+      [
+       1698.0,
+       1653.0
+      ],
+      [
+       1706.6,
+       1652.4
+      ],
+      [
+       1715.0,
+       1653.0
+      ],
+      [
+       1849.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing93__crossing94",
+   "from": "crossing94",
+   "from_port": "p0",
+   "to": "crossing93",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       631.0,
+       1653.0
+      ],
+      [
+       783.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing145__crossing94",
+   "from": "crossing145",
+   "from_port": "p0",
+   "to": "crossing94",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       487.0,
+       1653.0
+      ],
+      [
+       561.0,
+       1653.0
+      ],
+      [
+       569.2,
+       1652.9
+      ],
+      [
+       577.0,
+       1653.0
+      ],
+      [
+       631.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing132__crossing98",
+   "from": "crossing98",
+   "from_port": "p2",
+   "to": "crossing132",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1671.0,
+       614.0
+      ],
+      [
+       1671.0,
+       594.0
+      ],
+      [
+       1671.4,
+       585.9
+      ],
+      [
+       1671.0,
+       578.0
+      ],
+      [
+       1671.0,
+       526.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing100__crossing195",
+   "from": "crossing100",
+   "from_port": "p0",
+   "to": "crossing195",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1849.0,
+       1653.0
+      ],
+      [
+       2017.0,
+       1653.0
+      ],
+      [
+       2024.4,
+       1652.6
+      ],
+      [
+       2032.0,
+       1653.0
+      ],
+      [
+       2205.0,
+       1653.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing104__crossing181",
+   "from": "crossing104",
+   "from_port": "p2",
+   "to": "crossing181",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2382.0,
+       614.0
+      ],
+      [
+       2381.0,
+       594.0
+      ],
+      [
+       2381.8,
+       586.1
+      ],
+      [
+       2382.0,
+       579.0
+      ],
+      [
+       2382.0,
+       527.0
+      ],
+      [
+       2205.0,
+       526.0
+      ],
+      [
+       2198.2,
+       526.0
+      ],
+      [
+       2192.0,
+       526.0
+      ],
+      [
+       2026.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing108__crossing181",
+   "from": "crossing108",
+   "from_port": "p2",
+   "to": "crossing181",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2026.0,
+       615.0
+      ],
+      [
+       2026.0,
+       593.0
+      ],
+      [
+       2026.4,
+       586.4
+      ],
+      [
+       2026.0,
+       579.0
+      ],
+      [
+       2026.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing112__crossing179",
+   "from": "crossing112",
+   "from_port": "p1",
+   "to": "crossing179",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1315.0,
+       527.0
+      ],
+      [
+       1151.0,
+       526.0
+      ],
+      [
+       1140.4,
+       525.7
+      ],
+      [
+       1129.0,
+       526.0
+      ],
+      [
+       961.0,
+       526.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing112__crossing132",
+   "from": "crossing132",
+   "from_port": "p2",
+   "to": "crossing112",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1671.0,
+       526.0
+      ],
+      [
+       1494.0,
+       526.0
+      ],
+      [
+       1487.4,
+       526.6
+      ],
+      [
+       1481.0,
+       526.0
+      ],
+      [
+       1315.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing112__crossing173",
+   "from": "crossing173",
+   "from_port": "p1",
+   "to": "crossing112",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1316.0,
+       615.0
+      ],
+      [
+       1316.0,
+       594.0
+      ],
+      [
+       1315.6,
+       586.2
+      ],
+      [
+       1316.0,
+       579.0
+      ],
+      [
+       1315.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing132__crossing181",
+   "from": "crossing181",
+   "from_port": "p1",
+   "to": "crossing132",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2026.0,
+       527.0
+      ],
+      [
+       1850.0,
+       526.0
+      ],
+      [
+       1842.5,
+       526.1
+      ],
+      [
+       1835.0,
+       526.0
+      ],
+      [
+       1671.0,
+       526.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing142__crossing147",
+   "from": "crossing142",
+   "from_port": "p0",
+   "to": "crossing147",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       443.0,
+       526.0
+      ],
+      [
+       468.0,
+       526.0
+      ],
+      [
+       475.6,
+       526.6
+      ],
+      [
+       483.0,
+       526.0
+      ],
+      [
+       516.0,
+       526.0
+      ],
+      [
+       523.6,
+       526.3
+      ],
+      [
+       531.0,
+       526.0
+      ],
+      [
+       585.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing147__crossing156",
+   "from": "crossing156",
+   "from_port": "p1",
+   "to": "crossing147",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       606.0,
+       527.0
+      ],
+      [
+       585.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing156__crossing179",
+   "from": "crossing179",
+   "from_port": "p2",
+   "to": "crossing156",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       961.0,
+       526.0
+      ],
+      [
+       788.0,
+       525.0
+      ],
+      [
+       776.6,
+       525.7
+      ],
+      [
+       766.0,
+       526.0
+      ],
+      [
+       606.0,
+       527.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing171__crossing179",
+   "from": "crossing171",
+   "from_port": "p2",
+   "to": "crossing179",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       961.0,
+       615.0
+      ],
+      [
+       961.0,
+       597.0
+      ],
+      [
+       960.2,
+       587.8
+      ],
+      [
+       960.0,
+       579.0
+      ],
+      [
+       961.0,
+       526.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  }
+ ],
+ "repairs": [
+  {
+   "kind": "dropped_orphan_line",
+   "items": [],
+   "note": "Point chains touching no symbol/junction (e.g. text leader lines traced as pipes)."
+  },
+  {
+   "kind": "snapped_dangling_end",
+   "items": [],
+   "note": "Line ends within 10.0 px of a pipe became tees."
+  },
+  {
+   "kind": "dropped_self_loop",
+   "items": [],
+   "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."
+  },
+  {
+   "kind": "split_crossing",
+   "items": [],
+   "note": "4-way crossings split into two straight pass-throughs."
+  }
+ ]
+}

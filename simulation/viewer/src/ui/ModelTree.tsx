@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../store";
 import type { GNode } from "../data/types";
-import { nameIndex, shortId } from "./model";
+import { baseName, nameIndex } from "./model";
 import { TypeIcon } from "./icons";
 import { Icon } from "./chrome";
 
@@ -23,6 +23,18 @@ export function ModelTree() {
   const [q, setQ] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ equipment: true });
   const names = useMemo(() => (graph ? nameIndex(graph) : new Map()), [graph]);
+  const body = useRef<HTMLDivElement>(null);
+  // the selected item's group opens and its row scrolls into view
+  useEffect(() => {
+    if (!graph || !selected) return;
+    const key = selected.kind === "edge" ? "lines" : GROUPS.find((g) => g.types.includes(graph.nodes.find((n) => n.id === selected.id)?.type ?? ""))?.key;
+    if (key && !expanded[key]) setExpanded((e) => ({ ...e, [key]: true }));
+  }, [selected, graph]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!open || !selected) return;
+    const id = setTimeout(() => body.current?.querySelector(".leaf.on")?.scrollIntoView({ block: "center" }), 60);
+    return () => clearTimeout(id);
+  }, [selected, expanded, open]);
   if (!graph) return null;
   const needle = q.trim().toLowerCase();
   const match = (s: string) => !needle || s.toLowerCase().includes(needle);
@@ -41,9 +53,9 @@ export function ModelTree() {
           <button className="icon-btn sm" onClick={() => set({ treeOpen: false })} title="Collapse"><Icon name="close" size={14} /></button>
         </div>
         <label className="search"><Icon name="search" size={15} /><input placeholder="Search tag, type, line…" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <div className="tree-body">
+        <div className="tree-body" ref={body}>
           {GROUPS.map((g) => {
-            const items = graph.nodes.filter((n) => g.types.includes(n.type)).filter((n) => match(`${names.get(n.id)?.full} ${n.id} ${n.subtype?.value ?? ""} ${n.type}`));
+            const items = graph.nodes.filter((n) => g.types.includes(n.type)).filter((n) => match(`${names.get(n.id)?.full} ${baseName(n)} ${n.type}`));
             if (!items.length) return null;
             const isOpen = expanded[g.key] || !!needle;
             return (
@@ -56,7 +68,7 @@ export function ModelTree() {
                     onPointerEnter={() => hover({ kind: "node", id: n.id })} onPointerLeave={() => hover(null)}>
                     <TypeIcon n={n} size={15} />
                     <span>{names.get(n.id)?.name}</span>
-                    <small>{names.get(n.id)?.qualifier ?? (names.get(n.id)?.tagged ? String(n.subtype?.value ?? "").replace(/_/g, " ") : shortId(n.id))}</small>
+                    <small>{names.get(n.id)?.qualifier ?? (names.get(n.id)?.tagged ? baseName(n).toLowerCase() : "")}</small>
                   </button>
                 ))}
               </div>

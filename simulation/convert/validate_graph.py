@@ -62,6 +62,17 @@ def dangling_ends(graph: dict) -> list[str]:
             if n["type"] == "boundary" and n["subtype"]["value"] == "open_end"]
 
 
+def self_loops(graph: dict) -> list[str]:
+    """Edges that start and end on the same node (must be none)."""
+    return [e["id"] for e in graph["edges"] if e["from"] == e["to"]]
+
+
+def duplicate_ids(graph: dict) -> list[str]:
+    """Node or edge ids used more than once (break the viewer's keys)."""
+    ids = [n["id"] for n in graph["nodes"]] + [e["id"] for e in graph["edges"]]
+    return sorted({i for i in ids if ids.count(i) > 1})
+
+
 def demo_check(graph: dict, chk: dict) -> dict[str, bool]:
     """Removing a valve keeps the discharge header fed through the other pumps."""
     g = pipe_graph(graph)
@@ -107,7 +118,10 @@ def main() -> int:
     print(f"process pipes with known flow direction: {flow_known_ratio(graph):.0%}")
     for r in graph.get("repairs", []):
         print(f"repair {r['kind']}: {len(r['items'])} {r['items'] if len(r['items']) <= 6 else ''}")
-    ok = not errs and not bad and not dang
+    loops, dups = self_loops(graph), duplicate_ids(graph)
+    print(f"self-loops: {len(loops)} {loops if loops else ''}")
+    print(f"duplicate ids: {len(dups)} {dups if dups else ''}")
+    ok = not errs and not bad and not dang and not loops and not dups
     if args.tags:
         chk = json.loads(args.tags.read_text()).get("demo_checks")
         if chk:

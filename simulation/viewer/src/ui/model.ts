@@ -117,17 +117,59 @@ export function nameIndex(g: Graph): Map<string, NameInfo> {
     const m = /-(\d+)([A-Z])$/.exec(eq.tag!.value!);
     return m ? `${typeTitle(eq.type).toLowerCase()} ${m[2]}` : eq.tag!.value!;
   };
+  // untagged items: a readable base name; equipment-like items are numbered in reading order,
+  // valves and instruments get their service + nearest tagged equipment as context
+  const NUMBERED = new Set(["pump", "tank", "vessel", "heat_exchanger", "equipment", "inlet_outlet", "boundary", "junction"]);
+  const counters = new Map<string, number>();
+  const ordered = [...g.nodes].sort((a, b) => (a.bbox_px[1] - b.bbox_px[1]) || (a.bbox_px[0] - b.bbox_px[0]));
+  const numbered = new Map<string, string>();
+  for (const n of ordered) {
+    if (n.tag?.value || !NUMBERED.has(n.type)) continue;
+    const base = baseName(n);
+    const k = (counters.get(base) ?? 0) + 1;
+    counters.set(base, k);
+    numbered.set(n.id, `${base} ${k}`);
+  }
+  const ctxCount = new Map<string, number>();
   for (const n of g.nodes) {
     const tag = n.tag?.value ?? null;
     let qualifier: string | null = null;
-    if (tag && (byTag.get(tag)?.length ?? 0) > 1) {
+    let name: string;
+    if (tag) {
+      name = tag;
+      if ((byTag.get(tag)?.length ?? 0) > 1) {
+        const eq = nearestEquip(n.id);
+        qualifier = eq ? qual(eq) : null;
+        const clash = byTag.get(tag)!.filter((o) => o.id !== n.id && nearestEquip(o.id)?.id === eq?.id);
+        if (clash.length || !qualifier) qualifier = [qualifier, `#${byTag.get(tag)!.indexOf(n) + 1}`].filter(Boolean).join(" · ");
+      }
+    } else if (numbered.has(n.id)) {
+      name = numbered.get(n.id)!;
+    } else {
+      name = baseName(n);
+      const service = String(n.props?.service?.value ?? "").split(/\s+/)[0] || null;
       const eq = nearestEquip(n.id);
-      qualifier = eq ? qual(eq) : shortId(n.id);
-      const clash = byTag.get(tag)!.filter((o) => o.id !== n.id && nearestEquip(o.id)?.id === eq?.id);
-      if (clash.length) qualifier = `${qualifier} · ${shortId(n.id)}`;
+      qualifier = [service, eq ? qual(eq) : null].filter(Boolean).join(", ") || null;
+      const key = `${name}|${qualifier}`;
+      const k = (ctxCount.get(key) ?? 0) + 1;
+      ctxCount.set(key, k);
+      if (k > 1) name = `${name} ${k}`;
     }
-    const name = tag ?? nodeTitle(n);
     out.set(n.id, { name, qualifier, full: qualifier ? `${name} · ${qualifier}` : name, tagged: !!tag });
   }
   return out;
+}
+
+/** Generic readable name for an item type (no ids, no "unknown"). */
+export function baseName(n: GNode): string {
+  const st = String(n.subtype?.value ?? "").toLowerCase();
+  const known = st && !/unknown|general|none|null/.test(st);
+  switch (n.type) {
+    case "valve": return known ? `${human(st)} valve` : "Valve";
+    case "instrument": return known ? human(st) : "Instrument";
+    case "junction": return st === "tee" ? "Tee" : "Junction";
+    case "boundary": return "Section cut";
+    case "inlet_outlet": return "Off-page connector";
+    default: return typeTitle(n.type);
+  }
 }

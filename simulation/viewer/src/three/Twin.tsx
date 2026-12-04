@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Select } from "@react-three/postprocessing";
-import { Color, Mesh, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
+import { Box3, BoxGeometry, Color, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
 import type { TwinLayout } from "./layout";
 import type { LoadedLib } from "./assets";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { Graph } from "../data/types";
 import { verifyTwin } from "./verify";
+import { attachOutline } from "./outline";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
+const HIT_PAD = 0.12;            // m added around small items for picking
+const HIT_MIN = 0.42;            // m minimum pick box edge
 
 interface Anim {
   nodeId: string;
@@ -21,27 +23,21 @@ interface Anim {
   angle: number;
 }
 
-function neighbours(graph: Graph, id: string): Set<string> {
-  const s = new Set([id]);
-  for (const e of graph.edges) {
-    if (e.from === id) s.add(e.to);
-    if (e.to === id) s.add(e.from);
-  }
-  return s;
+export interface TwinObjects {
+  objects: Object3D[];
+  meshes: Mesh[][];               // visible meshes per placement (outline selections)
+  anims: Anim[];
 }
 
-/** One cloned asset per placement; valves and pumps get their own materials for state tints. */
-export function Twin({ layout, lib, graph }: { layout: TwinLayout; lib: LoadedLib; graph: Graph }) {
-  const selected = useApp((s) => s.selected);
-  const hovered = useApp((s) => s.hovered);
-  const isolated = useApp((s) => s.isolated);
-  const select = useApp((s) => s.select);
-  const hover = useApp((s) => s.hover);
-  const set = useApp((s) => s.set);
+const proxyMat = new MeshBasicMaterial({ visible: false });
 
-  const { objects, anims } = useMemo(() => {
+/** One cloned asset per placement. Every placement gets its own materials (state tints, selection
+ *  glow); geometry and textures stay shared. Small items get an invisible, larger pick box. */
+export function useTwinObjects(layout: TwinLayout, lib: LoadedLib, graph: Graph): TwinObjects {
+  return useMemo(() => {
     const anims: Anim[] = [];
     const types = new Map(graph.nodes.map((n) => [n.id, n.type]));
+    const meshes: Mesh[][] = [];
     const objects = layout.placements.map((p) => {
       const o: Object3D = lib.scenes[p.asset].clone(true);
       o.matrixAutoUpdate = false;
@@ -55,7 +51,29 @@ export function Twin({ layout, lib, graph }: { layout: TwinLayout; lib: LoadedLi
           if (ov.y !== undefined) c.position.y = ov.y;
         }
       }
+      const own: Mesh[] = [];
+      o.traverse((c) => {
+        const m = c as Mesh;
+        if (!m.isMesh) return;
+        own.push(m);
+        if (!p.support && !Array.isArray(m.material)) m.material = (m.material as MeshStandardMaterial).clone();
+      });
+      meshes.push(own);
       const t = p.nodeId ? types.get(p.nodeId) : undefined;
+      // generous pick box for small items (valves, instruments, fittings at nodes)
+      if (p.nodeId) {
+        const b: Box3 = lib.bounds[p.asset].clone();
+        const sz = b.getSize(new Vector3());
+        if (Math.max(sz.x, sz.y, sz.z) < 1.2) {
+          const c = b.getCenter(new Vector3());
+          const g = new BoxGeometry(Math.max(sz.x + 2 * HIT_PAD, HIT_MIN), Math.max(sz.y + 2 * HIT_PAD, HIT_MIN), Math.max(sz.z + 2 * HIT_PAD, HIT_MIN));
+          const hit = new Mesh(g, proxyMat);
+          hit.position.copy(c);
+          hit.userData.hitProxy = true;
+          hit.castShadow = hit.receiveShadow = false;
+          o.add(hit);
+        }
+      }
       if (p.nodeId && (t === "valve" || t === "pump")) {
         const a: Anim = { nodeId: p.nodeId, kind: t, rotors: [], stems: [], tint: [], f: 0, angle: 0 };
         let stroke = 0.15;
@@ -69,35 +87,95 @@ export function Twin({ layout, lib, graph }: { layout: TwinLayout; lib: LoadedLi
             a.rotors.push({ o: c, q0: c.quaternion.clone(), axis: new Vector3(...ax).normalize() });
           if (ax && c.name === "stem") a.stems.push({ o: c, p0: c.position.clone(), axis: new Vector3(...ax).normalize().negate(), stroke });
           const m = c as Mesh;
-          if (t === "valve" && m.isMesh && !Array.isArray(m.material)) {
-            const mat = (m.material as MeshStandardMaterial).clone();
-            m.material = mat;
-            if (/^paint_body/.test(mat.name)) a.tint.push({ m: mat, c0: mat.color.clone() });
-          }
+          if (t === "valve" && m.isMesh && !m.userData.hitProxy && /^paint_body/.test((m.material as MeshStandardMaterial).name))
+            a.tint.push({ m: m.material as MeshStandardMaterial, c0: (m.material as MeshStandardMaterial).color.clone() });
         });
         anims.push(a);
       }
       return o;
     });
-    return { objects, anims };
+    return { objects, meshes, anims };
   }, [layout, lib, graph]);
+}
+
+/** Edges and junction nodes from a node to the next real items (through tees / tap points). */
+export function connectedRun(graph: Graph, id: string): { edges: Set<string>; nodes: Set<string> } {
+  const edges = new Set<string>(), nodes = new Set<string>();
+  const type = new Map(graph.nodes.map((n) => [n.id, n.type]));
+  const walk = (from: string) => {
+    for (const e of graph.edges) {
+      if (e.from !== from && e.to !== from) continue;
+      if (edges.has(e.id)) continue;
+      edges.add(e.id);
+      const other = e.from === from ? e.to : e.from;
+      if (other === id) continue;
+      if (type.get(other) === "junction" && !nodes.has(other)) { nodes.add(other); walk(other); }
+    }
+  };
+  walk(id);
+  return { edges, nodes };
+}
+
+/** Selected: accent outline (constant px) + dashed x-ray where hidden + subtle emissive glow.
+ *  Connected pipes to the next equipment: softer outline. Hover: thin neutral outline. */
+export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string }) {
+  const selected = useApp((s) => s.selected);
+  const hovered = useApp((s) => s.hovered);
+  const matchOf = (s: { kind: string; id: string } | null) => (i: number) => {
+    if (!s) return false;
+    const p = layout.placements[i];
+    return s.kind === "node" ? p.nodeId === s.id : p.edgeId === s.id && !p.nodeId;
+  };
+  const sel = useMemo(() => layout.placements.map((_, i) => i).filter(matchOf(selected)), [selected, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const near = useMemo(() => {
+    if (selected?.kind !== "node") return [];
+    const run = connectedRun(graph, selected.id);
+    return layout.placements.map((p, i) => ((p.edgeId && run.edges.has(p.edgeId) && !p.nodeId) || (p.nodeId && run.nodes.has(p.nodeId)) ? i : -1)).filter((i) => i >= 0);
+  }, [selected, layout, graph]);
+  const hov = useMemo(() => (hovered && selected && hovered.id === selected.id ? [] : layout.placements.map((_, i) => i).filter(matchOf(hovered))), [hovered, selected, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => attachOutline(near.flatMap((i) => twin.meshes[i]), { color: colors.near, px: 2 }, 5, 1), [near, twin, colors.near]);
+  useEffect(() => attachOutline(hov.flatMap((i) => twin.meshes[i]), { color: colors.hover, px: 1.5 }, 6, 2), [hov, twin, colors.hover]);
+  useEffect(() => attachOutline(sel.flatMap((i) => twin.meshes[i]), { color: colors.accent, px: 2.5, xray: true, dash: 3 }, 8, 4), [sel, twin, colors.accent]);
+
+  // subtle emissive glow on the selected item's own materials
+  useEffect(() => {
+    const c = new Color(colors.accent);
+    const touched: MeshStandardMaterial[] = [];
+    for (const i of sel) for (const m of twin.meshes[i]) {
+      const mat = m.material as MeshStandardMaterial;
+      if (!mat.emissive || /glass|dial|display|lcd/.test(mat.name)) continue;
+      mat.emissive.copy(c);
+      mat.emissiveIntensity = 0.035;
+      touched.push(mat);
+    }
+    return () => touched.forEach((mat) => { mat.emissive.setRGB(0, 0, 0); mat.emissiveIntensity = 1; });
+  }, [sel, twin, colors.accent]);
+}
+
+export function Twin({ twin, layout, lib, graph }: { twin: TwinObjects; layout: TwinLayout; lib: LoadedLib; graph: Graph }) {
+  const isolated = useApp((s) => s.isolated);
+  const select = useApp((s) => s.select);
+  const hover = useApp((s) => s.hover);
+  const set = useApp((s) => s.set);
+  const { objects, anims } = twin;
 
   // isolate: hide everything but the node, its neighbours and the pipes between them
   const visible = useMemo(() => {
     if (!isolated) return null;
-    const keep = neighbours(graph, isolated);
+    const keep = new Set([isolated, ...graph.edges.flatMap((e) => (e.from === isolated ? [e.to] : e.to === isolated ? [e.from] : []))]);
     const edges = new Set(graph.edges.filter((e) => keep.has(e.from) && keep.has(e.to)).map((e) => e.id));
     return layout.placements.map((p) => (p.nodeId ? keep.has(p.nodeId) : p.edgeId ? edges.has(p.edgeId) : false));
   }, [isolated, graph, layout]);
   useEffect(() => objects.forEach((o, i) => (o.visible = visible ? visible[i] : true)), [objects, visible]);
   useEffect(() => {
     const t = setTimeout(() => {
-      const rep = verifyTwin(layout, objects);
+      const rep = verifyTwin(layout, objects, lib.index);
       (window as unknown as Record<string, unknown>).__verify = rep;
-      if (rep.supports.ok !== rep.supports.count || rep.placementsPerNode.duplicates.length || rep.coincident.length) console.warn("[verify]", rep);
+      if (rep.supports.ok !== rep.supports.count || rep.placementsPerNode.duplicates.length || rep.openEnds.length || rep.backtracks.length) console.warn("[verify]", rep);
     }, 300);
     return () => clearTimeout(t);
-  }, [layout, objects]);
+  }, [layout, objects, lib]);
 
   const animRef = useRef(anims);
   animRef.current = anims;
@@ -127,27 +205,19 @@ export function Twin({ layout, lib, graph }: { layout: TwinLayout; lib: LoadedLi
     const p = layout.placements[i];
     return p.nodeId ? { kind: "node" as const, id: p.nodeId } : p.edgeId ? { kind: "edge" as const, id: p.edgeId } : null;
   };
-  const isOn = (i: number, s: { kind: string; id: string } | null) => {
-    if (!s) return false;
-    const p = layout.placements[i];
-    return s.kind === "node" ? p.nodeId === s.id : p.edgeId === s.id && !p.nodeId;
-  };
-
   return (
     <group>
       {objects.map((o, i) => {
         const k = keyOf(i);
-        const p = layout.placements[i];
         return (
-          <Select key={p.key} enabled={isOn(i, selected) || isOn(i, hovered)}>
-            <primitive
-              object={o}
-              onPointerOver={k ? (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); hover(k); document.body.style.cursor = "pointer"; } : undefined}
-              onPointerOut={k ? () => { hover(null); document.body.style.cursor = ""; } : undefined}
-              onClick={k ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); select(k); } : undefined}
-              onDoubleClick={k?.kind === "node" ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); set({ isolated: k.id }); select(k); } : undefined}
-            />
-          </Select>
+          <primitive
+            key={layout.placements[i].key}
+            object={o}
+            onPointerOver={k ? (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); hover(k); document.body.style.cursor = "pointer"; } : undefined}
+            onPointerOut={k ? () => { hover(null); document.body.style.cursor = ""; } : undefined}
+            onClick={k ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); select(k); } : undefined}
+            onDoubleClick={k?.kind === "node" ? (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); set({ isolated: k.id }); select(k); } : undefined}
+          />
         );
       })}
     </group>

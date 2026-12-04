@@ -1,11 +1,12 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import { CameraControls, ContactShadows, Environment, GizmoHelper, GizmoViewcube, RoundedBox } from "@react-three/drei";
-import { EffectComposer, N8AO, Outline, SMAA, Selection, ToneMapping } from "@react-three/postprocessing";
-import { BlendFunction, ToneMappingMode } from "postprocessing";
-import { Box3, CanvasTexture, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
+import { EffectComposer, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
+import { outlineResolution } from "./outline";
+import { ToneMappingMode } from "postprocessing";
+import { Box3, CanvasTexture, Color, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
 import { LabelProjector } from "./labels";
-import { Twin } from "./Twin";
+import { Twin, useHighlights, useTwinObjects } from "./Twin";
 import type { TwinLayout } from "./layout";
 import type { LoadedLib } from "./assets";
 import type { Graph } from "../data/types";
@@ -15,8 +16,8 @@ export type ViewPreset = "overview" | "top";
 export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; cube: string; cubeText: string }
 
 export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
-  dark: { background: "#101215", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#f2a93b", hover: "#7fd6ea", cube: "#1e2329", cubeText: "#c9ced5" },
-  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#d9822b", hover: "#2b8fb0", cube: "#f7f5ef", cubeText: "#3a4552" },
+  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", cube: "#1e2329", cubeText: "#c9ced5" },
+  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", cube: "#f7f5ef", cubeText: "#3a4552" },
 };
 
 // ------------------------------------------------------------------ concrete
@@ -91,6 +92,7 @@ function Plinths({ layout, theme }: { layout: TwinLayout; theme: Theme3D }) {
 
 // ------------------------------------------------------------------ camera
 export const controlsRef: { current: CameraControls | null } = { current: null };
+const PANEL_PX = 360;     // properties panel (336) + margins
 
 function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   const ref = useRef<CameraControls>(null);
@@ -98,7 +100,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   const focusTick = useApp((s) => s.focusTick);
   const resetTick = useApp((s) => s.resetTick);
   const graph = useApp((s) => s.graph);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
 
   const home = (animate: boolean) => {
     const cc = ref.current;
@@ -114,18 +116,52 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     cc.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, animate);
   };
 
-  useEffect(() => { controlsRef.current = ref.current; home(false); }, [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    controlsRef.current = ref.current;
+    if (import.meta.env.DEV) Object.assign(window, { __cc: ref.current, __cam: camera });
+    home(false);
+  }, [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (resetTick) home(true); }, [resetTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // fly-to: pick a viewing direction from which no other model blocks the selection
+  // previous camera, restored by "Back to overview" / Esc / F
+  const saved = useRef<{ pos: Vector3; tgt: Vector3 } | null>(null);
+  const backTick = useApp((s) => s.backTick);
+  useEffect(() => {
+    const cc = ref.current;
+    if (!backTick || !cc) return;
+    cc.setFocalOffset(0, 0, 0, true);
+    if (saved.current) {
+      const { pos, tgt } = saved.current;
+      cc.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, true);
+    } else home(true);
+    saved.current = null;
+    useApp.getState().set({ canGoBack: false });
+  }, [backTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { saved.current = null; useApp.getState().set({ canGoBack: false }); }, [layout]);
+  // the properties panel covers the right side: keep the target centred in the free area
+  useEffect(() => {
+    const cc = ref.current;
+    if (!cc) return;
+    if (!selected) cc.setFocalOffset(0, 0, 0, true);
+  }, [selected]);
+
+  // fly-to: pick a viewing direction from which no other model blocks the selection, frame the
+  // whole object in the free viewport (left of the properties panel) and centre it there
   useEffect(() => {
     const cc = ref.current;
     if (!cc || !selected || !focusTick || !graph) return;
     const b = selected.kind === "node" ? layout.nodeBoxes[selected.id] : layout.edgeBoxes[selected.id];
     if (!b) return;
+    if (!saved.current) {
+      saved.current = { pos: cc.getPosition(new Vector3()), tgt: cc.getTarget(new Vector3()) };
+      useApp.getState().set({ canGoBack: true });
+    }
     const target = b.getCenter(new Vector3());
-    const radius = Math.max(b.getSize(new Vector3()).length() / 2, 0.35);
-    const dist = Math.max(radius * 3.4, selected.kind === "node" ? 2.6 : 3.5);
+    const radius = Math.max(b.getSize(new Vector3()).length() / 2, 0.3);
+    const W = size.width, H = size.height, panel = W > 900 ? PANEL_PX : 0;
+    const vfov = ((camera as unknown as { fov: number }).fov * Math.PI) / 180;
+    const hHalf = Math.atan(Math.tan(vfov / 2) * ((W - panel) / H));
+    const dist = Math.max((radius / Math.sin(Math.min(vfov / 2, hHalf))) * 1.2, 1.6);
     const own = new Set<string>([selected.id]);
     if (selected.kind === "node") for (const e of graph.edges) if (e.from === selected.id || e.to === selected.id) own.add(e.id);
     const blockers: Box3[] = [];
@@ -158,6 +194,9 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     }
     const pos = target.clone().addScaledVector(best!, dist);
     cc.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, true);
+    // shift the view so the target sits in the middle of the area left of the panel
+    const worldPerPx = (2 * dist * Math.tan(vfov / 2)) / H;
+    cc.setFocalOffset((panel / 2) * worldPerPx, 0, 0, true);
   }, [focusTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <CameraControls ref={ref} makeDefault smoothTime={0.45} maxPolarAngle={Math.PI * 0.49} minDistance={0.8} maxDistance={80} />;
@@ -184,6 +223,54 @@ function ViewCube({ theme }: { theme: Theme3D }) {
   );
 }
 
+// ------------------------------------------------------------------ twin + outlines
+
+function OutlineSize() {
+  const { size, viewport } = useThree();
+  useEffect(() => { outlineResolution.value.set(size.width, size.height); }, [size, viewport.dpr]);
+  return null;
+}
+
+function TwinWithEffects({ layout, lib, graph, theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; theme: Theme3D }) {
+  const twin = useTwinObjects(layout, lib, graph);
+  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover }), [theme]);
+  useHighlights(twin, layout, graph, colors);
+  return (
+    <>
+      <OutlineSize />
+      <EffectComposer multisampling={0} autoClear={false}>
+        <N8AO aoRadius={0.45} distanceFalloff={0.6} intensity={2.0} quality="high" halfRes />
+        <ToneMapping mode={ToneMappingMode.AGX} />
+        <SMAA />
+      </EffectComposer>
+      <Twin twin={twin} layout={layout} lib={lib} graph={graph} />
+    </>
+  );
+}
+
+/** Click that hit nothing: select the nearest small item (valve, instrument, fitting node)
+ *  whose screen-space centre is within NEAR_PX of the cursor - generous picking at any zoom. */
+const NEAR_PX = 24;
+function nearPick(e: MouseEvent, layout: TwinLayout, graph: Graph): boolean {
+  const cc = controlsRef.current;
+  const canvas = (e.target as HTMLElement)?.closest?.(".stage")?.querySelector("canvas") ?? document.querySelector(".stage canvas");
+  if (!cc || !canvas) return false;
+  const cam = cc.camera;
+  const r = canvas.getBoundingClientRect();
+  const small = new Set(graph.nodes.filter((n) => n.type === "valve" || n.type === "instrument" || n.type === "inlet_outlet" || n.type === "boundary").map((n) => n.id));
+  let best: string | null = null, bestD = NEAR_PX;
+  const v = new Vector3();
+  for (const [id, b] of Object.entries(layout.nodeBoxes)) {
+    if (!small.has(id)) continue;
+    b.getCenter(v).project(cam);
+    if (v.z > 1) continue;
+    const d = Math.hypot(r.left + (v.x * 0.5 + 0.5) * r.width - e.clientX, r.top + (-v.y * 0.5 + 0.5) * r.height - e.clientY);
+    if (d < bestD) { bestD = d; best = id; }
+  }
+  if (best) useApp.getState().select({ kind: "node", id: best });
+  return !!best;
+}
+
 // ------------------------------------------------------------------ scene
 export function Scene({ layout, lib, graph, view = "overview", theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; view?: ViewPreset; theme: Theme3D }) {
   const size = useMemo(() => layout.bounds.getSize(new Vector3()), [layout]);
@@ -195,18 +282,18 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
       flat
       shadows="soft"
       dpr={[1, 2]}
-      gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
+      gl={{ antialias: false, stencil: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
       camera={{ fov: 32, near: 0.05, far: 400, position: [10, 8, 12] }}
-      onPointerMissed={(e) => { if (e.type === "click") select(null); }}
+      onPointerMissed={(e) => { if (e.type === "click" && !nearPick(e as MouseEvent, layout, graph)) select(null); }}
     >
       <color attach="background" args={[theme.background]} />
       <fog attach="fog" args={[theme.background, span * 1.1, span * 2.6]} />
       <Suspense fallback={null}>
-        <Environment files="hdri/studio.exr" environmentIntensity={0.7} />
+        <Environment files="hdri/studio.exr" environmentIntensity={1.05} />
       </Suspense>
       <directionalLight
         position={[centre.x - 7, 13, centre.z + 9]}
-        intensity={1.35}
+        intensity={2.0}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -217,16 +304,8 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
         shadow-camera-bottom={-span / 2}
         shadow-camera-far={60}
       />
-      <hemisphereLight args={["#e6ecf2", "#5a5650", 0.25]} />
-      <Selection>
-        <EffectComposer multisampling={0} autoClear={false}>
-          <N8AO aoRadius={0.45} distanceFalloff={0.6} intensity={2.0} quality="high" halfRes />
-          <Outline visibleEdgeColor={parseInt(theme.outline.slice(1), 16)} hiddenEdgeColor={parseInt(theme.outline.slice(1), 16)} edgeStrength={6} width={1400} blur xRay={false} blendFunction={BlendFunction.ALPHA} />
-          <ToneMapping mode={ToneMappingMode.AGX} />
-          <SMAA />
-        </EffectComposer>
-        <Twin layout={layout} lib={lib} graph={graph} />
-      </Selection>
+      <hemisphereLight args={["#e6ecf2", "#5a5650", 0.4]} />
+      <TwinWithEffects layout={layout} lib={lib} graph={graph} theme={theme} />
       <Slab bounds={layout.bounds} theme={theme} />
       <Plinths layout={layout} theme={theme} />
       <ContactShadows position={[centre.x, 0.003, centre.z]} scale={span} resolution={1024} blur={2.4} far={2.5} opacity={0.45} frames={1} />

@@ -1,17 +1,41 @@
 import { Box3, Mesh, Object3D, Vector3 } from "three";
 import type { TwinLayout } from "./layout";
+import type { AssetIndex } from "../data/types";
 
 export interface SupportCheck { key: string; asset: string; pipeY: number; gapMm: number; offsetMm: number; postOffsetMm: number; baseYmm: number; ok: boolean }
 export interface VerifyReport {
   placementsPerNode: { duplicates: string[]; nodes: number };
   coincident: string[];
+  openEnds: string[];
+  backtracks: string[];
   supports: { count: number; ok: number; maxGapMm: number; maxOffsetMm: number; maxBaseMm: number; rows: SupportCheck[] };
 }
 
 const TOL_GAP = 3, TOL_OFF = 2, TOL_BASE = 2;   // mm
 
 /** Measures the rendered objects (world space, after all transforms) - not the layout's intent. */
-export function verifyTwin(layout: TwinLayout, objects: Object3D[]): VerifyReport {
+const PIPING = new Set(["pipe_nps6", "elbow_90_nps6", "flange_wn_nps6", "reducer_nps6x5", "tee_nps6"]);
+
+/** Every port of a piping component (pipe, elbow, flange, reducer, tee) must meet another
+ *  component's port (any asset, incl. valves and nozzles) within 6 mm - else it is an open end. */
+function openEnds(layout: TwinLayout, index: AssetIndex): string[] {
+  const pts: { p: Vector3; i: number; name: string }[] = [];
+  layout.placements.forEach((pl, i) => {
+    if (pl.key.endsWith(":nipple") || pl.support) return;
+    const a = index.assets[pl.asset];
+    if (!a) return;
+    for (const [name, port] of Object.entries(a.ports)) pts.push({ p: new Vector3(...port.pos_m).applyMatrix4(pl.matrix), i, name });
+  });
+  const out: string[] = [];
+  for (const q of pts) {
+    if (!PIPING.has(layout.placements[q.i].asset)) continue;
+    const hit = pts.some((o) => o.i !== q.i && o.p.distanceTo(q.p) < 0.006);
+    if (!hit) out.push(`${layout.placements[q.i].key}.${q.name}`);
+  }
+  return out;
+}
+
+export function verifyTwin(layout: TwinLayout, objects: Object3D[], index: AssetIndex): VerifyReport {
   const per = new Map<string, number>();
   for (const p of layout.placements) if (p.nodeId) per.set(p.nodeId, (per.get(p.nodeId) ?? 0) + 1);
   const duplicates = [...per.entries()].filter(([, c]) => c > 1).map(([id, c]) => `${id} x${c}`);
@@ -63,6 +87,8 @@ export function verifyTwin(layout: TwinLayout, objects: Object3D[]): VerifyRepor
   return {
     placementsPerNode: { duplicates, nodes: per.size },
     coincident,
+    openEnds: openEnds(layout, index),
+    backtracks: layout.backtracks,
     supports: { count: rows.length, ok: rows.filter((r) => r.ok).length, maxGapMm: +max((r) => r.gapMm).toFixed(2), maxOffsetMm: +Math.max(max((r) => r.offsetMm), max((r) => r.postOffsetMm)).toFixed(2), maxBaseMm: +max((r) => r.baseYmm).toFixed(2), rows },
   };
 }

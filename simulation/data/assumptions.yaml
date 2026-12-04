@@ -1,0 +1,29 @@
+# Explicit project assumptions. Every value here is written into graph.json
+# with source "assumption" so the viewer can show an "assumption" badge.
+# OPEN100 hides pipe sizes (line numbers read "SIZE-ACW-...-SPEC-HC-X").
+
+pipe_nps:
+  value: 6
+  unit: in
+  note: "Process pipe size for every pipe run (diameter is not given on OPEN100 drawings)."
+
+instrument_tap_nps:
+  value: 0.5
+  unit: in
+  note: "Impulse/tap line from a process pipe to an instrument (a 6 in tap would be unrealistic)."
+
+pipe_schedule:
+  value: STD
+  note: "Wall thickness per ASME B36.10 standard weight."
+
+flange_class:
+  value: 150
+  note: "ASME B16.5 pressure class for all flanges and flanged valves."
+
+valve_state:
+  value: open
+  note: "Initial state of every valve."
+
+pump_state:
+  value: running
+  note: "Initial state of every pump."
