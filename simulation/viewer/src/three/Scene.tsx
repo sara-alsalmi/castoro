@@ -1,21 +1,22 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { CameraControls, ContactShadows, Environment, Html, RoundedBox } from "@react-three/drei";
+import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
+import { CameraControls, ContactShadows, Environment, GizmoHelper, GizmoViewcube, RoundedBox } from "@react-three/drei";
 import { EffectComposer, N8AO, Outline, SMAA, Selection, ToneMapping } from "@react-three/postprocessing";
 import { BlendFunction, ToneMappingMode } from "postprocessing";
-import { Box3, CanvasTexture, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
+import { Box3, CanvasTexture, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
+import { LabelProjector } from "./labels";
 import { Twin } from "./Twin";
 import type { TwinLayout } from "./layout";
 import type { LoadedLib } from "./assets";
 import type { Graph } from "../data/types";
 import { useApp } from "../store";
 
-export type ViewPreset = "overview" | "close" | "top" | "side";
-export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string }
+export type ViewPreset = "overview" | "top";
+export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; cube: string; cubeText: string }
 
 export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
-  dark: { background: "#101215", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#f2a93b", hover: "#7fd6ea" },
-  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#d9822b", hover: "#2b8fb0" },
+  dark: { background: "#101215", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#f2a93b", hover: "#7fd6ea", cube: "#1e2329", cubeText: "#c9ced5" },
+  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#d9822b", hover: "#2b8fb0", cube: "#f7f5ef", cubeText: "#3a4552" },
 };
 
 // ------------------------------------------------------------------ concrete
@@ -88,65 +89,15 @@ function Plinths({ layout, theme }: { layout: TwinLayout; theme: Theme3D }) {
   );
 }
 
-// ------------------------------------------------------------------ labels
-function Labels({ layout, graph }: { layout: TwinLayout; graph: Graph }) {
-  const on = useApp((s) => s.labels);
-  const selected = useApp((s) => s.selected);
-  const hovered = useApp((s) => s.hovered);
-  const select = useApp((s) => s.select);
-  const isolated = useApp((s) => s.isolated);
-  const refs = useRef<(HTMLDivElement | null)[]>([]);
-  const keep = useMemo(() => {
-    if (!isolated) return null;
-    const k = new Set([isolated]);
-    for (const e of graph.edges) { if (e.from === isolated) k.add(e.to); if (e.to === isolated) k.add(e.from); }
-    return k;
-  }, [isolated, graph]);
-  useFrame(({ camera }) => {
-    layout.labels.forEach((l, i) => {
-      const el = refs.current[i];
-      if (!el) return;
-      const d = camera.position.distanceTo(l.pos);
-      const sel = selected?.id === l.nodeId;
-      const o = sel ? 1 : Math.max(0, Math.min(1, 1 - (d - 9) / 14));
-      el.style.opacity = String(o);
-      el.style.pointerEvents = o < 0.15 ? "none" : "auto";
-    });
-  });
-  const hoveredEdge = hovered?.kind === "edge" ? graph.edges.find((e) => e.id === hovered.id) : null;
-  const eb = hoveredEdge ? layout.edgeBoxes[hoveredEdge.id] : null;
-  return (
-    <>
-      {on && layout.labels.map((l, i) => (keep && !keep.has(l.nodeId) ? null : (
-        <Html key={l.nodeId} position={l.pos} center zIndexRange={[20, 0]}>
-          <div
-            ref={(el) => { refs.current[i] = el; }}
-            className={`tag3d k-${l.kind}${selected?.id === l.nodeId ? " is-sel" : ""}${hovered?.id === l.nodeId ? " is-hov" : ""}`}
-            onClick={() => select({ kind: "node", id: l.nodeId })}
-          >
-            <b>{l.text}</b>
-            {l.sub !== l.text && (selected?.id === l.nodeId || hovered?.id === l.nodeId) && <span>{l.sub}</span>}
-          </div>
-        </Html>
-      )))}
-      {hoveredEdge && eb && (
-        <Html position={[eb.getCenter(new Vector3()).x, eb.max.y + 0.15, eb.getCenter(new Vector3()).z]} center zIndexRange={[30, 20]}>
-          <div className="tag3d k-line">
-            <b>{hoveredEdge.line_no?.value ?? "no line number"}</b>
-            <span>NPS {String(hoveredEdge.props.nps?.value ?? "?")} · {hoveredEdge.props.nps?.source ?? ""}</span>
-          </div>
-        </Html>
-      )}
-    </>
-  );
-}
-
 // ------------------------------------------------------------------ camera
+export const controlsRef: { current: CameraControls | null } = { current: null };
+
 function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   const ref = useRef<CameraControls>(null);
   const selected = useApp((s) => s.selected);
   const focusTick = useApp((s) => s.focusTick);
   const resetTick = useApp((s) => s.resetTick);
+  const graph = useApp((s) => s.graph);
   const { camera } = useThree();
 
   const home = (animate: boolean) => {
@@ -156,38 +107,81 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     const r = Math.max(s.x, s.z) * 0.5;
     const el = (35 * Math.PI) / 180, az = (-38 * Math.PI) / 180;
     const tgt = new Vector3(c.x, 0.6, c.z);
-    let dist = r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360) * 0.82;
+    const dist = (r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360)) * 0.82;
     let pos: Vector3;
-    switch (view) {
-      case "top": pos = new Vector3(c.x, dist * 1.25, c.z + 0.001); break;
-      case "side": pos = new Vector3(c.x, 1.7, c.z + dist); break;
-      case "close": {
-        const eq = new Box3();
-        layout.placements.forEach((p) => { if (p.kind === "equipment" && p.nodeId) eq.union(layout.nodeBoxes[p.nodeId]); });
-        const ec = eq.isEmpty() ? c : eq.getCenter(new Vector3());
-        tgt.set(ec.x + 0.6, 0.9, ec.z);
-        dist = Math.max(eq.getSize(new Vector3()).length() * 0.62, 4);
-        pos = tgt.clone().add(new Vector3(Math.sin(az) * Math.cos(0.5), Math.sin(0.5), Math.cos(az) * Math.cos(0.5)).multiplyScalar(dist));
-        break;
-      }
-      default:
-        pos = tgt.clone().add(new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist));
-    }
+    if (view === "top") pos = new Vector3(c.x, dist * 1.25, c.z + 0.001);
+    else pos = tgt.clone().add(new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist));
     cc.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, animate);
   };
 
-  useEffect(() => home(false), [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { controlsRef.current = ref.current; home(false); }, [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (resetTick) home(true); }, [resetTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // fly-to: pick a viewing direction from which no other model blocks the selection
   useEffect(() => {
     const cc = ref.current;
-    if (!cc || !selected || !focusTick) return;
+    if (!cc || !selected || !focusTick || !graph) return;
     const b = selected.kind === "node" ? layout.nodeBoxes[selected.id] : layout.edgeBoxes[selected.id];
     if (!b) return;
-    const box = b.clone().expandByScalar(selected.kind === "node" ? 0.9 : 0.4);
-    cc.fitToBox(box, true, { paddingTop: 0.2, paddingBottom: 0.2, paddingLeft: 0.2, paddingRight: 0.2 });
+    const target = b.getCenter(new Vector3());
+    const radius = Math.max(b.getSize(new Vector3()).length() / 2, 0.35);
+    const dist = Math.max(radius * 3.4, selected.kind === "node" ? 2.6 : 3.5);
+    const own = new Set<string>([selected.id]);
+    if (selected.kind === "node") for (const e of graph.edges) if (e.from === selected.id || e.to === selected.id) own.add(e.id);
+    const blockers: Box3[] = [];
+    const unitPipe = new Box3(new Vector3(-0.5, -0.085, -0.085), new Vector3(0.5, 0.085, 0.085));
+    for (const p of layout.placements) {
+      if ((p.nodeId && own.has(p.nodeId)) || (p.edgeId && own.has(p.edgeId))) continue;
+      if (p.nodeId && layout.nodeBoxes[p.nodeId]) blockers.push(layout.nodeBoxes[p.nodeId]);
+      else if (p.kind === "pipe") blockers.push(unitPipe.clone().applyMatrix4(p.matrix));
+      else if (p.support) {
+        const c = new Vector3().setFromMatrixPosition(p.matrix);
+        blockers.push(new Box3(new Vector3(c.x - 0.15, 0, c.z - 0.15), new Vector3(c.x + 0.15, p.support.pipe.y, c.z + 0.15)));
+      }
+    }
+    const cur = camera.position.clone().sub(target);
+    const az0 = Math.atan2(cur.x, cur.z);
+    let best: Vector3 | null = null, bestHits = Infinity;
+    const ray = new Ray();
+    const hitP = new Vector3();
+    const cands: [number, number][] = [];
+    for (const elev of [0.5, 0.8, 0.3]) for (const dAz of [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, Math.PI]) cands.push([elev, dAz]);
+    cands.sort((a, b) => Math.abs(a[1]) + Math.abs(a[0] - 0.5) * 1.5 - (Math.abs(b[1]) + Math.abs(b[0] - 0.5) * 1.5));
+    for (const [elev, dAz] of cands) {
+      const az = az0 + dAz;
+      const dir = new Vector3(Math.sin(az) * Math.cos(elev), Math.sin(elev), Math.cos(az) * Math.cos(elev));
+      ray.set(target, dir);
+      let hits = 0;
+      for (const bb of blockers) if (ray.intersectBox(bb, hitP) && hitP.distanceTo(target) < dist && hitP.distanceTo(target) > radius * 0.6) hits++;
+      if (hits < bestHits) { bestHits = hits; best = dir; }
+      if (hits === 0) break;
+    }
+    const pos = target.clone().addScaledVector(best!, dist);
+    cc.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, true);
   }, [focusTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <CameraControls ref={ref} makeDefault smoothTime={0.45} maxPolarAngle={Math.PI * 0.49} minDistance={0.8} maxDistance={80} />;
+}
+
+function ViewCube({ theme }: { theme: Theme3D }) {
+  const propsOpen = useApp((s) => !!s.selected);
+  const onClick = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    const cc = controlsRef.current;
+    if (!cc) return null;
+    const o = e.object;
+    const dir = o.position.lengthSq() > 1e-6 ? o.position.clone().normalize() : (e.face?.normal.clone() ?? new Vector3(0, 1, 0));
+    const t = cc.getTarget(new Vector3());
+    const pos = t.clone().addScaledVector(dir, cc.distance);
+    if (dir.y > 0.99) pos.z += 0.001;
+    cc.setLookAt(pos.x, pos.y, pos.z, t.x, t.y, t.z, true);
+    return null;
+  };
+  return (
+    <GizmoHelper alignment="top-right" margin={[propsOpen ? 64 + 350 : 64, 64]}>
+      <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px Instrument Sans, sans-serif" />
+    </GizmoHelper>
+  );
 }
 
 // ------------------------------------------------------------------ scene
@@ -236,8 +230,9 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
       <Slab bounds={layout.bounds} theme={theme} />
       <Plinths layout={layout} theme={theme} />
       <ContactShadows position={[centre.x, 0.003, centre.z]} scale={span} resolution={1024} blur={2.4} far={2.5} opacity={0.45} frames={1} />
-      <Labels layout={layout} graph={graph} />
+      <LabelProjector layout={layout} graph={graph} />
       <CameraRig layout={layout} view={view} />
+      <ViewCube theme={theme} />
     </Canvas>
   );
 }

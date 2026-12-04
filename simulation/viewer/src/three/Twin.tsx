@@ -6,6 +6,7 @@ import type { TwinLayout } from "./layout";
 import type { LoadedLib } from "./assets";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { Graph } from "../data/types";
+import { verifyTwin } from "./verify";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
@@ -89,6 +90,14 @@ export function Twin({ layout, lib, graph }: { layout: TwinLayout; lib: LoadedLi
     return layout.placements.map((p) => (p.nodeId ? keep.has(p.nodeId) : p.edgeId ? edges.has(p.edgeId) : false));
   }, [isolated, graph, layout]);
   useEffect(() => objects.forEach((o, i) => (o.visible = visible ? visible[i] : true)), [objects, visible]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const rep = verifyTwin(layout, objects);
+      (window as unknown as Record<string, unknown>).__verify = rep;
+      if (rep.supports.ok !== rep.supports.count || rep.placementsPerNode.duplicates.length || rep.coincident.length) console.warn("[verify]", rep);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [layout, objects]);
 
   const animRef = useRef(anims);
   animRef.current = anims;

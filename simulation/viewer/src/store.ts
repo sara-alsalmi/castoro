@@ -1,13 +1,14 @@
 import { create } from "zustand";
 import type { Graph } from "./data/types";
 
-export type Tab = "drawing" | "graph" | "twin";
 export type Theme = "dark" | "light";
 export interface Sel { kind: "node" | "edge"; id: string }
 
 export interface AppState {
   theme: Theme;
-  tab: Tab;
+  treeOpen: boolean;
+  drawingOpen: boolean;
+  infoOpen: boolean;
   sheetId: string | null;
   graph: Graph | null;
   status: "idle" | "loading" | "ready" | "vision" | "error";
@@ -17,7 +18,6 @@ export interface AppState {
   hovered: Sel | null;
   isolated: string | null;          // node id isolated with its neighbours
   labels: boolean;
-  signals: boolean;
   valve: Record<string, "open" | "closed">;
   pump: Record<string, "running" | "stopped">;
   focusTick: number;
@@ -27,6 +27,7 @@ export interface AppState {
   hover: (s: Sel | null) => void;
   focus: () => void;
   reset: () => void;
+  fit: () => void;
   toggleValve: (id: string) => void;
   togglePump: (id: string) => void;
 }
@@ -35,7 +36,9 @@ const savedTheme = (localStorage.getItem("takween.theme") as Theme | null) ?? "d
 
 export const useApp = create<AppState>((set, get) => ({
   theme: savedTheme,
-  tab: "twin",
+  treeOpen: false,
+  drawingOpen: false,
+  infoOpen: false,
   sheetId: null,
   graph: null,
   status: "idle",
@@ -44,8 +47,7 @@ export const useApp = create<AppState>((set, get) => ({
   selected: null,
   hovered: null,
   isolated: null,
-  labels: true,
-  signals: true,
+  labels: false,
   valve: {},
   pump: {},
   focusTick: 0,
@@ -61,7 +63,14 @@ export const useApp = create<AppState>((set, get) => ({
     set({ hovered: s });
   },
   focus: () => set({ focusTick: get().focusTick + 1 }),
-  reset: () => set({ selected: null, isolated: null, resetTick: get().resetTick + 1 }),
+  reset: () => {
+    const s = get();
+    // Esc peels one layer at a time: overlays, then selection / isolation, then the camera
+    if (s.drawingOpen || s.infoOpen) return set({ drawingOpen: false, infoOpen: false });
+    if (s.selected || s.isolated) return set({ selected: null, isolated: null });
+    set({ resetTick: s.resetTick + 1 });
+  },
+  fit: () => set({ resetTick: get().resetTick + 1 }),
   toggleValve: (id) => {
     const cur = get().valve[id] ?? (get().graph?.nodes.find((n) => n.id === id)?.state?.value === "closed" ? "closed" : "open");
     set({ valve: { ...get().valve, [id]: cur === "open" ? "closed" : "open" } });

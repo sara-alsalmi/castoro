@@ -82,3 +82,52 @@ export function reach(g: Graph, id: string): { node: GNode; via: string[]; edge:
   walk(id, [], null);
   return out;
 }
+
+// ---------------------------------------------------------------- display names
+export interface NameInfo { name: string; qualifier: string | null; full: string; tagged: boolean }
+
+/** Tag-based names; a tag that appears on several items gets a qualifier from its nearest tagged equipment. */
+export function nameIndex(g: Graph): Map<string, NameInfo> {
+  const out = new Map<string, NameInfo>();
+  const byTag = new Map<string, GNode[]>();
+  for (const n of g.nodes) if (n.tag?.value) byTag.set(n.tag.value, [...(byTag.get(n.tag.value) ?? []), n]);
+  const adj = new Map<string, string[]>();
+  for (const e of g.edges) {
+    adj.set(e.from, [...(adj.get(e.from) ?? []), e.to]);
+    adj.set(e.to, [...(adj.get(e.to) ?? []), e.from]);
+  }
+  const EQUIP = new Set(["pump", "tank", "vessel", "heat_exchanger", "equipment"]);
+  const nearestEquip = (id: string): GNode | null => {
+    const seen = new Set([id]);
+    let frontier = [id];
+    while (frontier.length) {
+      const next: string[] = [];
+      for (const f of frontier) for (const o of adj.get(f) ?? []) {
+        if (seen.has(o)) continue;
+        seen.add(o);
+        const n = g.nodes.find((x) => x.id === o);
+        if (n && EQUIP.has(n.type) && n.tag?.value) return n;
+        next.push(o);
+      }
+      frontier = next;
+    }
+    return null;
+  };
+  const qual = (eq: GNode) => {
+    const m = /-(\d+)([A-Z])$/.exec(eq.tag!.value!);
+    return m ? `${typeTitle(eq.type).toLowerCase()} ${m[2]}` : eq.tag!.value!;
+  };
+  for (const n of g.nodes) {
+    const tag = n.tag?.value ?? null;
+    let qualifier: string | null = null;
+    if (tag && (byTag.get(tag)?.length ?? 0) > 1) {
+      const eq = nearestEquip(n.id);
+      qualifier = eq ? qual(eq) : shortId(n.id);
+      const clash = byTag.get(tag)!.filter((o) => o.id !== n.id && nearestEquip(o.id)?.id === eq?.id);
+      if (clash.length) qualifier = `${qualifier} · ${shortId(n.id)}`;
+    }
+    const name = tag ?? nodeTitle(n);
+    out.set(n.id, { name, qualifier, full: qualifier ? `${name} · ${qualifier}` : name, tagged: !!tag });
+  }
+  return out;
+}

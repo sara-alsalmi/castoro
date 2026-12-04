@@ -57,6 +57,8 @@ export interface Placement {
   fallback?: boolean;      // asset stands in for a type without its own model
   /** per-child overrides (pipe supports: post height, head position) */
   parts?: Record<string, { scaleY?: number; y?: number }>;
+  /** pipe supports: the pipe centreline point and direction it was placed under (for verification) */
+  support?: { pipe: Vector3; dir: Vector3; r: number };
 }
 
 export interface LabelAnchor { nodeId: string; text: string; sub: string; pos: Vector3; kind: string }
@@ -717,7 +719,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const postH = s.p.y - (top - 1.0) - (r - OD[6] / 2000);
     const m = basis(s.d, UP, new Vector3(s.p.x, 0, s.p.z));
     const parts: Placement["parts"] = frame ? { post_l: { scaleY: postH }, post_r: { scaleY: postH }, head: { y: postH } } : { post: { scaleY: postH }, head: { y: postH } };
-    placements.push({ key: `support${i}`, asset, kind: "fitting", matrix: m, parts });
+    placements.push({ key: `support${i}`, asset, kind: "fitting", matrix: m, parts, support: { pipe: s.p.clone(), dir: s.d.clone(), r } });
     stats.supports++;
   }
   // a horizontal run longer than 1 m with no support under it and not resting on equipment

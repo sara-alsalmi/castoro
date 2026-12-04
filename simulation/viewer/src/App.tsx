@@ -1,28 +1,54 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGraph, loadSheetIndex, VisionNotConnectedError, type GraphSource, type SheetEntry } from "./data/loadGraph";
-import { useApp, type Tab } from "./store";
-import { LeftPanel } from "./ui/LeftPanel";
-import { Inspector } from "./ui/Inspector";
-import { AgentBar } from "./ui/AgentBar";
+import { useApp } from "./store";
+import { Inspector, SheetSummary } from "./ui/Inspector";
 import { DrawingView } from "./ui/DrawingView";
-import { GraphView } from "./ui/GraphView";
-import { TwinView } from "./ui/TwinView";
-import type { ViewPreset } from "./three/Scene";
+import { ModelTree } from "./ui/ModelTree";
+import { Icon, IconButton, Logo } from "./ui/chrome";
+import { nameIndex, typeTitle } from "./ui/model";
+import { Scene, THEMES_3D, type ViewPreset } from "./three/Scene";
+import { buildTwin, type BuiltTwin } from "./three/buildTwin";
+import { LabelLayer } from "./three/labels";
 
 const params = new URLSearchParams(location.search);
-const TABS: { key: Tab; label: string; n: string }[] = [
-  { key: "drawing", label: "Drawing", n: "1" },
-  { key: "graph", label: "Graph", n: "2" },
-  { key: "twin", label: "3D Twin", n: "3" },
-];
 
-function Logo() {
+function sheetLabel(e: SheetEntry): { title: string; sub: string } {
+  const n = e.id.split("_")[1];
+  return e.id.includes("_pumps") ? { title: `Sheet ${n.padStart(2, "0")} · pump bank`, sub: "section" } : { title: `Sheet ${n.padStart(2, "0")}`, sub: `${e.nodes} items` };
+}
+
+function SheetPicker({ sheets, current, onPick }: { sheets: SheetEntry[]; current: string | null; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const off = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener("pointerdown", off);
+    return () => window.removeEventListener("pointerdown", off);
+  }, []);
+  const sorted = [...sheets].sort((a, b) => Number(a.id.split("_")[1]) - Number(b.id.split("_")[1]) || a.id.length - b.id.length);
+  const cur = sheets.find((s) => s.id === current);
   return (
-    <svg className="logo" viewBox="0 0 32 32" aria-hidden>
-      <path d="M16 2.5 L27.7 9.25 V22.75 L16 29.5 L4.3 22.75 V9.25 Z" className="logo-hex" />
-      <circle cx="16" cy="16" r="4.2" className="logo-core" />
-      <path d="M16 11.8 V6.5 M19.6 18.1 L24.2 20.8 M12.4 18.1 L7.8 20.8" className="logo-spoke" />
-    </svg>
+    <div className="picker" ref={ref}>
+      <button className={`picker-btn${open ? " open" : ""}`} onClick={() => setOpen(!open)}>
+        <span className="picker-k">OPEN100</span>
+        <b>{cur ? sheetLabel(cur).title : "Choose a sheet"}</b>
+        <Icon name="down" size={15} />
+      </button>
+      {open && (
+        <div className="picker-menu" role="listbox">
+          {sorted.map((s) => {
+            const l = sheetLabel(s);
+            return (
+              <button key={s.id} role="option" aria-selected={s.id === current} className={`picker-item${s.id === current ? " on" : ""}${s.id.includes("_pumps") ? " sec" : ""}`}
+                onClick={() => { onPick(s.id); setOpen(false); }}>
+                <span className="pthumb" style={{ backgroundImage: s.drawing ? `url(${s.drawing.thumb})` : undefined }} />
+                <span className="pmeta"><b>{l.title}</b><small>{l.sub} · {s.edges} lines</small></span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -30,113 +56,184 @@ export function App() {
   const s = useApp();
   const [sheets, setSheets] = useState<SheetEntry[]>([]);
   const [entry, setEntry] = useState<SheetEntry | null>(null);
+  const [twin, setTwin] = useState<BuiltTwin | null>(null);
+  const [drag, setDrag] = useState(false);
+  const [mouse, setMouse] = useState<[number, number]>([0, 0]);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const names = useMemo(() => {
+    const m = s.graph ? nameIndex(s.graph) : new Map();
+    (window as unknown as Record<string, unknown>).__names = [...m.entries()];
+    return m;
+  }, [s.graph]);
 
   const load = useCallback(async (src: GraphSource) => {
-    const st = useApp.getState();
-    st.set({ status: "loading", message: null, selected: null, isolated: null, hovered: null, valve: {}, pump: {},
+    useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, hovered: null, valve: {}, pump: {},
       uploadName: src.kind === "upload" ? src.file.name : null });
+    setTwin(null);
     try {
       const g = await loadGraph(src);
       setEntry(g.entry);
       useApp.getState().set({ graph: g.graph, sheetId: g.id, status: "ready" });
+      setTwin(await buildTwin(g.graph));
     } catch (e) {
       if (e instanceof VisionNotConnectedError) useApp.getState().set({ status: "vision", graph: null, sheetId: null, message: e.sha256 });
       else useApp.getState().set({ status: "error", message: String(e) });
     }
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = s.theme;
-  }, [s.theme]);
+  useEffect(() => { document.documentElement.dataset.theme = s.theme; }, [s.theme]);
 
   useEffect(() => {
     loadSheetIndex().then(setSheets);
-    const tab = params.get("tab") as Tab | null;
-    if (tab) s.set({ tab });
     const th = params.get("theme");
-    if (th === "light" || th === "dark") s.set({ theme: th });
+    if (th === "light" || th === "dark") useApp.getState().set({ theme: th });
+    if (params.get("labels") === "1") useApp.getState().set({ labels: true });
+    if (params.get("tree") === "1") useApp.getState().set({ treeOpen: true });
     load({ kind: "sheet", id: params.get("sheet") ?? "open100_7_pumps" }).then(() => {
+      const st = useApp.getState();
+      params.get("closed")?.split(",").forEach((id) => st.toggleValve(id));
       const sel = params.get("sel");
-      if (sel) { const [kind, id] = sel.split(":"); useApp.getState().select({ kind: kind as "node" | "edge", id }); }
-      const closed = params.get("closed");
-      if (closed) closed.split(",").forEach((id) => useApp.getState().toggleValve(id));
+      if (sel) { const [kind, id] = sel.split(":"); st.select({ kind: kind as "node" | "edge", id }); }
+      if (params.get("drawing") === "1") st.set({ drawingOpen: true });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT") return;
+      if ((e.target as HTMLElement).tagName === "INPUT") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }
       const st = useApp.getState();
       if (e.key === "Escape") st.reset();
-      else if (e.key === "f" || e.key === "F") st.focus();
+      else if (e.key === "f" || e.key === "F") (st.selected ? st.focus() : st.fit());
       else if (e.key === "l" || e.key === "L") st.set({ labels: !st.labels });
       else if (e.key === "t" || e.key === "T") st.set({ theme: st.theme === "dark" ? "light" : "dark" });
-      else if (["1", "2", "3"].includes(e.key)) st.set({ tab: TABS[Number(e.key) - 1].key });
+      else if (e.key === "m" || e.key === "M") st.set({ treeOpen: !st.treeOpen });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const sheetLabel = entry?.drawing?.sheet_id ?? s.sheetId ?? "—";
+  const screenshot = () => {
+    const c = document.querySelector<HTMLCanvasElement>(".stage canvas");
+    if (!c) return;
+    const a = document.createElement("a");
+    a.href = c.toDataURL("image/png");
+    a.download = `takween_${s.sheetId ?? "twin"}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
+    a.click();
+  };
+
+  const hovered = s.hovered;
+  const hoverText = useMemo(() => {
+    if (!hovered || !s.graph) return null;
+    if (hovered.kind === "node") {
+      const n = s.graph.nodes.find((x) => x.id === hovered.id);
+      if (!n) return null;
+      const info = names.get(n.id);
+      const type = n.subtype?.value ? `${String(n.subtype.value).replace(/_/g, " ")} ${n.type === "valve" ? "valve" : ""}`.trim() : typeTitle(n.type);
+      return { title: info?.tagged ? info.full : type, sub: info?.tagged ? type : n.id };
+    }
+    const e = s.graph.edges.find((x) => x.id === hovered.id);
+    return e ? { title: e.line_no?.value ?? "Pipe", sub: `NPS ${e.props.nps?.value ?? "?"}″ · ${e.props.role?.value === "instrument_tap" ? "instrument tap" : e.kind}` } : null;
+  }, [hovered, s.graph, names]);
+
+  const sel = s.selected && s.graph ? (s.selected.kind === "node" ? names.get(s.selected.id)?.full : s.graph.edges.find((e) => e.id === s.selected!.id)?.line_no?.value ?? "pipe") : null;
+  const stats = twin?.layout.stats;
+
   return (
-    <div className="app">
+    <div className={`app${drag ? " is-drag" : ""}`}
+      onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+      onDragLeave={(e) => { if (e.currentTarget === e.target) setDrag(false); }}
+      onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) load({ kind: "upload", file: f }); }}>
       <header className="top">
         <div className="brand"><Logo /><b>TAKWEEN</b><span className="bar" /><span className="ar">تكوين</span></div>
-        <nav className="crumbs">
-          <span>P&amp;ID → Graph → Digital twin</span>
-          <i>/</i>
-          <b>{s.status === "vision" ? "Unrecognised upload" : sheetLabel}</b>
-          {s.sheetId?.includes("_pumps") && <><i>/</i><span>pump bank section</span></>}
-        </nav>
+        <span className="vsep" />
+        <SheetPicker sheets={sheets} current={s.sheetId} onPick={(id) => load({ kind: "sheet", id })} />
+        <button className="btn-ghost" onClick={() => fileInput.current?.click()} title="Upload a P&ID (or drop it anywhere)">
+          <Icon name="upload" size={16} /><span>Upload</span>
+        </button>
+        <input ref={fileInput} type="file" accept="image/*,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) load({ kind: "upload", file: f }); e.target.value = ""; }} />
         <div className="top-actions">
-          <button className={`tog${s.signals ? " on" : ""}`} onClick={() => s.set({ signals: !s.signals })} title="Show signal lines">Signals</button>
-          <button className={`tog${s.labels ? " on" : ""}`} onClick={() => s.set({ labels: !s.labels })} title="Labels (L)">Labels</button>
-          <button className="theme-sw" onClick={() => s.set({ theme: s.theme === "dark" ? "light" : "dark" })} title="Theme (T)" aria-label="Toggle theme">
-            <span className="knob" />
-          </button>
+          <IconButton icon="fit" label="Fit view" kbd="F" onClick={() => s.fit()} />
+          <IconButton icon="labels" label="Labels" kbd="L" on={s.labels} onClick={() => s.set({ labels: !s.labels })} />
+          <IconButton icon="camera" label="Screenshot" onClick={screenshot} />
+          <div className="pop-wrap">
+            <IconButton icon="info" label="Sheet info" on={s.infoOpen} onClick={() => s.set({ infoOpen: !s.infoOpen })} />
+            {s.infoOpen && s.graph && (
+              <div className="popover info-pop">
+                <div className="pop-h"><b>{entry?.drawing?.sheet_id ?? s.sheetId}</b><small>PID2Graph OPEN100 · CC BY-SA 4.0 · reference graph</small></div>
+                <SheetSummary g={s.graph} />
+              </div>
+            )}
+          </div>
+          <span className="vsep" />
+          <IconButton icon={s.theme === "dark" ? "sun" : "moon"} label={s.theme === "dark" ? "Light theme" : "Dark theme"} kbd="T" onClick={() => s.set({ theme: s.theme === "dark" ? "light" : "dark" })} />
         </div>
       </header>
 
-      <LeftPanel sheets={sheets} onSheet={(id) => load({ kind: "sheet", id })} onUpload={(file) => load({ kind: "upload", file })} />
-
-      <main className="centre">
-        <div className="tabs" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.key} role="tab" aria-selected={s.tab === t.key} className={s.tab === t.key ? "on" : ""} onClick={() => s.set({ tab: t.key })}>
-              {t.label}<kbd>{t.n}</kbd>
-            </button>
-          ))}
-          <div className="tab-ink" style={{ transform: `translateX(${TABS.findIndex((t) => t.key === s.tab) * 100}%)` }} />
-          <div className="kbd-hints"><kbd>Esc</kbd> reset <kbd>F</kbd> focus <kbd>L</kbd> labels <kbd>T</kbd> theme</div>
-        </div>
-        <div className="stage-wrap">
-          {s.status === "vision" ? (
-            <div className="vision">
-              <div className="vision-card">
-                <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="8" width="44" height="48" rx="3" /><path d="M18 22 h28 M18 30 h20 M18 38 h24" /><circle cx="46" cy="46" r="11" className="v-dot" /><path d="M42 46 h8" className="v-dash" /></svg>
-                <h2>Vision models not connected yet</h2>
-                <p><b>{s.uploadName}</b> is not one of the 12 OPEN100 reference sheets, so there is no graph for it.
-                  Symbol, line and text detection will turn uploads like this into a graph.json in the next integration step.</p>
-                <code>sha256 {s.message?.slice(0, 16)}…</code>
-                <button className="btn" onClick={() => load({ kind: "sheet", id: "open100_7_pumps" })}>Open the sheet 7 demo instead</button>
-              </div>
+      <main className="stage" onPointerMove={(e) => setMouse([e.clientX, e.clientY])}>
+        {s.status === "vision" ? (
+          <div className="vision">
+            <div className="vision-card">
+              <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="8" width="44" height="48" rx="3" /><path d="M18 22 h28 M18 30 h20 M18 38 h24" /><circle cx="46" cy="46" r="11" className="v-dot" /><path d="M42 46 h8" className="v-dash" /></svg>
+              <h2>Vision models not connected yet</h2>
+              <p><b>{s.uploadName}</b> is not one of the 12 OPEN100 reference sheets, so there is no graph for it. Symbol, line and text detection will turn uploads like this into a graph.json in the next integration step.</p>
+              <code>sha256 {s.message?.slice(0, 16)}…</code>
+              <button className="btn" onClick={() => load({ kind: "sheet", id: "open100_7_pumps" })}>Open the sheet 7 demo instead</button>
             </div>
-          ) : s.status === "error" ? (
-            <div className="vision"><div className="vision-card"><h2>Could not load</h2><p>{s.message}</p></div></div>
-          ) : !s.graph ? (
-            <div className="twin-loading"><div className="spinner" /><span>Loading graph</span></div>
-          ) : (
-            <>
-              <div className={`pane${s.tab === "drawing" ? " on" : ""}`}><DrawingView entry={entry} /></div>
-              <div className={`pane${s.tab === "graph" ? " on" : ""}`}><GraphView /></div>
-              <div className={`pane${s.tab === "twin" ? " on" : ""}`}><TwinView initialView={(params.get("view") as ViewPreset) ?? "overview"} /></div>
-            </>
-          )}
-        </div>
-        <AgentBar />
+          </div>
+        ) : s.status === "error" ? (
+          <div className="vision"><div className="vision-card"><h2>Could not load</h2><p>{s.message}</p></div></div>
+        ) : twin && s.graph ? (
+          <>
+            <Scene layout={twin.layout} lib={twin.lib} graph={s.graph} view={(params.get("view") as ViewPreset) ?? "overview"} theme={THEMES_3D[s.theme]} />
+            <LabelLayer layout={twin.layout} graph={s.graph} />
+          </>
+        ) : (
+          <div className="twin-loading"><div className="spinner" /><span>Assembling digital twin</span></div>
+        )}
+
+        {s.graph && <ModelTree />}
+        <Inspector />
+
+        {s.graph && entry?.drawing && (
+          <div className="minimap">
+            <div className="mm-h"><span>P&amp;ID</span><small>{entry.drawing.sheet_id}</small>
+              <button className="icon-btn sm" onClick={() => s.set({ drawingOpen: true })} title="Enlarge"><Icon name="expand" size={14} /></button>
+            </div>
+            <div className="mm-body"><DrawingView entry={entry} mini /></div>
+          </div>
+        )}
+        {s.drawingOpen && s.graph && (
+          <div className="modal" onPointerDown={(e) => { if (e.target === e.currentTarget) s.set({ drawingOpen: false }); }}>
+            <div className="modal-card">
+              <div className="modal-h"><b>P&amp;ID</b><small>{entry?.drawing?.sheet_id} · selection is shared with the 3D view</small>
+                <button className="icon-btn sm" onClick={() => s.set({ drawingOpen: false })} title="Close (Esc)"><Icon name="close" size={14} /></button>
+              </div>
+              <div className="modal-body"><DrawingView entry={entry} /></div>
+            </div>
+          </div>
+        )}
+        {hoverText && !s.drawingOpen && (
+          <div className="tooltip" style={{ left: mouse[0] + 14, top: mouse[1] + 16 }}><b>{hoverText.title}</b><span>{hoverText.sub}</span></div>
+        )}
+        {drag && <div className="dropzone"><Icon name="upload" size={28} /><b>Drop a P&amp;ID to load it</b><small>OPEN100 images are matched by hash; others need the vision models</small></div>}
       </main>
 
-      <Inspector />
+      <footer className="status">
+        <span className="st-cell">m · NPS in</span>
+        {s.graph && <span className="st-cell">{s.graph.nodes.length} items · {s.graph.edges.length} lines{stats ? ` · ${stats.supports} supports · ${stats.pipeLength.toFixed(1)} m pipe` : ""}</span>}
+        <span className="st-cell sel">{sel ? <>Selected <b>{sel}</b></> : <span className="muted">Nothing selected</span>}</span>
+        {s.isolated && <button className="st-cell chip-iso" onClick={() => s.set({ isolated: null })}>Isolated · show all</button>}
+        <span className="st-grow" />
+        <span className="st-cell kb"><kbd>Esc</kbd> back <kbd>F</kbd> fit <kbd>L</kbd> labels <kbd>M</kbd> tree</span>
+        <span className="honesty" tabIndex={0}>
+          <span className="dot" />
+          <span><b>Schematic layout</b> — positions derived from the P&amp;ID, not a plot plan</span>
+          <span className="honesty-pop">
+            <span><em className="ok">Exact</em> connections · equipment types · line sizes</span>
+            <span><em className="approx">Approximate</em> spacing · elevations · pipe routing · supports</span>
+          </span>
+        </span>
+      </footer>
     </div>
   );
 }

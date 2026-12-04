@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
-import { connected, human, nodeTitle, reach, shortId, typeTitle, uniqueProps } from "./model";
+import { useMemo } from "react";
+import { connected, human, nameIndex, nodeTitle, reach, shortId, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
 
 export function Badge({ src }: { src?: string }) {
@@ -21,7 +22,7 @@ function Row({ k, children, src }: { k: string; children: ReactNode; src?: strin
 
 const fmt = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
 
-function NodeInspector({ g, n }: { g: Graph; n: GNode }) {
+function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string, NameInfo> }) {
   const select = useApp((s) => s.select);
   const valve = useApp((s) => valveStateOf(s, n.id));
   const pump = useApp((s) => pumpStateOf(s, n.id));
@@ -41,8 +42,8 @@ function NodeInspector({ g, n }: { g: Graph; n: GNode }) {
         <span className="insp-ic"><TypeIcon n={n} size={26} /></span>
         <div>
           <small>{typeTitle(n.type)}{n.subtype?.value ? ` · ${human(n.subtype.value)}` : ""}</small>
-          <h2>{nodeTitle(n)}</h2>
-          <code>{n.id}</code>
+          <h2>{names.get(n.id)?.name ?? nodeTitle(n)}</h2>
+          <code>{names.get(n.id)?.qualifier ? <b className="qual">{names.get(n.id)!.qualifier}</b> : null}{n.id}</code>
         </div>
       </header>
       <div className="card">
@@ -84,7 +85,7 @@ function NodeInspector({ g, n }: { g: Graph; n: GNode }) {
             <li key={other.id}>
               <button onClick={() => select({ kind: "node", id: other.id })}>
                 <TypeIcon n={other} />
-                <span>{nodeTitle(other)}</span>
+                <span>{names.get(other.id)?.full ?? nodeTitle(other)}</span>
                 <small>{via.length ? `via ${via.length === 1 ? "tee" : `${via.length} tees`}` : shortId(other.id)}</small>
               </button>
               <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="select the pipe">
@@ -98,7 +99,7 @@ function NodeInspector({ g, n }: { g: Graph; n: GNode }) {
   );
 }
 
-function EdgeInspector({ g, e }: { g: Graph; e: GEdge }) {
+function EdgeInspector({ g, e, names }: { g: Graph; e: GEdge; names: Map<string, NameInfo> }) {
   const select = useApp((s) => s.select);
   const a = g.nodes.find((n) => n.id === e.from), b = g.nodes.find((n) => n.id === e.to);
   return (
@@ -123,7 +124,7 @@ function EdgeInspector({ g, e }: { g: Graph; e: GEdge }) {
         <ul className="conns">
           {[a, b].map((n, i) => n && (
             <li key={i}>
-              <button onClick={() => select({ kind: "node", id: n.id })}><TypeIcon n={n} /><span>{nodeTitle(n)}</span><small>{i === 0 ? "from" : "to"} · {shortId(n.id)}</small></button>
+              <button onClick={() => select({ kind: "node", id: n.id })}><TypeIcon n={n} /><span>{names.get(n.id)?.full ?? nodeTitle(n)}</span><small>{i === 0 ? "from" : "to"} · {shortId(n.id)}</small></button>
             </li>
           ))}
         </ul>
@@ -132,14 +133,11 @@ function EdgeInspector({ g, e }: { g: Graph; e: GEdge }) {
   );
 }
 
-function SheetSummary({ g }: { g: Graph }) {
+export function SheetSummary({ g }: { g: Graph }) {
   const counts = new Map<string, number>();
   for (const n of g.nodes) counts.set(n.type, (counts.get(n.type) ?? 0) + 1);
   return (
     <>
-      <header className="insp-head empty-head">
-        <div><small>Nothing selected</small><h2>Sheet overview</h2><code>click an item in any view</code></div>
-      </header>
       <div className="card">
         {[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([t, c]) => <Row key={t} k={typeTitle(t)}>{c}</Row>)}
         <Row k="Pipes">{g.edges.filter((e) => e.kind === "pipe").length}</Row>
@@ -156,22 +154,22 @@ function SheetSummary({ g }: { g: Graph }) {
 export function Inspector() {
   const graph = useApp((s) => s.graph);
   const selected = useApp((s) => s.selected);
+  const select = useApp((s) => s.select);
+  const names = useMemo(() => (graph ? nameIndex(graph) : new Map<string, NameInfo>()), [graph]);
   const node = selected?.kind === "node" ? graph?.nodes.find((n) => n.id === selected.id) : undefined;
   const edge = selected?.kind === "edge" ? graph?.edges.find((e) => e.id === selected.id) : undefined;
   return (
-    <aside className="panel right">
-      <div className="insp" key={selected ? `${selected.kind}:${selected.id}` : "none"}>
-        {!graph ? <div className="empty">No graph loaded</div> : node ? <NodeInspector g={graph} n={node} /> : edge ? <EdgeInspector g={graph} e={edge} /> : <SheetSummary g={graph} />}
-        {graph && (
+    <aside className={`props${node || edge ? " open" : ""}`} aria-hidden={!(node || edge)}>
+      {graph && (node || edge) && (
+        <div className="insp" key={`${selected!.kind}:${selected!.id}`}>
+          <div className="props-bar"><span>Properties</span><button className="icon-btn sm" onClick={() => select(null)} title="Close (Esc)">✕</button></div>
+          {node ? <NodeInspector g={graph} n={node} names={names} /> : <EdgeInspector g={graph} e={edge!} names={names} />}
           <div className="card sim">
             <h4>Simulation results</h4>
-            <div className="sim-empty">
-              <svg viewBox="0 0 120 40" aria-hidden><path d="M2 30 C 20 30, 26 10, 44 12 S 70 34, 88 20 S 110 8, 118 10" /></svg>
-              <span>Pressure, flow, head and NPSH appear here once the <b>Simulate</b> step is connected.</span>
-            </div>
+            <div className="sim-empty"><span>Pressure, flow, head and NPSH appear here once the simulation is connected.</span></div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </aside>
   );
 }

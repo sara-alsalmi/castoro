@@ -63,6 +63,22 @@ for (const job of jobs) {
   writeFileSync(file, Buffer.from(shot.result.data, "base64"));
   const info = await evaluate("JSON.stringify(window.__twin ? {ms: Math.round(window.__twin.ms), stats: window.__twin.layout.stats, warnings: window.__twin.layout.warnings} : null)");
   console.log(`${name}: ${file}${info && info !== "null" ? "  " + info : ""}`);
+  if (process.env.VERIFY) {
+    const rep = await evaluate(`JSON.stringify({
+      verify: window.__verify ?? null,
+      names: (window.__names ?? []).filter(([, n]) => n.qualifier).map(([id, n]) => ({ id, full: n.full })),
+      labels: (() => {
+        const els = [...document.querySelectorAll('.tag3d')].filter((e) => getComputedStyle(e).opacity === '1');
+        const r = els.map((e) => e.getBoundingClientRect());
+        let overlaps = 0;
+        for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++)
+          if (r[i].left < r[j].right && r[i].right > r[j].left && r[i].top < r[j].bottom && r[i].bottom > r[j].top) overlaps++;
+        return { visible: els.length, total: document.querySelectorAll('.tag3d').length, overlaps, texts: els.map((e) => e.innerText.split(String.fromCharCode(10)).join(' · ')) };
+      })(),
+      valveMeshes: (() => window.__twin ? window.__twin.layout.placements.filter((p) => p.nodeId === 'valve50').length : null)(),
+    })`);
+    writeFileSync(resolve(outDir, `${name}.verify.json`), JSON.stringify(JSON.parse(rep), null, 1));
+  }
 }
 ws.close();
 proc.kill();
