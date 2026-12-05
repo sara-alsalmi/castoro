@@ -1,44 +1,432 @@
 {
-  "sheet": "OPEN100/7",
-  "source": "drawing",
-  "note": "Hand-read from data/PID2Graph/Complete/PID2Graph OPEN100/7.png for the demo section. Text is copied verbatim; the drawing itself repeats PIT 210208 and PIT 211210 on two pumps.",
-  "nodes": {
-    "pump44": { "tag": "ACW-PU-211A", "subtype": "centrifugal" },
-    "pump45": { "tag": "ACW-PU-211B", "subtype": "centrifugal" },
-    "pump46": { "tag": "ACW-PU-211C", "subtype": "centrifugal" },
-
-    "valve53": { "subtype": "gate", "props": { "service": "suction isolation" } },
-    "valve51": { "subtype": "gate", "props": { "service": "suction isolation" } },
-    "valve47": { "subtype": "gate", "props": { "service": "suction isolation" } },
-    "valve49": { "subtype": "gate", "props": { "service": "discharge isolation" } },
-    "valve50": { "subtype": "gate", "props": { "service": "discharge isolation" } },
-    "valve48": { "subtype": "gate", "props": { "service": "discharge isolation" } },
-    "valve10": { "subtype": "check", "props": { "service": "discharge non-return" } },
-    "valve11": { "subtype": "check", "props": { "service": "discharge non-return" } },
-    "valve9":  { "subtype": "check", "props": { "service": "discharge non-return" } },
-
-    "instrumentation18": { "tag": "PIT 210208", "subtype": "pressure_transmitter" },
-    "instrumentation19": { "tag": "PIT 210208", "subtype": "pressure_transmitter" },
-    "instrumentation21": { "tag": "PIT 210209", "subtype": "pressure_transmitter" },
-    "instrumentation17": { "tag": "PIT 211210", "subtype": "pressure_transmitter" },
-    "instrumentation16": { "tag": "PIT 211210", "subtype": "pressure_transmitter" },
-    "instrumentation20": { "tag": "PIT 211211", "subtype": "pressure_transmitter" },
-    "instrumentation94": { "tag": "TE 211212A", "subtype": "temperature_element" }
+ "sheet": "OPEN100/7",
+ "source": "drawing",
+ "note": "Hand-read from data/PID2Graph/Complete/PID2Graph OPEN100/7.png (whole sheet). Text is copied verbatim; the drawing itself repeats PIT 210208 and PIT 211210 on two pumps. 'XXX' is printed on the drawing where the loop number is not given.",
+ "nodes": {
+  "pump44": {
+   "tag": "ACW-PU-211A",
+   "subtype": "centrifugal"
   },
-  "line_numbers": [
-    { "line_no": "SIZE-ACW-210147-SPEC-HC-X", "nodes": ["crossing135", "crossing192"],
-      "note": "Suction feed entering the header from the left (label left of the header)." },
-    { "line_no": "SIZE-ACW-210148-HC-X", "nodes": ["crossing133", "valve47", "crossing207", "pump46"],
-      "note": "Leader arrow points at the bottom header corner feeding pump C." },
-    { "line_no": "SIZE-ACW-211150-SPEC-HC-X", "nodes": ["pump45", "crossing168", "valve50", "valve11", "crossing248"] },
-    { "line_no": "SIZE-ACW-211149-SPEC-HC-X", "nodes": ["pump46", "crossing200", "valve48", "valve9", "crossing210"] }
-  ],
-  "demo_checks": {
-    "description": "Removing valve50 keeps the discharge header connected through pumps A and C.",
-    "suction_header": "crossing135",
-    "discharge_header": ["crossing248", "crossing210"],
-    "remove": "valve50",
-    "through": ["pump44", "pump46"],
-    "blocked": "pump45"
+  "pump45": {
+   "tag": "ACW-PU-211B",
+   "subtype": "centrifugal"
+  },
+  "pump46": {
+   "tag": "ACW-PU-211C",
+   "subtype": "centrifugal"
+  },
+  "valve53": {
+   "subtype": "gate",
+   "props": {
+    "service": "suction isolation"
+   }
+  },
+  "valve51": {
+   "subtype": "gate",
+   "props": {
+    "service": "suction isolation"
+   }
+  },
+  "valve47": {
+   "subtype": "gate",
+   "props": {
+    "service": "suction isolation"
+   }
+  },
+  "valve49": {
+   "subtype": "gate",
+   "props": {
+    "service": "discharge isolation"
+   }
+  },
+  "valve50": {
+   "subtype": "gate",
+   "props": {
+    "service": "discharge isolation"
+   }
+  },
+  "valve48": {
+   "subtype": "gate",
+   "props": {
+    "service": "discharge isolation"
+   }
+  },
+  "valve10": {
+   "subtype": "check",
+   "props": {
+    "service": "discharge non-return"
+   }
+  },
+  "valve11": {
+   "subtype": "check",
+   "props": {
+    "service": "discharge non-return"
+   }
+  },
+  "valve9": {
+   "subtype": "check",
+   "props": {
+    "service": "discharge non-return"
+   }
+  },
+  "instrumentation18": {
+   "tag": "PIT 210208",
+   "subtype": "pressure_transmitter"
+  },
+  "instrumentation19": {
+   "tag": "PIT 210208",
+   "subtype": "pressure_transmitter"
+  },
+  "instrumentation21": {
+   "tag": "PIT 210209",
+   "subtype": "pressure_transmitter"
+  },
+  "instrumentation17": {
+   "tag": "PIT 211210",
+   "subtype": "pressure_transmitter"
+  },
+  "instrumentation16": {
+   "tag": "PIT 211210",
+   "subtype": "pressure_transmitter"
+  },
+  "instrumentation20": {
+   "tag": "PIT 211211",
+   "subtype": "pressure_transmitter"
+  },
+  "instrumentation94": {
+   "tag": "TE 211212A",
+   "subtype": "temperature_element"
+  },
+  "tank1": {
+   "tag": "ACW-AXC-210"
+  },
+  "tank81": {
+   "tag": "ACW-TK-212",
+   "subtype": "vertical"
+  },
+  "pump27": {
+   "tag": "FWS-PU-170A",
+   "subtype": "centrifugal",
+   "props": {
+    "service": "with lube oil cooler"
+   }
+  },
+  "pump12": {
+   "tag": "FWS-PU-170B",
+   "subtype": "centrifugal",
+   "props": {
+    "service": "with lube oil cooler"
+   }
+  },
+  "valve82": {
+   "tag": "FCV XXX",
+   "subtype": "control",
+   "props": {
+    "service": "make-up water flow control"
+   }
+  },
+  "valve83": {
+   "tag": "FCV XXX",
+   "subtype": "control"
+  },
+  "valve84": {
+   "tag": "TCV XXX",
+   "subtype": "control"
+  },
+  "valve52": {
+   "tag": "TCV XXX",
+   "subtype": "control"
+  },
+  "valve74": {
+   "tag": "MOV 2111",
+   "subtype": "motor_operated"
+  },
+  "valve40": {
+   "subtype": "gate",
+   "props": {
+    "service": "tank outlet isolation"
+   }
+  },
+  "valve72": {
+   "subtype": "gate"
+  },
+  "valve73": {
+   "subtype": "gate"
+  },
+  "valve43": {
+   "subtype": "gate"
+  },
+  "valve55": {
+   "subtype": "gate"
+  },
+  "instrumentation85": {
+   "tag": "FCV XXX",
+   "subtype": "flow_controller"
+  },
+  "instrumentation77": {
+   "tag": "FCV XXX",
+   "subtype": "flow_controller"
+  },
+  "instrumentation78": {
+   "tag": "TCV XXX",
+   "subtype": "temperature_controller"
+  },
+  "instrumentation24": {
+   "tag": "TCV XXX",
+   "subtype": "temperature_controller"
+  },
+  "instrumentation23": {
+   "tag": "MOV 2111",
+   "subtype": "valve_position"
+  },
+  "instrumentation13": {
+   "tag": "LG 212204",
+   "subtype": "level_gauge"
+  },
+  "instrumentation14": {
+   "tag": "LIT 212205",
+   "subtype": "level_transmitter"
+  },
+  "instrumentation15": {
+   "tag": "LIT 212206",
+   "subtype": "level_transmitter"
+  },
+  "instrumentation26": {
+   "tag": "TE 210207A",
+   "subtype": "temperature_element"
+  },
+  "instrumentation25": {
+   "tag": "TE 210207B",
+   "subtype": "temperature_element"
+  },
+  "instrumentation80": {
+   "tag": "TE 170215A",
+   "subtype": "temperature_element"
+  },
+  "instrumentation79": {
+   "tag": "TE 170215B",
+   "subtype": "temperature_element"
+  },
+  "instrumentation91": {
+   "tag": "TE 170213A",
+   "subtype": "temperature_element"
+  },
+  "instrumentation92": {
+   "tag": "TE 170213B",
+   "subtype": "temperature_element"
+  },
+  "instrumentation95": {
+   "tag": "TE 170214A",
+   "subtype": "temperature_element"
+  },
+  "instrumentation96": {
+   "tag": "TE 170214B",
+   "subtype": "temperature_element"
+  },
+  "instrumentation93": {
+   "tag": "TE 211212B",
+   "subtype": "temperature_element"
+  },
+  "instrumentation98": {
+   "tag": "FO XXX",
+   "subtype": "flow_orifice"
+  },
+  "instrumentation97": {
+   "tag": "FT XXX",
+   "subtype": "flow_transmitter"
+  },
+  "instrumentation22": {
+   "tag": "PIT 211212",
+   "subtype": "pressure_transmitter"
+  },
+  "general54": {
+   "tag": "FO XXX"
+  },
+  "inlet/outlet34": {
+   "tag": "WTS PID 160-1",
+   "props": {
+    "service": "make-up water"
+   }
+  },
+  "inlet/outlet33": {
+   "tag": "ACW PID 210-2 (F-1)",
+   "props": {
+    "service": "aux cooling water system"
+   }
+  },
+  "inlet/outlet32": {
+   "tag": "TBS-240-1",
+   "props": {
+    "service": "turbine"
+   }
+  },
+  "inlet/outlet31": {
+   "tag": "FWS PID 170-2",
+   "props": {
+    "service": "feedwater system"
+   }
+  },
+  "inlet/outlet76": {
+   "tag": "TBS PID 250-1",
+   "props": {
+    "service": "turbine"
+   }
+  },
+  "inlet/outlet30": {
+   "tag": "FWS PID 170-2",
+   "props": {
+    "service": "feedwater system"
+   }
+  },
+  "inlet/outlet75": {
+   "tag": "ACW PID 210-2",
+   "props": {
+    "service": "aux cooling water system"
+   }
   }
+ },
+ "line_numbers": [
+  {
+   "line_no": "SIZE-ACW-210147-SPEC-HC-X",
+   "nodes": [
+    "crossing135",
+    "crossing192"
+   ],
+   "note": "Suction feed entering the header from the left (label left of the header)."
+  },
+  {
+   "line_no": "SIZE-ACW-210148-HC-X",
+   "nodes": [
+    "crossing133",
+    "valve47",
+    "crossing207",
+    "pump46"
+   ],
+   "note": "Leader arrow points at the bottom header corner feeding pump C."
+  },
+  {
+   "line_no": "SIZE-ACW-211150-SPEC-HC-X",
+   "nodes": [
+    "pump45",
+    "crossing168",
+    "valve50",
+    "valve11",
+    "crossing248"
+   ]
+  },
+  {
+   "line_no": "SIZE-ACW-211149-SPEC-HC-X",
+   "nodes": [
+    "pump46",
+    "crossing200",
+    "valve48",
+    "valve9",
+    "crossing210"
+   ]
+  },
+  {
+   "line_no": "SIZE-ACW-212145-SPEC-HC-X",
+   "nodes": [
+    "tank81",
+    "valve40"
+   ],
+   "note": "ACW-TK-212 outlet (vertical, left of the turbine building)."
+  },
+  {
+   "line_no": "SIZE-ACW-210146-SPEC-HC-X",
+   "nodes": [
+    "tank1",
+    "valve73"
+   ],
+   "note": "Air cooler outlet, vertical line left of ACW-AXC-210."
+  },
+  {
+   "line_no": "SIZE-ACW-170155-SPEC-HC-X",
+   "nodes": [
+    "pump27",
+    "valve43"
+   ]
+  },
+  {
+   "line_no": "SIZE-ACW-170154-SPEC-HC-X",
+   "nodes": [
+    "pump12",
+    "valve55"
+   ]
+  },
+  {
+   "line_no": "SIZE-ACW-211152-SPEC-HC-X",
+   "nodes": [
+    "valve74",
+    "inlet/outlet75"
+   ]
+  }
+ ],
+ "demo_checks": {
+  "description": "Removing valve50 keeps the discharge header connected through pumps A and C.",
+  "suction_header": "crossing135",
+  "discharge_header": [
+   "crossing248",
+   "crossing210"
+  ],
+  "remove": "valve50",
+  "through": [
+   "pump44",
+   "pump46"
+  ],
+  "blocked": "pump45"
+ },
+ "reference_fixes": {
+  "relabel": {
+   "tank1": {
+    "type": "heat_exchanger",
+    "subtype": "air_cooler",
+    "vessel": true,
+    "note": "ACW-AXC-210 is drawn with a fan symbol (air cooler), labelled 'tank' in the GraphML"
+   },
+   "general54": {
+    "type": "fitting",
+    "subtype": "orifice_plate",
+    "note": "FO between two flange ticks on line 211150: an orifice plate in the pipe, not equipment"
+   }
+  },
+  "not_equipment": {
+   "general2": "hatched bar = turbine-building wall (left), not equipment",
+   "general67": "hatched bar = turbine-building wall (right), not equipment"
+  },
+  "nozzles": {
+   "general36": {
+    "vessel": "tank81",
+    "note": "top nozzle of ACW-TK-212"
+   },
+   "general56": {
+    "vessel": "tank81",
+    "note": "vent (gooseneck) of ACW-TK-212"
+   },
+   "general37": {
+    "vessel": "tank81",
+    "note": "upper level-bridle nozzle of ACW-TK-212"
+   },
+   "general38": {
+    "vessel": "tank81",
+    "note": "lower level-bridle nozzle of ACW-TK-212"
+   },
+   "general39": {
+    "vessel": "tank81",
+    "note": "bottom outlet nozzle of ACW-TK-212"
+   },
+   "inlet/outlet35": {
+    "vessel": "tank81",
+    "note": "make-up water inlet nozzle of ACW-TK-212 (flow arrow at the nozzle, not an off-page connector)"
+   },
+   "general41": {
+    "vessel": "tank1",
+    "note": "outlet nozzle of ACW-AXC-210"
+   },
+   "general42": {
+    "vessel": "tank1",
+    "note": "inlet nozzle of ACW-AXC-210"
+   }
+  }
+ }
 }

@@ -21,7 +21,7 @@ const PIPING = new Set(["pipe_nps6", "elbow_90_nps6", "flange_wn_nps6", "reducer
 function openEnds(layout: TwinLayout, index: AssetIndex): string[] {
   const pts: { p: Vector3; i: number; name: string }[] = [];
   layout.placements.forEach((pl, i) => {
-    if (pl.key.endsWith(":nipple") || pl.support) return;
+    if (pl.key.endsWith(":nipple") || pl.key.endsWith(":stand") || pl.support) return;
     const a = index.assets[pl.asset];
     if (!a) return;
     for (const [name, port] of Object.entries(a.ports)) pts.push({ p: new Vector3(...port.pos_m).applyMatrix4(pl.matrix), i, name });
@@ -81,7 +81,7 @@ export function verifyTwin(layout: TwinLayout, objects: Object3D[], index: Asset
     const posts = ["post", "post_l", "post_r"].map((n) => o.getObjectByName(n)).filter(Boolean) as Object3D[];
     const pc = posts.reduce((s, q) => s.add(new Box3().setFromObject(q).getCenter(new Vector3())), new Vector3()).multiplyScalar(1 / Math.max(1, posts.length));
     const postOffset = Math.abs(pc.clone().sub(pipe).dot(across));
-    const baseY = new Box3().setFromObject(o.getObjectByName("base") ?? o).min.y;
+    const baseY = new Box3().setFromObject(o.getObjectByName("base") ?? o).min.y - (p.support.baseY ?? 0);   // ground, or the equipment top it stands on
     const gapMm = (minRad - r) * 1000, offsetMm = offset * 1000, postOffsetMm = postOffset * 1000, baseYmm = baseY * 1000;
     rows.push({ key: p.key, asset: p.asset, pipeY: +pipe.y.toFixed(3), gapMm: +gapMm.toFixed(2), offsetMm: +offsetMm.toFixed(2), postOffsetMm: +postOffsetMm.toFixed(2), baseYmm: +baseYmm.toFixed(2),
       ok: Math.abs(gapMm) <= TOL_GAP && offsetMm <= TOL_OFF && postOffsetMm <= TOL_OFF && Math.abs(baseYmm) <= TOL_BASE });

@@ -51,14 +51,14 @@
  "nodes": [
   {
    "id": "tank1",
-   "type": "tank",
+   "type": "heat_exchanger",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "air_cooler",
+    "source": "reference-fix"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "ACW-AXC-210",
+    "source": "drawing"
    },
    "bbox_px": [
     1193.1,
@@ -66,7 +66,40 @@
     1531.0,
     797.1
    ],
-   "ports": [],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1204.0,
+      543.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1519.0,
+      544.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
    "state": {
     "value": null,
     "source": "assumption"
@@ -75,35 +108,10 @@
     "gt_label": {
      "value": "tank",
      "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general2",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    958.8,
-    672.8,
-    989.2,
-    1125.6
-   ],
-   "ports": [],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
+    },
+    "reference_fix": {
+     "value": "ACW-AXC-210 is drawn with a fan symbol (air cooler), labelled 'tank' in the GraphML",
+     "source": "reference-fix"
     }
    }
   },
@@ -321,12 +329,12 @@
    "id": "pump12",
    "type": "pump",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "centrifugal",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FWS-PU-170B",
+    "source": "drawing"
    },
    "bbox_px": [
     1937.7,
@@ -380,6 +388,10 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
+    },
+    "service": {
+     "value": "with lube oil cooler",
+     "source": "drawing"
     }
    }
   },
@@ -387,12 +399,12 @@
    "id": "instrumentation13",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "level_gauge",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "LG 212204",
+    "source": "drawing"
    },
    "bbox_px": [
     687.7,
@@ -432,12 +444,12 @@
    "id": "instrumentation14",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "level_transmitter",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "LIT 212205",
+    "source": "drawing"
    },
    "bbox_px": [
     745.5,
@@ -477,12 +489,12 @@
    "id": "instrumentation15",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "level_transmitter",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "LIT 212206",
+    "source": "drawing"
    },
    "bbox_px": [
     745.0,
@@ -792,12 +804,12 @@
    "id": "instrumentation22",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "pressure_transmitter",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "PIT 211212",
+    "source": "drawing"
    },
    "bbox_px": [
     1622.5,
@@ -837,12 +849,12 @@
    "id": "instrumentation23",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "valve_position",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "MOV 2111",
+    "source": "drawing"
    },
    "bbox_px": [
     1765.0,
@@ -882,12 +894,12 @@
    "id": "instrumentation24",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_controller",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1849.1,
@@ -942,12 +954,12 @@
    "id": "instrumentation25",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 210207B",
+    "source": "drawing"
    },
    "bbox_px": [
     889.5,
@@ -987,12 +999,12 @@
    "id": "instrumentation26",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 210207A",
+    "source": "drawing"
    },
    "bbox_px": [
     838.9,
@@ -1047,12 +1059,12 @@
    "id": "pump27",
    "type": "pump",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "centrifugal",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FWS-PU-170A",
+    "source": "drawing"
    },
    "bbox_px": [
     1935.0,
@@ -1106,6 +1118,10 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
+    },
+    "service": {
+     "value": "with lube oil cooler",
+     "source": "drawing"
     }
    }
   },
@@ -1117,8 +1133,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FWS PID 170-2",
+    "source": "drawing"
    },
    "bbox_px": [
     2457.3,
@@ -1152,6 +1168,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
+    },
+    "service": {
+     "value": "feedwater system",
+     "source": "drawing"
     }
    }
   },
@@ -1163,8 +1183,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FWS PID 170-2",
+    "source": "drawing"
    },
    "bbox_px": [
     2458.8,
@@ -1198,6 +1218,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
+    },
+    "service": {
+     "value": "feedwater system",
+     "source": "drawing"
     }
    }
   },
@@ -1209,8 +1233,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TBS-240-1",
+    "source": "drawing"
    },
    "bbox_px": [
     2458.8,
@@ -1244,6 +1268,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
+    },
+    "service": {
+     "value": "turbine",
+     "source": "drawing"
     }
    }
   },
@@ -1255,8 +1283,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "ACW PID 210-2 (F-1)",
+    "source": "drawing"
    },
    "bbox_px": [
     2458.8,
@@ -1290,6 +1318,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
+    },
+    "service": {
+     "value": "aux cooling water system",
+     "source": "drawing"
     }
    }
   },
@@ -1301,8 +1333,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "WTS PID 160-1",
+    "source": "drawing"
    },
    "bbox_px": [
     107.9,
@@ -1336,293 +1368,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "inlet/outlet35",
-   "type": "inlet_outlet",
-   "subtype": {
-    "value": "off_page",
-    "source": "reference"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    479.4,
-    340.4,
-    496.8,
-    348.6
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      488.0,
-      349.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
     },
-    {
-     "id": "p1",
-     "pos_px": [
-      488.0,
-      340.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "inlet/outlet",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general36",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    607.8,
-    340.8,
-    625.2,
-    349.1
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      616.0,
-      349.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general37",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    662.0,
-    415.4,
-    670.7,
-    431.9
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      662.0,
-      424.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      671.0,
-      423.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general38",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    661.2,
-    605.4,
-    671.7,
-    622.5
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      661.0,
-      615.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      672.0,
-      613.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general39",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    543.5,
-    694.2,
-    560.1,
-    703.7
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      553.0,
-      704.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "flow_propagation"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      552.0,
-      694.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
+    "service": {
+     "value": "make-up water",
+     "source": "drawing"
     }
    }
   },
@@ -1630,8 +1379,8 @@
    "id": "valve40",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "gate",
+    "source": "drawing"
    },
    "tag": {
     "value": null,
@@ -1689,98 +1438,10 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "general41",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1204.2,
-    534.9,
-    1214.0,
-    552.6
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1204.0,
-      543.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general42",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1510.5,
-    535.0,
-    1519.0,
-    552.6
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1519.0,
-      544.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
+    },
+    "service": {
+     "value": "tank outlet isolation",
+     "source": "drawing"
     }
    }
   },
@@ -1788,8 +1449,8 @@
    "id": "valve43",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "gate",
+    "source": "drawing"
    },
    "tag": {
     "value": null,
@@ -2402,12 +2063,12 @@
    "id": "valve52",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "control",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1826.3,
@@ -2566,14 +2227,14 @@
   },
   {
    "id": "general54",
-   "type": "equipment",
+   "type": "fitting",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "orifice_plate",
+    "source": "reference-fix"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FO XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1330.6,
@@ -2638,6 +2299,10 @@
     "gt_label": {
      "value": "general",
      "source": "reference"
+    },
+    "reference_fix": {
+     "value": "FO between two flange ticks on line 211150: an orifice plate in the pipe, not equipment",
+     "source": "reference-fix"
     }
    }
   },
@@ -2645,8 +2310,8 @@
    "id": "valve55",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "gate",
+    "source": "drawing"
    },
    "tag": {
     "value": null,
@@ -2708,85 +2373,11 @@
    }
   },
   {
-   "id": "general56",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    528.0,
-    305.8,
-    553.8,
-    353.4
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      542.4,
-      353.4
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general67",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1702.5,
-    462.3,
-    1732.0,
-    913.8
-   ],
-   "ports": [],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "valve72",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "gate",
+    "source": "drawing"
    },
    "tag": {
     "value": null,
@@ -2851,8 +2442,8 @@
    "id": "valve73",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "gate",
+    "source": "drawing"
    },
    "tag": {
     "value": null,
@@ -2917,12 +2508,12 @@
    "id": "valve74",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "motor_operated",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "MOV 2111",
+    "source": "drawing"
    },
    "bbox_px": [
     1814.6,
@@ -3002,8 +2593,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "ACW PID 210-2",
+    "source": "drawing"
    },
    "bbox_px": [
     2458.2,
@@ -3037,6 +2628,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
+    },
+    "service": {
+     "value": "aux cooling water system",
+     "source": "drawing"
     }
    }
   },
@@ -3048,8 +2643,8 @@
     "source": "reference"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TBS PID 250-1",
+    "source": "drawing"
    },
    "bbox_px": [
     2457.5,
@@ -3083,6 +2678,10 @@
     "gt_label": {
      "value": "inlet/outlet",
      "source": "reference"
+    },
+    "service": {
+     "value": "turbine",
+     "source": "drawing"
     }
    }
   },
@@ -3090,12 +2689,12 @@
    "id": "instrumentation77",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "flow_controller",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1851.3,
@@ -3150,12 +2749,12 @@
    "id": "instrumentation78",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_controller",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1852.5,
@@ -3179,12 +2778,12 @@
    "id": "instrumentation79",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 170215B",
+    "source": "drawing"
    },
    "bbox_px": [
     1825.5,
@@ -3208,12 +2807,12 @@
    "id": "instrumentation80",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 170215A",
+    "source": "drawing"
    },
    "bbox_px": [
     1769.5,
@@ -3253,12 +2852,12 @@
    "id": "tank81",
    "type": "tank",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "vertical",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "ACW-TK-212",
+    "source": "drawing"
    },
    "bbox_px": [
     454.9,
@@ -3270,12 +2869,12 @@
     {
      "id": "p0",
      "pos_px": [
-      650.0,
-      615.0
+      672.0,
+      613.0
      ],
      "dir": [
-      0.0,
-      1.0
+      1.0,
+      0.0
      ],
      "role": {
       "value": "unknown",
@@ -3285,67 +2884,39 @@
     {
      "id": "p1",
      "pos_px": [
-      552.0,
-      681.0
+      553.0,
+      704.0
      ],
      "dir": [
       0.0,
       1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
      }
     },
     {
      "id": "p2",
      "pos_px": [
       488.0,
-      351.0
+      340.0
      ],
      "dir": [
       0.0,
       -1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p3",
      "pos_px": [
-      542.2,
-      351.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p4",
-     "pos_px": [
-      616.0,
-      351.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p5",
-     "pos_px": [
-      650.0,
+      671.0,
       423.0
      ],
      "dir": [
@@ -3373,12 +2944,12 @@
    "id": "valve82",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "control",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     423.7,
@@ -3462,6 +3033,10 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
+    },
+    "service": {
+     "value": "make-up water flow control",
+     "source": "drawing"
     }
    }
   },
@@ -3469,12 +3044,12 @@
    "id": "valve83",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "control",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1828.6,
@@ -3565,12 +3140,12 @@
    "id": "valve84",
    "type": "valve",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "control",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1828.5,
@@ -3631,12 +3206,12 @@
    "id": "instrumentation85",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "flow_controller",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FCV XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     379.1,
@@ -3691,12 +3266,12 @@
    "id": "instrumentation91",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 170213A",
+    "source": "drawing"
    },
    "bbox_px": [
     2281.9,
@@ -3736,12 +3311,12 @@
    "id": "instrumentation92",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 170213B",
+    "source": "drawing"
    },
    "bbox_px": [
     2224.1,
@@ -3765,12 +3340,12 @@
    "id": "instrumentation93",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 211212B",
+    "source": "drawing"
    },
    "bbox_px": [
     1252.0,
@@ -3839,12 +3414,12 @@
    "id": "instrumentation95",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 170214A",
+    "source": "drawing"
    },
    "bbox_px": [
     2284.6,
@@ -3884,12 +3459,12 @@
    "id": "instrumentation96",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "temperature_element",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "TE 170214B",
+    "source": "drawing"
    },
    "bbox_px": [
     2342.0,
@@ -3913,12 +3488,12 @@
    "id": "instrumentation97",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "flow_transmitter",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FT XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1360.5,
@@ -3942,12 +3517,12 @@
    "id": "instrumentation98",
    "type": "instrument",
    "subtype": {
-    "value": "unknown",
-    "source": "assumption"
+    "value": "flow_orifice",
+    "source": "drawing"
    },
    "tag": {
-    "value": null,
-    "source": "reference"
+    "value": "FO XXX",
+    "source": "drawing"
    },
    "bbox_px": [
     1315.8,
@@ -6305,6 +5880,128 @@
  ],
  "edges": [
   {
+   "id": "pipe_tank1__valve73",
+   "from": "tank1",
+   "from_port": "p0",
+   "to": "valve73",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": "SIZE-ACW-210146-SPEC-HC-X",
+    "source": "drawing"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1204.0,
+       543.0
+      ],
+      [
+       1104.0,
+       543.0
+      ],
+      [
+       1095.0,
+       543.3
+      ],
+      [
+       1086.0,
+       543.0
+      ],
+      [
+       1085.0,
+       543.0
+      ],
+      [
+       1085.0,
+       931.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_tank1__valve72",
+   "from": "valve72",
+   "from_port": "p1",
+   "to": "tank1",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1663.0,
+       709.0
+      ],
+      [
+       1663.0,
+       562.0
+      ],
+      [
+       1662.3,
+       554.0
+      ],
+      [
+       1662.0,
+       546.0
+      ],
+      [
+       1662.0,
+       542.0
+      ],
+      [
+       1519.0,
+       544.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
    "id": "pipe_valve48__valve9",
    "from": "valve48",
    "from_port": "p0",
@@ -6683,8 +6380,8 @@
    "to_port": "p1",
    "kind": "pipe",
    "line_no": {
-    "value": null,
-    "source": "reference"
+    "value": "SIZE-ACW-170154-SPEC-HC-X",
+    "source": "drawing"
    },
    "props": {
     "polyline_px": {
@@ -7433,8 +7130,8 @@
    "to_port": "p1",
    "kind": "pipe",
    "line_no": {
-    "value": null,
-    "source": "reference"
+    "value": "SIZE-ACW-170155-SPEC-HC-X",
+    "source": "drawing"
    },
    "props": {
     "polyline_px": {
@@ -7800,424 +7497,6 @@
    }
   },
   {
-   "id": "pipe_inlet/outlet35__tank81",
-   "from": "inlet/outlet35",
-   "from_port": "p0",
-   "to": "tank81",
-   "to_port": "p2",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       488.0,
-       349.0
-      ],
-      [
-       488.0,
-       351.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_inlet/outlet35__valve82",
-   "from": "valve82",
-   "from_port": "p0",
-   "to": "inlet/outlet35",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       447.0,
-       293.0
-      ],
-      [
-       470.0,
-       293.0
-      ],
-      [
-       478.1,
-       292.7
-      ],
-      [
-       486.0,
-       293.0
-      ],
-      [
-       488.0,
-       293.0
-      ],
-      [
-       488.0,
-       340.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general36__tank81",
-   "from": "general36",
-   "from_port": "p0",
-   "to": "tank81",
-   "to_port": "p4",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       616.0,
-       349.0
-      ],
-      [
-       616.0,
-       351.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general37__tank81",
-   "from": "general37",
-   "from_port": "p0",
-   "to": "tank81",
-   "to_port": "p5",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       662.0,
-       424.0
-      ],
-      [
-       650.0,
-       423.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_crossing141__general37",
-   "from": "general37",
-   "from_port": "p1",
-   "to": "crossing141",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       671.0,
-       423.0
-      ],
-      [
-       714.0,
-       423.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_crossing173__general38",
-   "from": "general38",
-   "from_port": "p1",
-   "to": "crossing173",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       672.0,
-       613.0
-      ],
-      [
-       713.0,
-       615.0
-      ],
-      [
-       714.0,
-       598.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general38__tank81",
-   "from": "general38",
-   "from_port": "p0",
-   "to": "tank81",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       661.0,
-       615.0
-      ],
-      [
-       650.0,
-       615.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general39__tank81",
-   "from": "general39",
-   "from_port": "p1",
-   "to": "tank81",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       552.0,
-       694.0
-      ],
-      [
-       552.0,
-       681.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general39__valve40",
-   "from": "general39",
-   "from_port": "p0",
-   "to": "valve40",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       553.0,
-       704.0
-      ],
-      [
-       553.0,
-       717.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "flow_propagation"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
    "id": "pipe_crossing192__valve40",
    "from": "valve40",
    "from_port": "p0",
@@ -8275,42 +7554,26 @@
    }
   },
   {
-   "id": "pipe_general41__valve73",
-   "from": "general41",
-   "from_port": "p0",
-   "to": "valve73",
+   "id": "pipe_tank81__valve40",
+   "from": "tank81",
+   "from_port": "p1",
+   "to": "valve40",
    "to_port": "p1",
    "kind": "pipe",
    "line_no": {
-    "value": null,
-    "source": "reference"
+    "value": "SIZE-ACW-212145-SPEC-HC-X",
+    "source": "drawing"
    },
    "props": {
     "polyline_px": {
      "value": [
       [
-       1204.0,
-       543.0
+       553.0,
+       704.0
       ],
       [
-       1104.0,
-       543.0
-      ],
-      [
-       1095.0,
-       543.3
-      ],
-      [
-       1086.0,
-       543.0
-      ],
-      [
-       1085.0,
-       543.0
-      ],
-      [
-       1085.0,
-       931.0
+       553.0,
+       717.0
       ]
      ],
      "source": "reference"
@@ -8318,68 +7581,7 @@
     "flow": {
      "value": "forward",
      "source": "drawing",
-     "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general42__valve72",
-   "from": "valve72",
-   "from_port": "p1",
-   "to": "general42",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1663.0,
-       709.0
-      ],
-      [
-       1663.0,
-       562.0
-      ],
-      [
-       1662.3,
-       554.0
-      ],
-      [
-       1662.0,
-       546.0
-      ],
-      [
-       1662.0,
-       542.0
-      ],
-      [
-       1519.0,
-       544.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "arrow_pixels"
+     "method": "flow_propagation"
     },
     "role": {
      "value": "process",
@@ -9385,50 +8587,6 @@
    }
   },
   {
-   "id": "pipe_general56__tank81",
-   "from": "general56",
-   "from_port": "p0",
-   "to": "tank81",
-   "to_port": "p3",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       542.4,
-       353.4
-      ],
-      [
-       542.2,
-       351.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
    "id": "pipe_crossing154__valve72",
    "from": "crossing154",
    "from_port": "p0",
@@ -9603,8 +8761,8 @@
    "to_port": "p0",
    "kind": "pipe",
    "line_no": {
-    "value": null,
-    "source": "reference"
+    "value": "SIZE-ACW-211152-SPEC-HC-X",
+    "source": "drawing"
    },
    "props": {
     "polyline_px": {
@@ -9852,6 +9010,159 @@
     },
     "nps": {
      "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing141__tank81",
+   "from": "tank81",
+   "from_port": "p3",
+   "to": "crossing141",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       671.0,
+       423.0
+      ],
+      [
+       714.0,
+       423.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing173__tank81",
+   "from": "tank81",
+   "from_port": "p0",
+   "to": "crossing173",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       672.0,
+       613.0
+      ],
+      [
+       713.0,
+       615.0
+      ],
+      [
+       714.0,
+       598.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_tank81__valve82",
+   "from": "valve82",
+   "from_port": "p0",
+   "to": "tank81",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       447.0,
+       293.0
+      ],
+      [
+       470.0,
+       293.0
+      ],
+      [
+       478.1,
+       292.7
+      ],
+      [
+       486.0,
+       293.0
+      ],
+      [
+       488.0,
+       293.0
+      ],
+      [
+       488.0,
+       340.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
      "source": "assumption",
      "unit": "in"
     },
@@ -11287,7 +10598,12 @@
    "kind": "dropped_self_loop",
    "items": [
     "tank1 (0 px)",
-    "tank1 (0 px)"
+    "tank1 (0 px)",
+    "tank81 (4 px)",
+    "tank81 (26 px)",
+    "tank81 (24 px)",
+    "tank81 (22 px)",
+    "tank81 (4 px)"
    ],
    "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."
   },
@@ -11295,6 +10611,102 @@
    "kind": "split_crossing",
    "items": [],
    "note": "4-way crossings split into two straight pass-throughs."
+  },
+  {
+   "kind": "relabel",
+   "items": [
+    "tank1"
+   ],
+   "source": "reference-fix",
+   "note": "tank -> heat_exchanger/air_cooler: ACW-AXC-210 is drawn with a fan symbol (air cooler), labelled 'tank' in the GraphML"
+  },
+  {
+   "kind": "relabel",
+   "items": [
+    "general54"
+   ],
+   "source": "reference-fix",
+   "note": "general -> fitting/orifice_plate: FO between two flange ticks on line 211150: an orifice plate in the pipe, not equipment"
+  },
+  {
+   "kind": "not_equipment",
+   "items": [
+    "general2"
+   ],
+   "source": "reference-fix",
+   "note": "hatched bar = turbine-building wall (left), not equipment"
+  },
+  {
+   "kind": "not_equipment",
+   "items": [
+    "general67"
+   ],
+   "source": "reference-fix",
+   "note": "hatched bar = turbine-building wall (right), not equipment"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general36"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: top nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general56"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: vent (gooseneck) of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general37"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: upper level-bridle nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general38"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: lower level-bridle nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general39"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: bottom outlet nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "inlet/outlet35"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: make-up water inlet nozzle of ACW-TK-212 (flow arrow at the nozzle, not an off-page connector)"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general41"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank1: outlet nozzle of ACW-AXC-210"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general42"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank1: inlet nozzle of ACW-AXC-210"
   }
  ]
 }

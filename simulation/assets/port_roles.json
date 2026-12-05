@@ -1364,6 +1364,66 @@
     ]
    }
   },
+  "motor_operated_valve_nps6": {
+   "type": "valve",
+   "subtype": "motor_operated",
+   "ports": {
+    "port_in": {
+     "pos_m": [
+      -0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      -1,
+      0,
+      0
+     ],
+     "nps": 6
+    },
+    "port_out": {
+     "pos_m": [
+      0.13335,
+      0.0,
+      -0.0
+     ],
+     "dir": [
+      1,
+      0,
+      0
+     ],
+     "nps": 6
+    }
+   },
+   "roles": {
+    "suction": [
+     "port_in"
+    ],
+    "discharge": [
+     "port_out"
+    ],
+    "in": [
+     "port_in"
+    ],
+    "out": [
+     "port_out"
+    ],
+    "branch": [],
+    "tap": [],
+    "inlet": [
+     "port_in"
+    ],
+    "outlet": [
+     "port_out"
+    ],
+    "vent": [],
+    "drain": [],
+    "anchor": [
+     "port_in",
+     "port_out"
+    ]
+   }
+  },
   "pd_pump_nps4": {
    "type": "pump",
    "subtype": "positive_displacement",

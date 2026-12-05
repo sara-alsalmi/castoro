@@ -3752,7 +3752,12 @@
    "kind": "dropped_self_loop",
    "items": [
     "tank1 (0 px)",
-    "tank1 (0 px)"
+    "tank1 (0 px)",
+    "tank81 (4 px)",
+    "tank81 (26 px)",
+    "tank81 (24 px)",
+    "tank81 (22 px)",
+    "tank81 (4 px)"
    ],
    "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."
   },
@@ -3760,6 +3765,102 @@
    "kind": "split_crossing",
    "items": [],
    "note": "4-way crossings split into two straight pass-throughs."
+  },
+  {
+   "kind": "relabel",
+   "items": [
+    "tank1"
+   ],
+   "source": "reference-fix",
+   "note": "tank -> heat_exchanger/air_cooler: ACW-AXC-210 is drawn with a fan symbol (air cooler), labelled 'tank' in the GraphML"
+  },
+  {
+   "kind": "relabel",
+   "items": [
+    "general54"
+   ],
+   "source": "reference-fix",
+   "note": "general -> fitting/orifice_plate: FO between two flange ticks on line 211150: an orifice plate in the pipe, not equipment"
+  },
+  {
+   "kind": "not_equipment",
+   "items": [
+    "general2"
+   ],
+   "source": "reference-fix",
+   "note": "hatched bar = turbine-building wall (left), not equipment"
+  },
+  {
+   "kind": "not_equipment",
+   "items": [
+    "general67"
+   ],
+   "source": "reference-fix",
+   "note": "hatched bar = turbine-building wall (right), not equipment"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general36"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: top nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general56"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: vent (gooseneck) of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general37"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: upper level-bridle nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general38"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: lower level-bridle nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general39"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: bottom outlet nozzle of ACW-TK-212"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "inlet/outlet35"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank81: make-up water inlet nozzle of ACW-TK-212 (flow arrow at the nozzle, not an off-page connector)"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general41"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank1: outlet nozzle of ACW-AXC-210"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general42"
+   ],
+   "source": "reference-fix",
+   "note": "part of tank1: inlet nozzle of ACW-AXC-210"
   }
  ]
 }

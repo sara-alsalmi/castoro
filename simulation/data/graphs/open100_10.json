@@ -1027,8 +1027,8 @@
       581.1
      ],
      "dir": [
-      1.0,
-      0.0
+      0.0,
+      -1.0
      ],
      "role": {
       "value": "branch",
@@ -1138,67 +1138,6 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "general42",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1334.0,
-    685.5,
-    1348.3,
-    693.7
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1341.0,
-      694.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1340.0,
-      686.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
     }
    }
   },
@@ -2230,67 +2169,6 @@
    "props": {
     "gt_label": {
      "value": "instrumentation",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general80",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1547.0,
-    787.5,
-    1561.3,
-    795.6
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1553.0,
-      796.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1555.0,
-      788.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
      "source": "reference"
     }
    }
@@ -3365,127 +3243,6 @@
    }
   },
   {
-   "id": "general111",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1057.2,
-    1103.0,
-    1073.4,
-    1112.2
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1065.0,
-      1112.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1064.0,
-      1103.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "flow_propagation"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general112",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1245.7,
-    1103.2,
-    1260.6,
-    1112.5
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1254.0,
-      1113.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1253.0,
-      1103.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "general113",
    "type": "equipment",
    "subtype": {
@@ -3764,187 +3521,6 @@
      "pos_px": [
       865.0,
       348.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general118",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    663.4,
-    594.0,
-    679.5,
-    602.3
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      672.0,
-      602.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      672.0,
-      594.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "tap",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general119",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    566.3,
-    582.9,
-    582.4,
-    591.2
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      574.0,
-      591.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      574.0,
-      583.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general120",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    468.6,
-    593.9,
-    484.7,
-    602.2
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      477.0,
-      602.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      477.0,
-      594.0
      ],
      "dir": [
       0.0,
@@ -4267,128 +3843,6 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "general126",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    416.3,
-    903.2,
-    424.4,
-    917.5
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      416.0,
-      910.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      424.0,
-      910.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general127",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    416.7,
-    1000.7,
-    424.7,
-    1015.0
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      425.0,
-      1008.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      417.0,
-      1007.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
     }
    }
   },
@@ -4865,128 +4319,6 @@
    }
   },
   {
-   "id": "general138",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1057.6,
-    1393.7,
-    1071.1,
-    1402.2
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1064.0,
-      1402.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "flow_propagation"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1065.0,
-      1394.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general139",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1246.9,
-    1394.8,
-    1260.3,
-    1403.0
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1253.0,
-      1403.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "flow_propagation"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1253.0,
-      1395.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "valve140",
    "type": "valve",
    "subtype": {
@@ -5149,67 +4481,6 @@
    }
   },
   {
-   "id": "general142",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    2285.4,
-    891.1,
-    2299.9,
-    898.8
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      2293.0,
-      899.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      2292.0,
-      891.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "in",
-      "source": "drawing",
-      "method": "flow_propagation"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "valve143",
    "type": "valve",
    "subtype": {
@@ -5259,66 +4530,6 @@
    }
   },
   {
-   "id": "general144",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    2042.8,
-    891.4,
-    2057.1,
-    899.1
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      2049.0,
-      899.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      2050.0,
-      891.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "valve145",
    "type": "valve",
    "subtype": {
@@ -5364,67 +4575,6 @@
     "rating_class": {
      "value": 150,
      "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "general146",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    2231.7,
-    936.3,
-    2240.8,
-    950.3
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      2241.0,
-      944.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      2232.0,
-      944.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
     }
    }
   },
@@ -6230,67 +5380,6 @@
    }
   },
   {
-   "id": "general161",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1989.0,
-    936.1,
-    1998.5,
-    950.5
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1999.0,
-      944.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1989.0,
-      944.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "valve162",
    "type": "valve",
    "subtype": {
@@ -6455,126 +5544,6 @@
    }
   },
   {
-   "id": "general166",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    2042.3,
-    1062.8,
-    2057.7,
-    1070.5
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      2050.0,
-      1071.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      2050.0,
-      1062.8
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general167",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    2284.4,
-    1063.3,
-    2300.6,
-    1071.0
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      2292.0,
-      1071.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      2292.5,
-      1063.3
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
    "id": "tank168",
    "type": "tank",
    "subtype": {
@@ -6595,8 +5564,8 @@
     {
      "id": "p0",
      "pos_px": [
-      2292.5,
-      1065.7
+      2292.0,
+      1071.0
      ],
      "dir": [
       0.0,
@@ -6610,7 +5579,7 @@
     {
      "id": "p1",
      "pos_px": [
-      2244.0,
+      2232.0,
       944.0
      ],
      "dir": [
@@ -6618,23 +5587,25 @@
       0.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p2",
      "pos_px": [
-      2293.0,
-      909.0
+      2292.0,
+      891.0
      ],
      "dir": [
       0.0,
       -1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
      }
     },
     {
@@ -6686,7 +5657,7 @@
      "id": "p0",
      "pos_px": [
       2050.0,
-      1066.2
+      1071.0
      ],
      "dir": [
       0.0,
@@ -6700,7 +5671,7 @@
     {
      "id": "p1",
      "pos_px": [
-      2001.0,
+      1989.0,
       944.0
      ],
      "dir": [
@@ -6708,15 +5679,16 @@
       0.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p2",
      "pos_px": [
-      2049.0,
-      909.0
+      2050.0,
+      891.0
      ],
      "dir": [
       0.0,
@@ -6775,76 +5747,17 @@
     {
      "id": "p0",
      "pos_px": [
-      1555.0,
-      777.0
+      1553.0,
+      796.0
      ],
      "dir": [
       0.0,
       1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1554.0,
-      705.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "tank",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general172",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1547.6,
-    686.0,
-    1561.9,
-    694.1
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1554.0,
-      694.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
@@ -6869,68 +5782,7 @@
    },
    "props": {
     "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general173",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    1334.0,
-    787.4,
-    1348.3,
-    795.5
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      1340.0,
-      796.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1340.0,
-      787.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
+     "value": "tank",
      "source": "reference"
     }
    }
@@ -6957,89 +5809,30 @@
      "id": "p0",
      "pos_px": [
       1340.0,
-      776.0
+      796.0
      ],
      "dir": [
       0.0,
       1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p1",
      "pos_px": [
       1340.0,
-      704.0
+      686.0
      ],
      "dir": [
       0.0,
       -1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "tank",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general175",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    415.9,
-    728.5,
-    424.4,
-    742.8
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      424.0,
-      736.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      416.0,
-      736.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "out",
+      "value": "in",
       "source": "drawing",
       "method": "arrow_pixels"
      }
@@ -7051,127 +5844,7 @@
    },
    "props": {
     "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general176",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    722.0,
-    708.8,
-    730.4,
-    723.1
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      730.0,
-      716.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "tap",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      722.0,
-      716.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general178",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    722.2,
-    942.7,
-    730.3,
-    957.0
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      730.0,
-      950.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "tap",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      722.0,
-      950.0
-     ],
-     "dir": [
-      -1.0,
-      0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
+     "value": "tank",
      "source": "reference"
     }
    }
@@ -7361,66 +6034,6 @@
      "dir": [
       -1.0,
       0.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    }
-   ],
-   "state": {
-    "value": null,
-    "source": "assumption"
-   },
-   "props": {
-    "gt_label": {
-     "value": "general",
-     "source": "reference"
-    }
-   }
-  },
-  {
-   "id": "general182",
-   "type": "equipment",
-   "subtype": {
-    "value": "unknown",
-    "source": "assumption"
-   },
-   "tag": {
-    "value": null,
-    "source": "reference"
-   },
-   "bbox_px": [
-    566.6,
-    1093.5,
-    581.3,
-    1102.2
-   ],
-   "ports": [
-    {
-     "id": "p0",
-     "pos_px": [
-      573.0,
-      1102.0
-     ],
-     "dir": [
-      0.0,
-      1.0
-     ],
-     "role": {
-      "value": "unknown",
-      "source": "reference"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      573.0,
-      1093.0
-     ],
-     "dir": [
-      0.0,
-      -1.0
      ],
      "role": {
       "value": "unknown",
@@ -7770,23 +6383,24 @@
     {
      "id": "p0",
      "pos_px": [
-      1254.0,
-      1383.0
+      1253.0,
+      1403.0
      ],
      "dir": [
       0.0,
       1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
      }
     },
     {
      "id": "p1",
      "pos_px": [
       1253.0,
-      1123.0
+      1103.0
      ],
      "dir": [
       0.0,
@@ -7830,31 +6444,33 @@
     {
      "id": "p0",
      "pos_px": [
-      1065.0,
-      1384.0
+      1064.0,
+      1402.0
      ],
      "dir": [
       0.0,
       1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
      }
     },
     {
      "id": "p1",
      "pos_px": [
-      1065.0,
-      1124.0
+      1064.0,
+      1103.0
      ],
      "dir": [
       0.0,
       -1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
      }
     }
    ],
@@ -7890,7 +6506,7 @@
     {
      "id": "p0",
      "pos_px": [
-      713.0,
+      730.0,
       950.0
      ],
      "dir": [
@@ -7898,7 +6514,7 @@
       0.0
      ],
      "role": {
-      "value": "unknown",
+      "value": "tap",
       "source": "reference"
      }
     },
@@ -7906,7 +6522,7 @@
      "id": "p1",
      "pos_px": [
       573.0,
-      1083.0
+      1102.0
      ],
      "dir": [
       0.0,
@@ -7920,22 +6536,23 @@
     {
      "id": "p2",
      "pos_px": [
-      435.0,
-      1008.0
+      417.0,
+      1007.0
      ],
      "dir": [
       0.0,
       1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p3",
      "pos_px": [
-      435.0,
+      416.0,
       910.0
      ],
      "dir": [
@@ -7943,14 +6560,15 @@
       0.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p4",
      "pos_px": [
-      435.0,
+      416.0,
       736.0
      ],
      "dir": [
@@ -7958,30 +6576,32 @@
       0.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p5",
      "pos_px": [
       477.0,
-      603.0
+      594.0
      ],
      "dir": [
       0.0,
       -1.0
      ],
      "role": {
-      "value": "unknown",
-      "source": "reference"
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     },
     {
      "id": "p6",
      "pos_px": [
-      573.0,
-      603.0
+      574.0,
+      583.0
      ],
      "dir": [
       0.0,
@@ -7996,21 +6616,21 @@
      "id": "p7",
      "pos_px": [
       672.0,
-      603.0
+      594.0
      ],
      "dir": [
       0.0,
       -1.0
      ],
      "role": {
-      "value": "unknown",
+      "value": "tap",
       "source": "reference"
      }
     },
     {
      "id": "p8",
      "pos_px": [
-      713.0,
+      730.0,
       716.0
      ],
      "dir": [
@@ -8018,7 +6638,7 @@
       0.0
      ],
      "role": {
-      "value": "unknown",
+      "value": "tap",
       "source": "reference"
      }
     }
@@ -8197,8 +6817,8 @@
       1329.0
      ],
      "dir": [
-      0.0,
-      1.0
+      1.0,
+      0.0
      ],
      "role": {
       "value": "out",
@@ -8213,8 +6833,8 @@
       1329.0
      ],
      "dir": [
-      0.0,
-      1.0
+      -1.0,
+      0.0
      ],
      "role": {
       "value": "branch",
@@ -8676,11 +7296,11 @@
       1280.0
      ],
      "dir": [
-      1.0,
-      0.0
+      0.0,
+      1.0
      ],
      "role": {
-      "value": "in",
+      "value": "out",
       "source": "drawing",
       "method": "arrow_pixels"
      }
@@ -8693,10 +7313,10 @@
      ],
      "dir": [
       0.0,
-      1.0
+      -1.0
      ],
      "role": {
-      "value": "out",
+      "value": "in",
       "source": "drawing",
       "method": "arrow_pixels"
      }
@@ -8708,8 +7328,8 @@
       1280.0
      ],
      "dir": [
-      0.0,
-      -1.0
+      1.0,
+      0.0
      ],
      "role": {
       "value": "in",
@@ -9139,22 +7759,6 @@
       503.0
      ],
      "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
-     }
-    },
-    {
-     "id": "p1",
-     "pos_px": [
-      1866.0,
-      503.0
-     ],
-     "dir": [
       -1.0,
       0.0
      ],
@@ -9165,7 +7769,7 @@
      }
     },
     {
-     "id": "p2",
+     "id": "p1",
      "pos_px": [
       1866.0,
       503.0
@@ -9177,6 +7781,22 @@
      "role": {
       "value": "tap",
       "source": "reference"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1866.0,
+      503.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
      }
     }
    ],
@@ -11427,9 +10047,9 @@
    }
   },
   {
-   "id": "pipe_general120__valve19",
-   "from": "general120",
-   "from_port": "p1",
+   "id": "pipe_tank192__valve19",
+   "from": "tank192",
+   "from_port": "p5",
    "to": "valve19",
    "to_port": "p0",
    "kind": "pipe",
@@ -12111,8 +10731,8 @@
    }
   },
   {
-   "id": "pipe_arrow33__general173",
-   "from": "general173",
+   "id": "pipe_arrow33__tank174",
+   "from": "tank174",
    "from_port": "p0",
    "to": "arrow33",
    "to_port": "p0",
@@ -12364,11 +10984,11 @@
    }
   },
   {
-   "id": "pipe_general144__valve41",
+   "id": "pipe_tank169__valve41",
    "from": "valve41",
    "from_port": "p0",
-   "to": "general144",
-   "to_port": "p1",
+   "to": "tank169",
+   "to_port": "p2",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -12384,111 +11004,6 @@
       [
        2050.0,
        891.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_crossing408__general42",
-   "from": "crossing408",
-   "from_port": "p1",
-   "to": "general42",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1554.0,
-       620.0
-      ],
-      [
-       1357.0,
-       619.0
-      ],
-      [
-       1349.6,
-       619.1
-      ],
-      [
-       1342.0,
-       619.0
-      ],
-      [
-       1340.0,
-       619.0
-      ],
-      [
-       1340.0,
-       686.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general42__tank174",
-   "from": "general42",
-   "from_port": "p0",
-   "to": "tank174",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1341.0,
-       694.0
-      ],
-      [
-       1340.0,
-       704.0
       ]
      ],
      "source": "reference"
@@ -12901,10 +11416,10 @@
    }
   },
   {
-   "id": "pipe_general111__valve51",
+   "id": "pipe_tank191__valve51",
    "from": "valve51",
    "from_port": "p0",
-   "to": "general111",
+   "to": "tank191",
    "to_port": "p1",
    "kind": "pipe",
    "line_no": {
@@ -13606,111 +12121,6 @@
    }
   },
   {
-   "id": "pipe_general80__tank170",
-   "from": "general80",
-   "from_port": "p1",
-   "to": "tank170",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1555.0,
-       788.0
-      ],
-      [
-       1555.0,
-       777.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_crossing230__general80",
-   "from": "general80",
-   "from_port": "p0",
-   "to": "crossing230",
-   "to_port": "p2",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1553.0,
-       796.0
-      ],
-      [
-       1555.0,
-       892.0
-      ],
-      [
-       1554.0,
-       1264.0
-      ],
-      [
-       1554.2,
-       1270.5
-      ],
-      [
-       1554.0,
-       1277.0
-      ],
-      [
-       1554.0,
-       1280.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
    "id": "pipe_instrumentation81__valve159",
    "from": "instrumentation81",
    "from_port": "p0",
@@ -13843,10 +12253,10 @@
    }
   },
   {
-   "id": "pipe_general178__instrumentation84",
+   "id": "pipe_instrumentation84__tank192",
    "from": "instrumentation84",
    "from_port": "p0",
-   "to": "general178",
+   "to": "tank192",
    "to_port": "p0",
    "kind": "pipe",
    "line_no": {
@@ -14019,11 +12429,11 @@
    }
   },
   {
-   "id": "pipe_general176__instrumentation89",
+   "id": "pipe_instrumentation89__tank192",
    "from": "instrumentation89",
    "from_port": "p0",
-   "to": "general176",
-   "to_port": "p0",
+   "to": "tank192",
+   "to_port": "p8",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -14578,11 +12988,11 @@
    }
   },
   {
-   "id": "pipe_general118__instrumentation99",
+   "id": "pipe_instrumentation99__tank192",
    "from": "instrumentation99",
    "from_port": "p0",
-   "to": "general118",
-   "to_port": "p1",
+   "to": "tank192",
+   "to_port": "p7",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -14730,138 +13140,6 @@
       [
        1020.0,
        348.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general111__tank191",
-   "from": "general111",
-   "from_port": "p0",
-   "to": "tank191",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1065.0,
-       1112.0
-      ],
-      [
-       1065.0,
-       1124.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general112__tank190",
-   "from": "general112",
-   "from_port": "p0",
-   "to": "tank190",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1254.0,
-       1113.0
-      ],
-      [
-       1253.0,
-       1123.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general112__valve209",
-   "from": "general112",
-   "from_port": "p1",
-   "to": "valve209",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1253.0,
-       1103.0
-      ],
-      [
-       1254.0,
-       1079.0
       ]
      ],
      "source": "reference"
@@ -15068,52 +13346,8 @@
    }
   },
   {
-   "id": "pipe_general118__tank192",
-   "from": "general118",
-   "from_port": "p0",
-   "to": "tank192",
-   "to_port": "p7",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       672.0,
-       602.0
-      ],
-      [
-       672.0,
-       603.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general119__tank192",
-   "from": "general119",
+   "id": "pipe_tank192__valve122",
+   "from": "valve122",
    "from_port": "p0",
    "to": "tank192",
    "to_port": "p6",
@@ -15126,100 +13360,12 @@
     "polyline_px": {
      "value": [
       [
-       574.0,
-       591.0
-      ],
-      [
        573.0,
-       603.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general119__valve122",
-   "from": "general119",
-   "from_port": "p1",
-   "to": "valve122",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
+       437.0
+      ],
       [
        574.0,
        583.0
-      ],
-      [
-       573.0,
-       437.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general120__tank192",
-   "from": "general120",
-   "from_port": "p0",
-   "to": "tank192",
-   "to_port": "p5",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       477.0,
-       602.0
-      ],
-      [
-       477.0,
-       603.0
       ]
      ],
      "source": "reference"
@@ -15394,11 +13540,11 @@
    }
   },
   {
-   "id": "pipe_general126__valve124",
+   "id": "pipe_tank192__valve124",
    "from": "valve124",
    "from_port": "p0",
-   "to": "general126",
-   "to_port": "p0",
+   "to": "tank192",
+   "to_port": "p3",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -15426,171 +13572,6 @@
       [
        416.0,
        910.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general126__tank192",
-   "from": "general126",
-   "from_port": "p1",
-   "to": "tank192",
-   "to_port": "p3",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       424.0,
-       910.0
-      ],
-      [
-       435.0,
-       910.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general127__tank192",
-   "from": "general127",
-   "from_port": "p0",
-   "to": "tank192",
-   "to_port": "p2",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       425.0,
-       1008.0
-      ],
-      [
-       435.0,
-       1008.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_crossing353__general127",
-   "from": "crossing353",
-   "from_port": "p1",
-   "to": "general127",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1065.0,
-       1629.0
-      ],
-      [
-       366.0,
-       1629.0
-      ],
-      [
-       359.7,
-       1628.9
-      ],
-      [
-       353.0,
-       1629.0
-      ],
-      [
-       351.0,
-       1629.0
-      ],
-      [
-       350.0,
-       1024.0
-      ],
-      [
-       349.9,
-       1017.0
-      ],
-      [
-       350.0,
-       1010.0
-      ],
-      [
-       350.0,
-       1008.0
-      ],
-      [
-       417.0,
-       1007.0
       ]
      ],
      "source": "reference"
@@ -16208,8 +14189,8 @@
    }
   },
   {
-   "id": "pipe_general138__valve137",
-   "from": "general138",
+   "id": "pipe_tank191__valve137",
+   "from": "tank191",
    "from_port": "p0",
    "to": "valve137",
    "to_port": "p1",
@@ -16310,96 +14291,8 @@
    }
   },
   {
-   "id": "pipe_general138__tank191",
-   "from": "general138",
-   "from_port": "p1",
-   "to": "tank191",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1065.0,
-       1394.0
-      ],
-      [
-       1065.0,
-       1384.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general139__tank190",
-   "from": "general139",
-   "from_port": "p1",
-   "to": "tank190",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       1253.0,
-       1395.0
-      ],
-      [
-       1254.0,
-       1383.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general139__valve140",
-   "from": "general139",
+   "id": "pipe_tank190__valve140",
+   "from": "tank190",
    "from_port": "p0",
    "to": "valve140",
    "to_port": "p1",
@@ -16502,7 +14395,7 @@
   {
    "id": "pipe_crossing230__valve141",
    "from": "crossing230",
-   "from_port": "p1",
+   "from_port": "p0",
    "to": "valve141",
    "to_port": "p3",
    "kind": "pipe",
@@ -16678,95 +14571,6 @@
    }
   },
   {
-   "id": "pipe_general142__tank168",
-   "from": "general142",
-   "from_port": "p0",
-   "to": "tank168",
-   "to_port": "p2",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2293.0,
-       899.0
-      ],
-      [
-       2293.0,
-       909.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general142__valve159",
-   "from": "valve159",
-   "from_port": "p0",
-   "to": "general142",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2292.0,
-       844.0
-      ],
-      [
-       2292.0,
-       891.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "flow_propagation"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
    "id": "pipe_tank168__valve143",
    "from": "valve143",
    "from_port": "p0",
@@ -16786,50 +14590,6 @@
       ],
       [
        2325.0,
-       909.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general144__tank169",
-   "from": "general144",
-   "from_port": "p0",
-   "to": "tank169",
-   "to_port": "p2",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2049.0,
-       899.0
-      ],
-      [
-       2049.0,
        909.0
       ]
      ],
@@ -16899,113 +14659,8 @@
    }
   },
   {
-   "id": "pipe_general146__tank168",
-   "from": "general146",
-   "from_port": "p0",
-   "to": "tank168",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2241.0,
-       944.0
-      ],
-      [
-       2244.0,
-       944.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general146__valve162",
-   "from": "general146",
-   "from_port": "p1",
-   "to": "valve162",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2232.0,
-       944.0
-      ],
-      [
-       2211.0,
-       943.0
-      ],
-      [
-       2204.0,
-       943.4
-      ],
-      [
-       2197.0,
-       943.0
-      ],
-      [
-       2195.0,
-       943.0
-      ],
-      [
-       2195.0,
-       967.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "forward",
-     "source": "drawing",
-     "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general161__valve147",
-   "from": "general161",
+   "id": "pipe_tank169__valve147",
+   "from": "tank169",
    "from_port": "p1",
    "to": "valve147",
    "to_port": "p1",
@@ -17181,7 +14836,7 @@
   {
    "id": "pipe_crossing278__general148",
    "from": "crossing278",
-   "from_port": "p0",
+   "from_port": "p2",
    "to": "general148",
    "to_port": "p2",
    "kind": "pipe",
@@ -17627,10 +15282,55 @@
    }
   },
   {
-   "id": "pipe_general161__tank169",
-   "from": "general161",
+   "id": "pipe_tank168__valve159",
+   "from": "valve159",
    "from_port": "p0",
-   "to": "tank169",
+   "to": "tank168",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2292.0,
+       844.0
+      ],
+      [
+       2292.0,
+       891.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_tank168__valve162",
+   "from": "tank168",
+   "from_port": "p1",
+   "to": "valve162",
    "to_port": "p1",
    "kind": "pipe",
    "line_no": {
@@ -17641,19 +15341,36 @@
     "polyline_px": {
      "value": [
       [
-       1999.0,
+       2232.0,
        944.0
       ],
       [
-       2001.0,
-       944.0
+       2211.0,
+       943.0
+      ],
+      [
+       2204.0,
+       943.4
+      ],
+      [
+       2197.0,
+       943.0
+      ],
+      [
+       2195.0,
+       943.0
+      ],
+      [
+       2195.0,
+       967.0
       ]
      ],
      "source": "reference"
     },
     "flow": {
-     "value": "unknown",
-     "source": "reference"
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
     },
     "role": {
      "value": "process",
@@ -17732,10 +15449,10 @@
    }
   },
   {
-   "id": "pipe_general167__valve164",
+   "id": "pipe_tank168__valve164",
    "from": "valve164",
    "from_port": "p0",
-   "to": "general167",
+   "to": "tank168",
    "to_port": "p0",
    "kind": "pipe",
    "line_no": {
@@ -17780,10 +15497,10 @@
    }
   },
   {
-   "id": "pipe_general166__valve165",
+   "id": "pipe_tank169__valve165",
    "from": "valve165",
    "from_port": "p0",
-   "to": "general166",
+   "to": "tank169",
    "to_port": "p0",
    "kind": "pipe",
    "line_no": {
@@ -17828,99 +15545,11 @@
    }
   },
   {
-   "id": "pipe_general166__tank169",
-   "from": "general166",
-   "from_port": "p1",
-   "to": "tank169",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2050.0,
-       1062.8
-      ],
-      [
-       2050.0,
-       1066.2
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general167__tank168",
-   "from": "general167",
-   "from_port": "p1",
-   "to": "tank168",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       2292.5,
-       1063.3
-      ],
-      [
-       2292.5,
-       1065.7
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general172__tank170",
+   "id": "pipe_crossing230__tank170",
    "from": "tank170",
-   "from_port": "p1",
-   "to": "general172",
-   "to_port": "p0",
+   "from_port": "p0",
+   "to": "crossing230",
+   "to_port": "p1",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -17930,19 +15559,36 @@
     "polyline_px": {
      "value": [
       [
-       1554.0,
-       705.0
+       1553.0,
+       796.0
+      ],
+      [
+       1555.0,
+       892.0
       ],
       [
        1554.0,
-       694.0
+       1264.0
+      ],
+      [
+       1554.2,
+       1270.5
+      ],
+      [
+       1554.0,
+       1277.0
+      ],
+      [
+       1554.0,
+       1280.0
       ]
      ],
      "source": "reference"
     },
     "flow": {
-     "value": "unknown",
-     "source": "reference"
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
     },
     "role": {
      "value": "process",
@@ -17960,8 +15606,8 @@
    }
   },
   {
-   "id": "pipe_crossing408__general172",
-   "from": "general172",
+   "id": "pipe_crossing408__tank170",
+   "from": "tank170",
    "from_port": "p1",
    "to": "crossing408",
    "to_port": "p0",
@@ -18004,11 +15650,11 @@
    }
   },
   {
-   "id": "pipe_general173__tank174",
-   "from": "general173",
+   "id": "pipe_crossing408__tank174",
+   "from": "crossing408",
    "from_port": "p1",
    "to": "tank174",
-   "to_port": "p0",
+   "to_port": "p1",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -18018,68 +15664,28 @@
     "polyline_px": {
      "value": [
       [
-       1340.0,
-       787.0
+       1554.0,
+       620.0
+      ],
+      [
+       1357.0,
+       619.0
+      ],
+      [
+       1349.6,
+       619.1
+      ],
+      [
+       1342.0,
+       619.0
       ],
       [
        1340.0,
-       776.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_crossing567__general175",
-   "from": "general175",
-   "from_port": "p1",
-   "to": "crossing567",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       416.0,
-       736.0
+       619.0
       ],
       [
-       379.0,
-       736.0
-      ],
-      [
-       369.0,
-       735.7
-      ],
-      [
-       359.0,
-       736.0
-      ],
-      [
-       332.0,
-       736.0
+       1340.0,
+       686.0
       ]
      ],
      "source": "reference"
@@ -18088,138 +15694,6 @@
      "value": "forward",
      "source": "drawing",
      "method": "arrow_pixels"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general175__tank192",
-   "from": "general175",
-   "from_port": "p0",
-   "to": "tank192",
-   "to_port": "p4",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       424.0,
-       736.0
-      ],
-      [
-       435.0,
-       736.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general176__tank192",
-   "from": "general176",
-   "from_port": "p1",
-   "to": "tank192",
-   "to_port": "p8",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       722.0,
-       716.0
-      ],
-      [
-       713.0,
-       716.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general178__tank192",
-   "from": "general178",
-   "from_port": "p1",
-   "to": "tank192",
-   "to_port": "p0",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       722.0,
-       950.0
-      ],
-      [
-       713.0,
-       950.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
     },
     "role": {
      "value": "process",
@@ -18529,94 +16003,6 @@
    }
   },
   {
-   "id": "pipe_general182__tank192",
-   "from": "general182",
-   "from_port": "p1",
-   "to": "tank192",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       573.0,
-       1093.0
-      ],
-      [
-       573.0,
-       1083.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
-   "id": "pipe_general182__valve184",
-   "from": "general182",
-   "from_port": "p0",
-   "to": "valve184",
-   "to_port": "p1",
-   "kind": "pipe",
-   "line_no": {
-    "value": null,
-    "source": "reference"
-   },
-   "props": {
-    "polyline_px": {
-     "value": [
-      [
-       573.0,
-       1102.0
-      ],
-      [
-       573.0,
-       1130.0
-      ]
-     ],
-     "source": "reference"
-    },
-    "flow": {
-     "value": "unknown",
-     "source": "reference"
-    },
-    "role": {
-     "value": "process",
-     "source": "reference"
-    },
-    "nps": {
-     "value": 6,
-     "source": "assumption",
-     "unit": "in"
-    },
-    "schedule": {
-     "value": "STD",
-     "source": "assumption"
-    }
-   }
-  },
-  {
    "id": "pipe_crossing425__valve183",
    "from": "valve183",
    "from_port": "p0",
@@ -18662,6 +16048,50 @@
    }
   },
   {
+   "id": "pipe_tank192__valve184",
+   "from": "valve184",
+   "from_port": "p1",
+   "to": "tank192",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       573.0,
+       1130.0
+      ],
+      [
+       573.0,
+       1102.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
    "id": "pipe_crossing425__valve184",
    "from": "valve184",
    "from_port": "p0",
@@ -18689,6 +16119,184 @@
     "flow": {
      "value": "unknown",
      "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_tank190__valve209",
+   "from": "tank190",
+   "from_port": "p1",
+   "to": "valve209",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1253.0,
+       1103.0
+      ],
+      [
+       1254.0,
+       1079.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "reference"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing353__tank192",
+   "from": "crossing353",
+   "from_port": "p1",
+   "to": "tank192",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1065.0,
+       1629.0
+      ],
+      [
+       366.0,
+       1629.0
+      ],
+      [
+       359.7,
+       1628.9
+      ],
+      [
+       353.0,
+       1629.0
+      ],
+      [
+       351.0,
+       1629.0
+      ],
+      [
+       350.0,
+       1024.0
+      ],
+      [
+       349.9,
+       1017.0
+      ],
+      [
+       350.0,
+       1010.0
+      ],
+      [
+       350.0,
+       1008.0
+      ],
+      [
+       417.0,
+       1007.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "reference"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_crossing567__tank192",
+   "from": "tank192",
+   "from_port": "p4",
+   "to": "crossing567",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "reference"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       416.0,
+       736.0
+      ],
+      [
+       379.0,
+       736.0
+      ],
+      [
+       369.0,
+       735.7
+      ],
+      [
+       359.0,
+       736.0
+      ],
+      [
+       332.0,
+       736.0
+      ]
+     ],
+     "source": "reference"
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
     },
     "role": {
      "value": "process",
@@ -18904,7 +16512,7 @@
    "from": "instrumentation211",
    "from_port": "p0",
    "to": "crossing278",
-   "to_port": "p2",
+   "to_port": "p1",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -19050,7 +16658,7 @@
    "from": "crossing216",
    "from_port": "p1",
    "to": "crossing230",
-   "to_port": "p0",
+   "to_port": "p2",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -19323,7 +16931,7 @@
    "from": "crossing409",
    "from_port": "p0",
    "to": "crossing278",
-   "to_port": "p1",
+   "to_port": "p0",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -19971,13 +17579,219 @@
   },
   {
    "kind": "dropped_self_loop",
-   "items": [],
+   "items": [
+    "tank168 (6 px)",
+    "tank168 (20 px)",
+    "tank169 (4 px)",
+    "tank169 (20 px)",
+    "tank170 (22 px)",
+    "tank170 (22 px)",
+    "tank174 (22 px)",
+    "tank174 (20 px)",
+    "tank190 (24 px)",
+    "tank190 (20 px)",
+    "tank191 (20 px)",
+    "tank191 (24 px)",
+    "tank192 (24 px)",
+    "tank192 (22 px)",
+    "tank192 (2 px)",
+    "tank192 (20 px)",
+    "tank192 (22 px)",
+    "tank192 (2 px)",
+    "tank192 (20 px)",
+    "tank192 (18 px)",
+    "tank192 (18 px)"
+   ],
    "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."
   },
   {
    "kind": "split_crossing",
    "items": [],
    "note": "4-way crossings split into two straight pass-throughs."
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general42"
+   ],
+   "source": "rule",
+   "note": "part of tank174: small 'general' symbol (14x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general80"
+   ],
+   "source": "rule",
+   "note": "part of tank170: small 'general' symbol (14x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general111"
+   ],
+   "source": "rule",
+   "note": "part of tank191: small 'general' symbol (16x9 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general112"
+   ],
+   "source": "rule",
+   "note": "part of tank190: small 'general' symbol (15x9 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general118"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (16x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general119"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (16x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general120"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (16x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general126"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (8x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general127"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (8x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general138"
+   ],
+   "source": "rule",
+   "note": "part of tank191: small 'general' symbol (14x9 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general139"
+   ],
+   "source": "rule",
+   "note": "part of tank190: small 'general' symbol (13x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general142"
+   ],
+   "source": "rule",
+   "note": "part of tank168: small 'general' symbol (15x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general144"
+   ],
+   "source": "rule",
+   "note": "part of tank169: small 'general' symbol (14x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general146"
+   ],
+   "source": "rule",
+   "note": "part of tank168: small 'general' symbol (9x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general161"
+   ],
+   "source": "rule",
+   "note": "part of tank169: small 'general' symbol (10x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general166"
+   ],
+   "source": "rule",
+   "note": "part of tank169: small 'general' symbol (15x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general167"
+   ],
+   "source": "rule",
+   "note": "part of tank168: small 'general' symbol (16x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general172"
+   ],
+   "source": "rule",
+   "note": "part of tank170: small 'general' symbol (14x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general173"
+   ],
+   "source": "rule",
+   "note": "part of tank174: small 'general' symbol (14x8 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general175"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (8x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general176"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (8x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general178"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (8x14 px) on its outline"
+  },
+  {
+   "kind": "nozzle_of_vessel",
+   "items": [
+    "general182"
+   ],
+   "source": "rule",
+   "note": "part of tank192: small 'general' symbol (15x9 px) on its outline"
   }
  ]
 }

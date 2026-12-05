@@ -438,3 +438,60 @@ def build_unknown(nps=6) -> tuple[Asset, list]:
             "detail_view": detail((0, 0, z0), 3.4 * D),
             "assumptions": "Gate-valve face-to-face (B16.10) used as the neutral default."}
     return Asset(name_for("unknown_valve", nps), parts, inline_ports(L), meta), inline_checks(nps, b, L, fb, "B16.10")
+
+
+# ------------------------------------------------------------------ motor-operated gate valve (MOV)
+def electric_actuator(z0: float, D: float) -> dict:
+    """Multi-turn electric actuator on the gate-valve yoke: round gearcase with a mounting flange,
+    side motor (+Y... here -X side), declutchable handwheel on the front (-Y), terminal/control box
+    on the +X side and a local position window on top. Proportional to the bore (assumption)."""
+    zc = z0 + 0.55 * D
+    flange = Pos(0, 0, z0 + 0.05 * D) * Cylinder(0.62 * D, 0.10 * D)
+    neck = Pos(0, 0, z0 + 0.20 * D) * Cylinder(0.40 * D, 0.25 * D)
+    gearcase = Pos(0, 0, zc) * Cylinder(0.78 * D, 0.70 * D)
+    gearcase += Pos(0, 0, zc + 0.38 * D) * Cylinder(0.55 * D, 0.08 * D)            # top cover
+    motor = Pos(-0.95 * D, 0, zc - 0.05 * D) * Rot(0, 90, 0) * Cylinder(0.36 * D, 0.85 * D)
+    motor += Pos(-1.42 * D, 0, zc - 0.05 * D) * Rot(0, 90, 0) * Cylinder(0.30 * D, 0.10 * D)   # end cap
+    ctrl = Pos(0.98 * D, 0, zc + 0.05 * D) * Box(0.40 * D, 0.72 * D, 0.62 * D)       # control/terminal box
+    window = Pos(0, 0, zc + 0.44 * D) * Cylinder(0.22 * D, 0.05 * D)
+    p = {"D": D, "wheel_d": 0.9 * D, "rim_r": 0.05 * D, "spoke_r": 0.03 * D, "hub_r": 0.09 * D, "hub_h": 0.12 * D,
+         "stem_d": 0.06 * D}
+    hub_y = -0.98 * D
+    wheel, _, _ = gv.handwheel(p, 0.0)
+    wheel = Pos(0, hub_y, zc) * Rot(90, 0, 0) * wheel
+    shaft = Pos(0, hub_y + 0.12 * D, zc) * Rot(90, 0, 0) * Cylinder(0.05 * D, 0.30 * D)
+    lever = Pos(0.45 * D, -0.70 * D, zc + 0.25 * D) * Box(0.08 * D, 0.30 * D, 0.06 * D)   # declutch lever
+    stem_cover = Pos(0, 0, zc + 0.42 * D + 0.45 * D) * Cylinder(0.12 * D, 0.90 * D)     # rising-stem cover tube
+    return {"housing": flange + neck + gearcase, "motor": motor, "ctrl": ctrl, "window": window,
+            "handwheel": wheel, "shaft": shaft + lever, "stem_cover": stem_cover, "z_wheel": zc, "hub_y": hub_y}
+
+
+def build_mov(nps=6) -> tuple[Asset, list]:
+    p = gv.proportions(nps)
+    D = p["D"]
+    L = sizes.face_to_face(nps, "gate")
+    b = gv.body(nps, p)
+    bn = gv.bonnet(p)
+    yk, z_boss_top = gv.yoke(p)
+    act = electric_actuator(z_boss_top, D)
+    fb, fb_lo = joint(nps, L)
+    parts = [AssetPart("body", b, "cast_valve_grey", angular_tol=0.3, linear_tol=0.3),
+             AssetPart("bonnet", bn, "cast_valve_grey", angular_tol=0.3, linear_tol=0.3),
+             AssetPart("yoke", yk, "cast_valve_grey", angular_tol=0.35, linear_tol=0.3),
+             AssetPart("actuator_housing", act["housing"], "paint_ral5015", angular_tol=0.3, zone="paint_actuator"),
+             AssetPart("actuator_motor", act["motor"], "paint_ral5015", angular_tol=0.3, zone="paint_actuator"),
+             AssetPart("actuator_controls", act["ctrl"], "paint_ral5015", angular_tol=0.3, zone="paint_actuator"),
+             AssetPart("position_window", act["window"], "steel_machined", angular_tol=0.4),
+             AssetPart("stem_cover", act["stem_cover"], "steel_machined", angular_tol=0.4),
+             AssetPart("handwheel", act["handwheel"], "paint_ral3000", angular_tol=0.5, linear_tol=0.4,
+                       pivot=[0, act["hub_y"], act["z_wheel"]], axis=[0, -1, 0]),
+             AssetPart("shaft", act["shaft"], "steel_machined", angular_tol=0.4),
+             bolting_parts("bolting_flanges", fb, fb_lo),
+             bolting_parts("bolting_bonnet", gv.bonnet_bolting(p), gv.bonnet_bolting(p, low=True))]
+    meta = {"type": "valve", "subtype": "motor_operated", "nps": nps, "rating": "ASME Class 150 RF",
+            "face_to_face_mm": round(L, 2), "actuator": "multi-turn electric, declutchable handwheel",
+            "state_modelled": "open", "animation": {"handwheel": {"rotate_axis": [0, -1, 0]}},
+            "detail_view": detail((0, -0.3 * D, z_boss_top + 0.55 * D), 4.5 * D, (0.6, -1.0, 0.4)),
+            "assumptions": "Gate valve body per B16.10; actuator proportions scaled from the bore (no datasheet)."}
+    return Asset(name_for("motor_operated_valve", nps), parts, inline_ports(L), meta), \
+        inline_checks(nps, b, L, fb, "B16.10")

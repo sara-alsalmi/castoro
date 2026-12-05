@@ -4,26 +4,70 @@
   "title": "TAKWEEN plant graph (graph.json)",
   "description": "The ONE graph format read by everything downstream (layout, viewer, physics, agent). Produced from reference GraphML today and from the vision/OCR models later. Every property is a {value, source} object so provenance is never lost.",
   "type": "object",
-  "required": ["schema_version", "source", "sheet", "assumptions", "nodes", "edges"],
+  "required": [
+    "schema_version",
+    "source",
+    "sheet",
+    "assumptions",
+    "nodes",
+    "edges"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": {
+      "const": "1.0"
+    },
     "source": {
       "description": "reference = built from ground-truth GraphML; predicted = built from model outputs.",
-      "enum": ["reference", "predicted"]
+      "enum": [
+        "reference",
+        "predicted"
+      ]
     },
     "sheet": {
       "type": "object",
-      "required": ["id", "image", "width_px", "height_px", "section_px"],
+      "required": [
+        "id",
+        "image",
+        "width_px",
+        "height_px",
+        "section_px"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "description": "e.g. OPEN100/7" },
-        "image": { "type": ["string", "null"], "description": "Drawing image path relative to the repo root." },
-        "width_px": { "type": ["integer", "null"] },
-        "height_px": { "type": ["integer", "null"] },
+        "id": {
+          "type": "string",
+          "description": "e.g. OPEN100/7"
+        },
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Drawing image path relative to the repo root."
+        },
+        "width_px": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "height_px": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "section_px": {
           "description": "[x0, y0, x1, y1] if this graph is a cut of the sheet, else null.",
-          "oneOf": [{ "$ref": "#/$defs/bbox" }, { "type": "null" }]
+          "oneOf": [
+            {
+              "$ref": "#/$defs/bbox"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -31,29 +75,67 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["key", "value", "source"],
+        "required": [
+          "key",
+          "value",
+          "source"
+        ],
         "additionalProperties": false,
         "properties": {
-          "key": { "type": "string" },
+          "key": {
+            "type": "string"
+          },
           "value": {},
-          "unit": { "type": "string" },
-          "note": { "type": "string" },
-          "source": { "const": "assumption" }
+          "unit": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "const": "assumption"
+          }
         }
       }
     },
-    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
-    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
     "repairs": {
       "description": "Fixes applied to the input graph (snapped taps, dropped leaders, split crossings). Lets you audit what the converter changed.",
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["kind", "items"],
+        "required": [
+          "kind",
+          "items"
+        ],
         "properties": {
-          "kind": { "type": "string" },
-          "items": { "type": "array", "items": { "type": "string" } },
-          "note": { "type": "string" }
+          "kind": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "'reference-fix' = wrong label corrected from the drawing; 'rule' = general converter rule"
+          }
         }
       }
     }
@@ -61,74 +143,189 @@
   "$defs": {
     "source": {
       "description": "drawing = read by eye/rule from the drawing; ocr = OCR+NLP; model = vision model prediction; datasheet = vendor/standard data; assumption = explicit project assumption; reference = PID2Graph ground truth.",
-      "enum": ["drawing", "ocr", "model", "datasheet", "assumption", "reference"]
+      "enum": [
+        "drawing",
+        "ocr",
+        "model",
+        "datasheet",
+        "assumption",
+        "reference",
+        "reference-fix",
+        "rule"
+      ]
     },
     "prop": {
       "type": "object",
-      "required": ["value", "source"],
+      "required": [
+        "value",
+        "source"
+      ],
       "additionalProperties": false,
       "properties": {
         "value": {},
-        "source": { "$ref": "#/$defs/source" },
-        "unit": { "type": "string" },
-        "method": { "type": "string", "description": "How the value was obtained (e.g. arrow_pixels, flow_propagation)." },
-        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "description": "How the value was obtained (e.g. arrow_pixels, flow_propagation)."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       }
     },
     "bbox": {
       "type": "array",
-      "items": { "type": "number" },
+      "items": {
+        "type": "number"
+      },
       "minItems": 4,
       "maxItems": 4
     },
     "point": {
       "type": "array",
-      "items": { "type": "number" },
+      "items": {
+        "type": "number"
+      },
       "minItems": 2,
       "maxItems": 2
     },
     "port": {
       "type": "object",
-      "required": ["id", "pos_px", "dir", "role"],
+      "required": [
+        "id",
+        "pos_px",
+        "dir",
+        "role"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string" },
-        "pos_px": { "$ref": "#/$defs/point" },
-        "dir": { "$ref": "#/$defs/point", "description": "Outward unit direction in drawing coords (x right, y down), snapped to an axis." },
-        "role": { "$ref": "#/$defs/prop", "description": "suction | discharge | in | out | branch | tap | process | unknown" }
+        "id": {
+          "type": "string"
+        },
+        "pos_px": {
+          "$ref": "#/$defs/point"
+        },
+        "dir": {
+          "$ref": "#/$defs/point",
+          "description": "Outward unit direction in drawing coords (x right, y down), snapped to an axis."
+        },
+        "role": {
+          "$ref": "#/$defs/prop",
+          "description": "suction | discharge | in | out | branch | tap | process | unknown"
+        }
       }
     },
     "node": {
       "type": "object",
-      "required": ["id", "type", "subtype", "tag", "bbox_px", "ports", "state", "props"],
+      "required": [
+        "id",
+        "type",
+        "subtype",
+        "tag",
+        "bbox_px",
+        "ports",
+        "state",
+        "props"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "description": "Stable id (GraphML node id for reference graphs)." },
-        "type": {
-          "enum": ["pump", "valve", "instrument", "tank", "vessel", "heat_exchanger", "equipment",
-                   "inlet_outlet", "junction", "boundary"]
+        "id": {
+          "type": "string",
+          "description": "Stable id (GraphML node id for reference graphs)."
         },
-        "subtype": { "$ref": "#/$defs/prop" },
-        "tag": { "$ref": "#/$defs/prop" },
-        "bbox_px": { "$ref": "#/$defs/bbox", "description": "[xmin, ymin, xmax, ymax] on the sheet image; provenance = top-level source." },
-        "ports": { "type": "array", "items": { "$ref": "#/$defs/port" } },
-        "state": { "$ref": "#/$defs/prop" },
-        "props": { "type": "object", "additionalProperties": { "$ref": "#/$defs/prop" } }
+        "type": {
+          "enum": [
+            "pump",
+            "valve",
+            "instrument",
+            "tank",
+            "vessel",
+            "heat_exchanger",
+            "equipment",
+            "inlet_outlet",
+            "junction",
+            "boundary",
+            "fitting"
+          ]
+        },
+        "subtype": {
+          "$ref": "#/$defs/prop"
+        },
+        "tag": {
+          "$ref": "#/$defs/prop"
+        },
+        "bbox_px": {
+          "$ref": "#/$defs/bbox",
+          "description": "[xmin, ymin, xmax, ymax] on the sheet image; provenance = top-level source."
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "state": {
+          "$ref": "#/$defs/prop"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/prop"
+          }
+        }
       }
     },
     "edge": {
       "type": "object",
-      "required": ["id", "from", "from_port", "to", "to_port", "kind", "line_no", "props"],
+      "required": [
+        "id",
+        "from",
+        "from_port",
+        "to",
+        "to_port",
+        "kind",
+        "line_no",
+        "props"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string" },
-        "from": { "type": "string" },
-        "from_port": { "type": "string" },
-        "to": { "type": "string" },
-        "to_port": { "type": "string" },
-        "kind": { "enum": ["pipe", "signal"] },
-        "line_no": { "$ref": "#/$defs/prop" },
-        "props": { "type": "object", "additionalProperties": { "$ref": "#/$defs/prop" } }
+        "id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "from_port": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "to_port": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "pipe",
+            "signal"
+          ]
+        },
+        "line_no": {
+          "$ref": "#/$defs/prop"
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/prop"
+          }
+        }
       }
     }
   }

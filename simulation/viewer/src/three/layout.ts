@@ -60,7 +60,7 @@ export interface Placement {
   /** per-child overrides (pipe supports: post height, head position) */
   parts?: Record<string, { scaleY?: number; y?: number }>;
   /** pipe supports: the pipe centreline point and direction it was placed under (for verification) */
-  support?: { pipe: Vector3; dir: Vector3; r: number };
+  support?: { pipe: Vector3; dir: Vector3; r: number; baseY?: number };
 }
 
 export interface LabelAnchor { nodeId: string; text: string; sub: string; pos: Vector3; kind: string }
@@ -84,7 +84,7 @@ export interface TwinLayout {
   backtracks: string[];
   /** concrete pad: fitted to the content with PAD_MARGIN all round */
   pad: { cx: number; cz: number; w: number; d: number };
-  stats: { nodes: number; pipes: number; elbows: number; flanges: number; reducers: number; tees: number; pipeLength: number; supports: number; unsupported: number };
+  stats: { nodes: number; pipes: number; elbows: number; flanges: number; reducers: number; tees: number; pipeLength: number; supports: number; unsupported: number; nozzleCarried: number };
   warnings: string[];
 }
 
@@ -165,7 +165,7 @@ export function assetFor(node: GNode, idx: AssetIndex): { asset: string; fallbac
       return has(a) ? { asset: a, fallback: false } : { asset: "unknown_valve_nps6", fallback: !!st };
     }
     case "instrument":
-      if (/flow/.test(st)) return pick("flow_meter_nps6", "pressure_transmitter");
+      if (/flow_?meter/.test(st)) return pick("flow_meter_nps6", "pressure_transmitter");
       if (/gauge|^pi$/.test(st)) return pick("pressure_gauge", "pressure_transmitter");
       return { asset: "pressure_transmitter", fallback: !/pressure_transmitter|pit|pt/.test(st) };
     case "tank": return pick(/horiz/.test(st) ? "horizontal_tank" : "vertical_tank", "generic_equipment");
@@ -178,6 +178,8 @@ export function assetFor(node: GNode, idx: AssetIndex): { asset: string; fallbac
     case "inlet_outlet":
     case "boundary": return pick("inlet_outlet_nps6", "flange_wn_nps6");
     case "junction": return pick("tee_nps6", "tee_nps6");
+    // an orifice plate is held between a flange pair in the line
+    case "fitting": return /orifice/.test(st) ? pick("flange_pair_nps6", "flange_pair_nps6") : { asset: "flange_pair_nps6", fallback: true };
   }
   return { asset: "generic_equipment", fallback: true };
 }
@@ -273,7 +275,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   const { index } = lib;
   const warnings: string[] = [];
   const placements: Placement[] = [];
-  const stats = { nodes: 0, pipes: 0, elbows: 0, flanges: 0, reducers: 0, tees: 0, pipeLength: 0, supports: 0, unsupported: 0 };
+  const stats = { nodes: 0, pipes: 0, elbows: 0, flanges: 0, reducers: 0, tees: 0, pipeLength: 0, supports: 0, unsupported: 0, nozzleCarried: 0 };
   const plinths: Box3[] = [];
   const backtracks: string[] = [];
   const keepouts: Box3[] = [];
@@ -305,7 +307,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const { asset, fallback } = assetFor(n, index);
     let kind: NodeState["kind"] = EQUIPMENT.has(n.type) ? "equipment" : "inline";
     let a: string | null = asset;
-    if (n.type === "instrument" && !/flow/.test(String(n.subtype?.value ?? ""))) kind = "tap_instrument";
+    if (n.type === "instrument" && !/flow_?meter/.test(String(n.subtype?.value ?? ""))) kind = "tap_instrument";
     if (n.type === "junction") {
       const tapPorts = n.ports.filter((p) => p.role?.value === "tap");
       const others = n.ports.filter((p) => p.role?.value !== "tap");
@@ -313,6 +315,10 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       if (others.length === 2 && opposite) { kind = "tap_point"; a = null; }
       else if (others.length === 2 && tapPorts.length === 0) kind = "corner", a = "elbow_90_nps6";
       else if (others.length === 2) { kind = "tap_point"; a = null; }
+      // a process line that ends where instruments are tapped: the pipe end is closed by a blind flange
+      else if (others.length === 1) a = "flange_pair_nps6";
+      // no process line left at all (lines missing from the drawing): nothing to draw here
+      else if (others.length === 0) { kind = "tap_point"; a = null; }
     }
     st.set(n.id, { node: n, asset: a, fallback, kind, portMap: {} });
   }
@@ -504,7 +510,10 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (lift > 0 && !parts.baseplate) {
       pos.y = Math.ceil(lift * 20) / 20;
       const fb = lib.bounds[s.asset!].clone().applyMatrix4(new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
-      plinths.push(new Box3(new Vector3(fb.min.x - PLINTH_MARGIN, 0, fb.min.z - PLINTH_MARGIN), new Vector3(fb.max.x + PLINTH_MARGIN, pos.y, fb.max.z + PLINTH_MARGIN)));
+      // four corner piers, not a solid block: the bottom-outlet pipe leaves between them, above the slab
+      const P = Math.min(0.35, (fb.max.x - fb.min.x) / 3, (fb.max.z - fb.min.z) / 3);
+      for (const [x0, z0] of [[fb.min.x, fb.min.z], [fb.max.x - P, fb.min.z], [fb.min.x, fb.max.z - P], [fb.max.x - P, fb.max.z - P]])
+        plinths.push(new Box3(new Vector3(x0, 0, z0), new Vector3(x0 + P, pos.y, z0 + P)));
     }
     if (parts.baseplate) {
       pos.y = PLINTH_H;
@@ -537,7 +546,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       const list = elevCandidates.get(root) ?? [];
       if (!isVertical(end.dir)) list.unshift(end.pos.y);
       else if (end.dir.y > 0) list.push(Math.max(end.pos.y + 0.75, equipTop(sa) + 0.5));   // flange + reducer + 2 elbows
-      else list.push(Math.max(0.45, end.pos.y - 0.6));
+      else list.push(Math.max(0.3, end.pos.y - GASKET - FLANGE_LEN6 - ELBOW_R6));              // one elbow below a bottom outlet, never below grade
       elevCandidates.set(root, list);
     }
   }
@@ -567,6 +576,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (!groupCache.has(ck)) groupCache.set(ck, clearKeepouts(uf, root, axis, rawGroupValue(uf, root, axis)));
     return groupCache.get(ck)!;
   }
+  const shiftedTo: [number[], number[]] = [[], []];
   /** A straight run must not pass over a motor keep-out: shift it sideways (drawing side). */
   function clearKeepouts(uf: UnionFind, root: string, axis: 0 | 1, v: number): number {
     const members = uf.keys().filter((k) => uf.find(k) === root);
@@ -587,10 +597,14 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
         const [a0, a1] = axis === 1 ? [k.min.x, k.max.x] : [k.min.z, k.max.z];
         const [c0, c1] = axis === 1 ? [k.min.z, k.max.z] : [k.min.x, k.max.x];
         if (hi <= a0 || lo >= a1 || v <= c0 - pad || v >= c1 + pad) continue;
-        v = v < (c0 + c1) / 2 ? c0 - pad : c1 + pad;
+        const out = v < (c0 + c1) / 2 ? -1 : 1;
+        v = out < 0 ? c0 - pad : c1 + pad;
+        // another line already moved to this side of the keep-out: run parallel to it, 0.5 m further out
+        while (shiftedTo[axis].some((u) => Math.abs(u - v) < 0.45)) v += out * 0.5;
         moved = true;
       }
       if (!moved) break;
+      shiftedTo[axis].push(v);
     }
     return v;
   }
@@ -605,6 +619,8 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       const end = assetPortWorld(s, name);
       const along = axis === 1 ? Math.abs(end.dir.z) : Math.abs(end.dir.x); // port pointing across the line: no anchor
       if (along > 0.7) continue;
+      // a top / bottom nozzle or a generic face anchor does not say where the drawn line runs
+      if (Math.abs(end.dir.y) > 0.7 || name.startsWith("port_anchor")) continue;
       return axis === 0 ? end.pos.x : end.pos.z;
     }
     const vals = members.filter((m) => !m.includes(":")).map((m) => W(drawingCentre(byId.get(m)!))[axis]);
@@ -628,6 +644,10 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       const [a, b] = ports;
       X = planDir(a.dir).negate(); Y = planDir(b.dir);
       s.portMap = { [a.id]: "port_in", [b.id]: "port_out" };
+    } else if (n.type === "junction" && s.asset === "flange_pair_nps6") {
+      const pr = ports.find((p) => p.role?.value !== "tap")!;
+      X = planDir(pr.dir).negate();
+      s.portMap = { [pr.id]: "port_in" };
     } else if (n.type === "junction") {
       // tee: run axis = the opposite pair, branch = the third port
       let pair: [number, number] | null = null;
@@ -643,6 +663,8 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       // off-page marker / section cut: its port points along the drawing port
       X = planDir(ports[0].dir).negate();
       s.portMap = { [ports[0].id]: Object.keys(entry.ports)[0] };
+    } else if (ports.length === 0) {
+      X = new Vector3(1, 0, 0);                 // unconnected in the graph: drawn as-is, flow axis along +X
     } else {
       const inP = ports.find((p) => p.role?.value === "in") ?? ports.find((p) => p.role?.value !== "out") ?? ports[0];
       X = planDir(inP.dir).negate();
@@ -654,6 +676,24 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       s.matrix = basis(X, Y, pos.clone().sub(local));
     } else s.matrix = basis(X, Y, pos);
     if (n.type !== "junction" && s.kind !== "corner") s.portMap = matchPorts(s, entry, (nm) => v3(entry.ports[nm].dir).transformDirection(s.matrix!), true);
+  }
+
+  // ---- 4b. an off-page / open-end marker drawn on top of another item (two lines ending at one spot)
+  // steps back along its own pipe until it is clear
+  {
+    const linkedIds = new Set(pipeEdges.flatMap((e) => [`${e.from}|${e.to}`, `${e.to}|${e.from}`]));
+    const boxOf = (o: NodeState) => lib.bounds[o.asset!].clone().applyMatrix4(o.matrix!).expandByScalar(-0.02);
+    const placed = () => [...st.values()].filter((o) => o.asset && o.matrix && lib.bounds[o.asset] && o.kind !== "tap_instrument");
+    for (const s of st.values()) {
+      if (s.kind !== "inline" || s.node.ports.length !== 1 || !s.asset || !s.matrix || !lib.bounds[s.asset]) continue;
+      const step = planDir(s.node.ports[0].dir).multiplyScalar(0.25);
+      for (let k = 0; k < 6; k++) {
+        const b = boxOf(s);
+        if (!placed().some((o) => o !== s && !linkedIds.has(`${s.node.id}|${o.node.id}`) && boxOf(o).intersectsBox(b))) break;
+        s.matrix.premultiply(new Matrix4().makeTranslation(step.x, 0, step.z));
+        s.centre?.add(step);
+      }
+    }
   }
 
   // ---- 5. model placements for nodes
@@ -748,15 +788,15 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   // equipment obstacles in plan
   const equipBoxes = [...st.values()].filter((s) => s.kind === "equipment").map((s) => ({ id: s.node.id, box: lib.bounds[s.asset!].clone().applyMatrix4(s.matrix!) }));
 
-  const runs: { pts: Vector3[]; nps: number; edgeId: string; ends: [string, string] }[] = [];
-  function addRun(points: Vector3[], nps: number, edgeId: string, ends: [string, string] = ["", ""]) {
+  const runs: { pts: Vector3[]; nps: number; edgeId: string; ends: [string, string]; endKinds: [string, string] }[] = [];
+  function addRun(points: Vector3[], nps: number, edgeId: string, ends: [string, string] = ["", ""], endKinds: [string, string] = ["", ""]) {
     const k = npsScale(nps), R = ELBOW_R6 * k;
     const pts = points.filter((p, i) => i === 0 || p.distanceTo(points[i - 1]) > 1e-4);
     for (let i = 1; i < pts.length - 1;) {   // drop colinear
       const u = pts[i].clone().sub(pts[i - 1]).normalize(), v = pts[i + 1].clone().sub(pts[i]).normalize();
       if (u.dot(v) > 0.999) pts.splice(i, 1); else i++;
     }
-    runs.push({ pts, nps, edgeId, ends });
+    runs.push({ pts, nps, edgeId, ends, endKinds });
     const trimStart: number[] = pts.map(() => 0), trimEnd: number[] = pts.map(() => 0);
     for (let i = 1; i < pts.length - 1; i++) {
       const u = pts[i].clone().sub(pts[i - 1]).normalize(), v = pts[i + 1].clone().sub(pts[i]).normalize();
@@ -784,6 +824,25 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const AB = B.pos.clone().sub(A.pos);
     // straight shot
     if (A.dir.dot(B.dir) < -0.999 && AB.clone().normalize().dot(A.dir) > 0.999) return [A.pos, B.pos];
+    // a bottom outlet to a top nozzle: leave the outlet sideways under its item (towards the other
+    // end), rise beside the item, cross over above the top nozzle and drop into it
+    if (isVertical(A.dir) && isVertical(B.dir) && A.dir.y * B.dir.y < 0) {
+      const D = A.dir.y < 0 ? A : B, U = D === A ? B : A;
+      const box = equipBoxes.find((b) => b.id === D.owner)?.box;
+      const dx = U.pos.x - D.pos.x, dz = U.pos.z - D.pos.z;
+      const alongX = Math.abs(dx) >= Math.abs(dz);
+      const sgn = Math.sign(alongX ? dx : dz) || 1;
+      const pad = CLEARANCE + 0.5 * OD[nps >= 1 ? 6 : 0.5] * npsScale(nps) / 1000 + R;
+      const edge = box ? (alongX ? (sgn > 0 ? box.max.x : box.min.x) : (sgn > 0 ? box.max.z : box.min.z)) : (alongX ? D.pos.x : D.pos.z);
+      const yLow = D.pos.y - R, yHigh = Math.max(U.pos.y, box?.max.y ?? 0) + 2 * R;
+      const P = alongX ? new Vector3(edge + sgn * pad, yLow, D.pos.z) : new Vector3(D.pos.x, yLow, edge + sgn * pad);
+      const obs: Rect[] = equipBoxes.filter((b) => b.box.max.y > yHigh - R)
+        .map((b) => ({ x0: b.box.min.x - pad, x1: b.box.max.x + pad, z0: b.box.min.z - pad, z1: b.box.max.z + pad }));
+      const S: V2 = [P.x, P.z], T: V2 = [U.pos.x, U.pos.z];
+      const plan = planRoute(S, null, T, null, obs, 2 * R, true, true) ?? planRoute(S, null, T, null, [], 2 * R, true, true) ?? [S, [T[0], S[1]], T];
+      const out = [D.pos.clone(), new Vector3(D.pos.x, yLow, D.pos.z), P, ...plan.map((q) => new Vector3(q[0], yHigh, q[1])), U.pos.clone()];
+      return D === A ? out : out.reverse();
+    }
     const pts: Vector3[] = [A.pos.clone()];
     let S: V2, hS: number | null;
     // a vertical nozzle must be left in its own direction (never back through its flange):
@@ -801,7 +860,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       yPlan = Math.abs(flat - E.pos.y) < 1e-3 ? E.pos.y : E.pos.y + Math.sign(d) * 2 * R;
     }
     if (isVertical(A.dir)) {
-      const y = isVertical(B.dir) ? (A.dir.y > 0 || B.dir.y > 0 ? Math.max(A.pos.y, B.pos.y) + 2 * R : Math.min(A.pos.y, B.pos.y) - 2 * R) : yPlan;
+      const y = isVertical(B.dir) ? (A.dir.y > 0 || B.dir.y > 0 ? Math.max(A.pos.y, B.pos.y) + 2 * R : Math.min(A.pos.y, B.pos.y) - R) : yPlan;
       pts.push(new Vector3(A.pos.x, y, A.pos.z)); S = [A.pos.x, A.pos.z]; hS = null;
       yPlan = y;
     } else {
@@ -824,7 +883,9 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     tail.push(B.pos.clone());
     const pad = CLEARANCE + 0.5 * OD[nps >= 1 ? 6 : 0.5] * npsScale(nps) / 1000 + R;
     const obs: Rect[] = equipBoxes
-      .filter((b) => b.id !== A.owner && b.id !== B.owner && b.box.min.y < yPlan + R && b.box.max.y > yPlan - R)
+      // its own items too: a run must not cut through the item it leaves from (the ends themselves
+      // sit outside the shell, and an obstacle holding an end is dropped below)
+      .filter((b) => b.box.min.y < yPlan + R && b.box.max.y > yPlan - R)
       .map((b) => ({ x0: b.box.min.x - pad, x1: b.box.max.x + pad, z0: b.box.min.z - pad, z1: b.box.max.z + pad }));
     const rp = OD[6] / 2000 * npsScale(nps);
     for (const k of keepouts) obs.push({ x0: k.min.x - rp, x1: k.max.x + rp, z0: k.min.z - rp, z1: k.max.z + rp });
@@ -870,7 +931,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const first = pts.find((q) => q.distanceTo(A.pos) > 1e-3), last = [...pts].reverse().find((q) => q.distanceTo(B.pos) > 1e-3);
     if (first && first.clone().sub(A.pos).normalize().dot(A.dir) < 0.99) backtracks.push(`${e.id} @ ${e.from}`);
     if (last && last.clone().sub(B.pos).normalize().dot(B.dir) < 0.99) backtracks.push(`${e.id} @ ${e.to}`);
-    addRun(pts, nps, e.id, [st.get(e.from)!.node.type, st.get(e.to)!.node.type]);
+    addRun(pts, nps, e.id, [st.get(e.from)!.node.type, st.get(e.to)!.node.type], [st.get(e.from)!.kind, st.get(e.to)!.kind]);
     connections.push({ edgeId: e.id, kind: "run", from: e.from, fromPort: e.from_port, fromAssetPort: assetPortName(e.from, e.from_port),
       to: e.to, toPort: e.to_port, toAssetPort: assetPortName(e.to, e.to_port), start: A.pos.clone(), end: B.pos.clone() });
   }
@@ -879,8 +940,10 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   // The host is the tap's other end, preferring a process item over another instrument; parallel graph
   // edges between the same instrument and host (e.g. two impulse lines) share the one mounting nipple.
   const otherEnd = (e: GEdge, id: string) => (e.from === id ? e.to : e.from);
+  // a junction left with no process line cannot carry an instrument (it would hang in the air)
+  const canHost = (hid: string) => st.get(hid)?.node.type !== "junction" || edgesAt(hid).some((e) => !isTapEdge(e));
   const tapHost = (id: string) => {
-    const es = edgesAt(id);
+    const es = edgesAt(id).filter((e) => canHost(otherEnd(e, id)));
     const pick = es.find((e) => isTapEdge(e) && st.get(otherEnd(e, id))?.kind !== "tap_instrument")
       ?? es.find((e) => st.get(otherEnd(e, id))?.kind !== "tap_instrument")
       ?? es.find(isTapEdge) ?? es[0];
@@ -889,21 +952,71 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   const tapList = [...st.values()].filter((s) => s.kind === "tap_instrument");
   // instruments mounted on another instrument go after their host
   tapList.sort((a, b) => Number(st.get(tapHost(a.node.id)?.hostId ?? "")?.kind === "tap_instrument") - Number(st.get(tapHost(b.node.id)?.hostId ?? "")?.kind === "tap_instrument"));
+  // item boxes already standing (equipment, in-line items) + instruments as they are mounted
+  const occupied: { id: string; box: Box3 }[] = placements.filter((p) => p.nodeId && lib.bounds[p.asset]).map((p) => ({ id: p.nodeId!, box: lib.bounds[p.asset].clone().applyMatrix4(p.matrix).expandByScalar(-0.02) }));
   for (const s of tapList) {
     const th = tapHost(s.node.id);
     const tapEdge = th?.edge;
     const host = th ? st.get(th.hostId) : undefined;
     const onInstrument = host?.kind === "tap_instrument" && !!host.centre;
     const hostNps = host && !onInstrument ? Math.max(...edgesAt(host.node.id).filter((e) => !isTapEdge(e)).map(edgeNps), 1) : lineNpsDefault;
-    const r = onInstrument ? 0 : (OD[6] / 2000) * npsScale(hostNps);
+    const onEquipment = host?.kind === "equipment" && !!host.matrix && !!host.asset && !!lib.bounds[host.asset];
+    const r = onInstrument || onEquipment ? 0 : (OD[6] / 2000) * npsScale(hostNps);
     const hostTop = onInstrument && host!.asset && lib.bounds[host!.asset] ? lib.bounds[host!.asset].max.y : 0;
-    const base = host?.centre?.clone().add(new Vector3(0, hostTop, 0)) ?? new Vector3(...W(drawingCentre(s.node)).flatMap((v, i) => (i === 0 ? [v, 1.2] : [v])) as [number, number, number]);
+    // on equipment: on its top (an instrument connection on the shell / head), not inside it
+    const eqTop = onEquipment ? lib.bounds[host!.asset!].clone().applyMatrix4(host!.matrix!) : null;
+    const base = eqTop ? new Vector3(host!.centre!.x, eqTop.max.y, host!.centre!.z) : host?.centre?.clone().add(new Vector3(0, hostTop, 0)) ?? new Vector3(...W(drawingCentre(s.node)).flatMap((v, i) => (i === 0 ? [v, 1.2] : [v])) as [number, number, number]);
+    // several instruments on one host (or crowding a neighbour): spread them along the host's pipe,
+    // never off its end (a dead end only has pipe on one side)
+    if (host && !onInstrument && !onEquipment && s.asset && lib.bounds[s.asset]) {
+      const legs = host.node.ports.filter((p) => p.role?.value !== "tap").map((p) => planDir(p.dir));
+      const axis = legs[0]?.clone() ?? new Vector3(1, 0, 0);
+      const both = legs.length !== 1;
+      const sb = lib.bounds[s.asset];
+      const boxAt = (b: Vector3) => sb.clone().translate(b.clone().add(new Vector3(0, r + TAP_NIPPLE, 0))).expandByScalar(-0.02);
+      const clear = (b: Vector3) => { const bx = boxAt(b); return !occupied.some((o) => o.id !== host.node.id && o.box.intersectsBox(bx)); };
+      const steps = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6].filter((t) => both || t >= 0);
+      const t = steps.find((t) => clear(base.clone().addScaledVector(axis, t)));
+      if (t) base.addScaledVector(axis, t);
+    }
+    if (eqTop && s.asset && lib.bounds[s.asset]) {
+      // several instruments on one equipment top: spread over the top, inside its outline
+      const sb = lib.bounds[s.asset];
+      const clear = (q: Vector3) => !occupied.some((o) => o.id !== host!.node.id && o.box.intersectsBox(sb.clone().translate(q.clone().add(new Vector3(0, TAP_NIPPLE, 0))).expandByScalar(-0.02)));
+      const hx = Math.max(0, (eqTop.max.x - eqTop.min.x) / 2 - 0.15), hz = Math.max(0, (eqTop.max.z - eqTop.min.z) / 2 - 0.15);
+      const offs = [[0, 0], ...[0.4, 0.8, 1.2].flatMap((d) => [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]])].filter(([dx, dz]) => Math.abs(dx) <= hx && Math.abs(dz) <= hz);
+      const o = offs.find(([dx, dz]) => clear(base.clone().add(new Vector3(dx, 0, dz))));
+      if (o) base.add(new Vector3(o[0], 0, o[1]));
+    }
     const pos = base.clone().add(new Vector3(0, r + TAP_NIPPLE, 0));
+    if (s.asset && lib.bounds[s.asset]) occupied.push({ id: s.node.id, box: lib.bounds[s.asset].clone().translate(pos).expandByScalar(-0.02) });
     s.matrix = new Matrix4().setPosition(pos);
     s.centre = pos;
     placements.push({ key: s.node.id, nodeId: s.node.id, asset: s.asset!, kind: "instrument", matrix: s.matrix, fallback: s.fallback });
     stats.nodes++;
-    if (!tapEdge || !host) continue;           // unconnected in the graph: no stub pipe is drawn
+    if ((!tapEdge || !host) && s.asset && lib.bounds[s.asset]) {
+      // nudge it (and its floor stand) off anything it would sit in or stand through: an item drawn
+      // next to it, or a pipe run passing under it
+      const sb = lib.bounds[s.asset];
+      const hit = (q: Vector3) => {
+        const head = sb.clone().translate(q).expandByScalar(-0.02);
+        const column = new Box3(new Vector3(q.x - 0.08, 0, q.z - 0.08), new Vector3(q.x + 0.08, head.min.y, q.z + 0.08));
+        return occupied.some((o) => o.id !== s.node.id && (o.box.intersectsBox(head) || o.box.intersectsBox(column)))
+          || runs.some((r) => r.pts.some((b2, i) => i > 0 && Math.min(r.pts[i - 1].y, b2.y) < head.max.y + 0.1 && distToSeg2(q, r.pts[i - 1], b2) < 0.25 + Math.max(head.max.x - head.min.x, head.max.z - head.min.z) / 2));
+      };
+      if (hit(pos)) {
+        const offs = [0.4, 0.8, 1.2, 1.6, 2.0].flatMap((d) => [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]]);
+        const o = offs.find(([dx, dz]) => !hit(pos.clone().add(new Vector3(dx, 0, dz))));
+        if (o) { pos.add(new Vector3(o[0], 0, o[1])); s.matrix.setPosition(pos); occupied[occupied.length - 1].box = sb.clone().translate(pos).expandByScalar(-0.02); }
+      }
+    }
+    if (!tapEdge || !host) {
+      // unconnected in the graph: no process connection is drawn; it stands on a 2 in pipe stand so it does not float
+      const bottom = pos.y + (lib.bounds[s.asset!]?.min.y ?? 0);
+      const k = npsScale(2);
+      if (bottom > 0.05) placements.push({ key: `${s.node.id}:stand`, asset: "pipe_nps6", kind: "pipe", matrix: basis(UP, new Vector3(-1, 0, 0), new Vector3(pos.x, bottom / 2, pos.z), new Vector3(bottom, k, k)) });
+      continue;
+    }
     for (const e of edgesAt(s.node.id).filter((e) => otherEnd(e, s.node.id) === host.node.id))
       connections.push({ edgeId: e.id, kind: "tap", from: s.node.id, fromPort: "", fromAssetPort: null, to: host.node.id, toPort: "", toAssetPort: null, start: pos.clone(), end: base.clone() });
     const tapNps = edgeNps(tapEdge);
@@ -914,9 +1027,9 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   }
 
   // ---- 9. pipe supports (every <= 3.5 m, near valves, at elbows that change elevation)
-  const supports: { p: Vector3; d: Vector3; nps: number }[] = [];
+  const supports: { p: Vector3; d: Vector3; nps: number; baseY?: number; frame?: boolean }[] = [];
   const equipFoot = [...equipBoxes.map((b) => b.box), ...plinths];
-  const blockedAt = (p: Vector3) => equipFoot.some((b) => p.x > b.min.x - 0.15 && p.x < b.max.x + 0.15 && p.z > b.min.z - 0.15 && p.z < b.max.z + 0.15 && b.max.y < p.y + 0.1);
+  const blockedAt = (p: Vector3, m = 0.15) => equipFoot.some((b) => p.x > b.min.x - m && p.x < b.max.x + m && p.z > b.min.z - m && p.z < b.max.z + m && b.max.y < p.y + 0.1);
   const lowerPipeBelow = (p: Vector3) => runs.some((r) => r.pts.some((q, i) => i > 0 && Math.abs(r.pts[i - 1].y - q.y) < 1e-3 && q.y < p.y - 0.3 &&
     distToSeg2(p, r.pts[i - 1], q) < 0.35));
   for (const r of runs) {
@@ -953,23 +1066,70 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       }
     }
   }
+  // second pass: a horizontal run >= 1 m still without a support gets one at the first free spot along
+  // it; if it runs over equipment the whole way, a short stool stands on the equipment top instead
+  const hasSupport = (a: Vector3, b: Vector3) => supports.some((s) => distToSeg2(s.p, a, b) < 0.9 && Math.abs(s.p.y - a.y) < 0.5);
+  for (const r of runs) for (let i = 1; i < r.pts.length; i++) {
+    const a = r.pts[i - 1], b = r.pts[i];
+    if (r.nps < 1 || Math.abs(a.y - b.y) > 1e-3 || a.y < 0.25 || a.distanceTo(b) < 1.0 || hasSupport(a, b)) continue;
+    const d = b.clone().sub(a); const L = d.length(); d.normalize();
+    const cands: number[] = [];
+    for (let t = L / 2, k = 0; k < 2 * L / 0.2; k++) { const tt = L / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2; if (tt >= 0.3 && tt <= L - 0.3) cands.push(tt); void t; }
+    let placed = false;
+    for (const tt of cands) {
+      const p = a.clone().addScaledVector(d, tt);
+      if (blockedAt(p) || lowerPipeBelow(p)) continue;
+      supports.push({ p, d: d.clone(), nps: r.nps });
+      placed = true;
+      break;
+    }
+    if (placed) continue;
+    // over a lower pipe: a two-post frame straddles it (posts may stand close to a plinth)
+    for (const tt of cands) {
+      const p = a.clone().addScaledVector(d, tt);
+      if (blockedAt(p, 0.05)) continue;
+      supports.push({ p, d: d.clone(), nps: r.nps, frame: true });
+      placed = true;
+      break;
+    }
+    if (placed) continue;
+    for (const tt of cands) {
+      const p = a.clone().addScaledVector(d, tt);
+      // (within a post's half-width of its edge counts: the post then stands on the plinth / equipment edge)
+      const m = 0.15;
+      const eq = equipFoot.find((bx) => p.x > bx.min.x - m && p.x < bx.max.x + m && p.z > bx.min.z - m && p.z < bx.max.z + m && bx.max.y < p.y - 0.35);
+      if (!eq) continue;
+      supports.push({ p, d: d.clone(), nps: r.nps, baseY: eq.max.y, frame: lowerPipeBelow(p) });
+      break;
+    }
+  }
   for (const [i, s] of supports.entries()) {
-    const frame = s.p.y > SUPPORT_FRAME_ABOVE;
+    const frame = !!s.frame || s.p.y - (s.baseY ?? 0) > SUPPORT_FRAME_ABOVE;
     const asset = frame ? "pipe_support_frame" : "pipe_support_tpost";
     if (!index.assets[asset]) continue;
     const top = index.assets[asset].ports.port_pipe.pos_m[1];        // pipe centre with a 1 m post
     const r = OD[6] / 2000 * npsScale(s.nps);
-    const postH = s.p.y - (top - 1.0) - (r - OD[6] / 2000);
-    const m = basis(s.d, UP, new Vector3(s.p.x, 0, s.p.z));
+    const base = s.baseY ?? 0;
+    const postH = s.p.y - base - (top - 1.0) - (r - OD[6] / 2000);
+    const m = basis(s.d, UP, new Vector3(s.p.x, base, s.p.z));
     const parts: Placement["parts"] = frame ? { post_l: { scaleY: postH }, post_r: { scaleY: postH }, head: { y: postH } } : { post: { scaleY: postH }, head: { y: postH } };
-    placements.push({ key: `support${i}`, asset, kind: "fitting", matrix: m, parts, support: { pipe: s.p.clone(), dir: s.d.clone(), r } });
+    placements.push({ key: `support${i}`, asset, kind: "fitting", matrix: m, parts, support: { pipe: s.p.clone(), dir: s.d.clone(), r, baseY: base } });
     stats.supports++;
   }
   // a horizontal run longer than 1 m with no support under it and not resting on equipment
   for (const r of runs) for (let i = 1; i < r.pts.length; i++) {
     const a = r.pts[i - 1], b = r.pts[i];
     if (r.nps < 1 || Math.abs(a.y - b.y) > 1e-3 || a.distanceTo(b) < 1.0) continue;
-    if (!supports.some((s) => distToSeg2(s.p, a, b) < 0.9 && Math.abs(s.p.y - a.y) < 0.5)) { stats.unsupported++; warnings.push(`${r.edgeId}: run without support`); }
+    // a spool of <= 1.5 m straight off an equipment nozzle is carried by the nozzle (and the next support)
+    // (horizontal length counted from the nozzle: risers off a nozzle are carried by it)
+    const hor = (j0: number, j1: number) => { let t = 0; for (let j = j0 + 1; j <= j1; j++) if (Math.abs(r.pts[j - 1].y - r.pts[j].y) < 1e-3) t += r.pts[j - 1].distanceTo(r.pts[j]); return t; };
+    const offNozzle = (r.endKinds[0] === "equipment" && hor(0, i) <= 2.0) || (r.endKinds[1] === "equipment" && hor(i - 1, r.pts.length - 1) <= 2.0);
+    if (!hasSupport(a, b) && offNozzle) { stats.nozzleCarried++; continue; }
+    if (!hasSupport(a, b)) {
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      const why = [blockedAt(mid) ? "over equipment" : "", lowerPipeBelow(mid) ? "over a pipe" : "", `y ${mid.y.toFixed(2)}`, `L ${a.distanceTo(b).toFixed(1)}`].filter(Boolean).join(", ");
+      stats.unsupported++; warnings.push(`${r.edgeId}: run without support (${why})`);
+    }
   }
 
   const nodeCentres: Record<string, Vector3> = {};
@@ -1010,7 +1170,6 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (!b) continue;
     const tag = s.node.tag?.value ?? null;
     const st2 = String(s.node.subtype?.value ?? s.node.type).replace(/_/g, " ");
-    if (s.node.type === "junction" && !tag) continue;
     const c = b.getCenter(new Vector3());
     labels.push({ nodeId: s.node.id, text: tag ?? st2, sub: tag ? st2 : s.node.id, pos: new Vector3(c.x, b.max.y + 0.22, c.z), kind: s.node.type });
   }

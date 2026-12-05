@@ -8,6 +8,7 @@ import type { Graph } from "../data/types";
 import { verifyTwin } from "./verify";
 import { attachOutline } from "./outline";
 import { serviceIndex } from "./service";
+import { reviewIndex } from "../ui/model";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
@@ -139,7 +140,7 @@ export function connectedRun(graph: Graph, id: string): { edges: Set<string>; no
 
 /** Selected: accent outline (constant px) + dashed x-ray where hidden + subtle emissive glow.
  *  Connected pipes to the next equipment: softer outline. Hover: thin neutral outline. */
-export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string }) {
+export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string }) {
   const selected = useApp((s) => s.selected);
   const hovered = useApp((s) => s.hovered);
   const matchOf = (s: { kind: string; id: string } | null) => (i: number) => {
@@ -155,6 +156,12 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
   }, [selected, layout, graph]);
   const hov = useMemo(() => (hovered && selected && hovered.id === selected.id ? [] : layout.placements.map((_, i) => i).filter(matchOf(hovered))), [hovered, selected, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // items a person should check (see reviewReasons): thin amber outline, under the selection's
+  const review = useMemo(() => {
+    const ids = reviewIndex(graph);
+    return layout.placements.map((p, i) => (p.nodeId && ids.has(p.nodeId) && p.nodeId !== selected?.id ? i : -1)).filter((i) => i >= 0);
+  }, [graph, layout, selected]);
+  useEffect(() => attachOutline(review.flatMap((i) => twin.meshes[i]), { color: colors.review, px: 1.5 }, 4, 16), [review, twin, colors.review]);
   useEffect(() => attachOutline(near.flatMap((i) => twin.meshes[i]), { color: colors.near, px: 2 }, 5, 1), [near, twin, colors.near]);
   useEffect(() => attachOutline(hov.flatMap((i) => twin.meshes[i]), { color: colors.hover, px: 1.5 }, 6, 2), [hov, twin, colors.hover]);
   useEffect(() => attachOutline(sel.flatMap((i) => twin.meshes[i]), { color: colors.accent, px: 2.5, xray: true, dash: 3 }, 8, 4), [sel, twin, colors.accent]);

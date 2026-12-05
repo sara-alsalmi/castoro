@@ -104,6 +104,14 @@ code, .mono { font-family: var(--font-mono); font-size: 11.5px; }
 .tag3d.is-hov { transform: scale(1.06); border-color: var(--ink-3); }
 .tag3d.is-sel { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
 .tag3d.k-line { border-color: var(--cyan); }
+/* items to check by a person: amber "?" badge (alone on untagged items) */
+.tag3d.needs-review { border-color: color-mix(in oklab, var(--amber) 70%, var(--line-2)); }
+.tag3d .q { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 5px; border-radius: 50%; background: var(--amber); color: var(--amber-ink); font: 700 10px/1 var(--mono, monospace); font-style: normal; vertical-align: 1px; }
+.tag3d.q-only { padding: 3px; border-radius: 50%; }
+.tag3d.q-only .q { margin: 0; }
+.row.review { background: var(--amber-soft); border: 1px solid color-mix(in oklab, var(--amber) 45%, transparent); border-radius: 8px; padding: 7px 8px; margin-bottom: 6px; }
+.row.review .k { color: var(--amber); font-weight: 600; }
+.row.review ul { margin: 0; padding-left: 16px; }
 .tag3d.k-line b { color: var(--cyan); }
 
 /* vision state */

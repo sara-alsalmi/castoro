@@ -3305,7 +3305,7 @@
       1474.0
      ],
      "dir": [
-      1.0,
+      -1.0,
       0.0
      ],
      "role": {
@@ -3321,11 +3321,11 @@
       1474.0
      ],
      "dir": [
-      -1.0,
-      0.0
+      0.0,
+      -1.0
      ],
      "role": {
-      "value": "in",
+      "value": "out",
       "source": "drawing",
       "method": "arrow_pixels"
      }
@@ -3337,11 +3337,11 @@
       1474.0
      ],
      "dir": [
-      0.0,
-      -1.0
+      1.0,
+      0.0
      ],
      "role": {
-      "value": "out",
+      "value": "in",
       "source": "drawing",
       "method": "arrow_pixels"
      }
@@ -4186,7 +4186,7 @@
    "from": "valve14",
    "from_port": "p2",
    "to": "crossing150",
-   "to_port": "p0",
+   "to_port": "p2",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -5352,7 +5352,7 @@
    "from": "valve34",
    "from_port": "p0",
    "to": "crossing150",
-   "to_port": "p1",
+   "to_port": "p0",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -5933,7 +5933,7 @@
   {
    "id": "pipe_crossing150__crossing70",
    "from": "crossing150",
-   "from_port": "p2",
+   "from_port": "p1",
    "to": "crossing70",
    "to_port": "p1",
    "kind": "pipe",

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
 import { useMemo } from "react";
-import { baseName, connected, directConnections, human, nameIndex, nodeTitle, typeTitle, uniqueProps, type NameInfo } from "./model";
+import { connected, directConnections, human, subtypeLabel, nameIndex, nodeTitle, reviewReasons, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
 
 export function Badge({ src }: { src?: string }) {
@@ -10,9 +10,9 @@ export function Badge({ src }: { src?: string }) {
   return <span className={`badge src-${src}`} title={`source: ${src}`}>{src}</span>;
 }
 
-function Row({ k, children, src, wide }: { k: string; children: ReactNode; src?: string; wide?: boolean }) {
+function Row({ k, children, src, wide, cls }: { k: string; children: ReactNode; src?: string; wide?: boolean; cls?: string }) {
   return (
-    <div className={`row${wide ? " wide" : ""}`}>
+    <div className={`row${wide ? " wide" : ""}${cls ? ` ${cls}` : ""}`}>
       <span className="k">{k}</span>
       <span className="v">{children}</span>
       <Badge src={src} />
@@ -60,19 +60,21 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
   const lines = uniqueProps(pipes.map((c) => c.edge.line_no));
   const sizes = uniqueProps(pipes.map((c) => c.edge.props.nps));
   const extra = Object.entries(n.props ?? {}).filter(([k]) => k !== "gt_label");
+  const review = reviewReasons(g, n);
   return (
     <>
       <header className="insp-head">
         <span className="insp-ic"><TypeIcon n={n} size={26} /></span>
         <div>
-          <small>{typeTitle(n.type)}{n.subtype?.value ? ` · ${human(n.subtype.value)}` : ""}</small>
+          <small>{typeTitle(n.type)}{subtypeLabel(n) ? ` · ${subtypeLabel(n)}` : ""}</small>
           <h2>{names.get(n.id)?.name ?? nodeTitle(n)}</h2>
           {names.get(n.id)?.qualifier && <span className="qual">{names.get(n.id)!.qualifier}</span>}
         </div>
       </header>
       <div className="card">
+        {review.length > 0 && <Row k="Needs review" wide cls="review"><ul>{review.map((r) => <li key={r}>{r}</li>)}</ul></Row>}
         <Row k="Type" src="drawing">{typeTitle(n.type)}</Row>
-        <Row k="Subtype" src={n.subtype?.source}>{baseName(n)}</Row>
+        <Row k="Subtype" src={subtypeLabel(n) ? n.subtype?.source : undefined}>{subtypeLabel(n) ?? <i className="muted">not identified</i>}</Row>
         <Row k="Tag" src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">not on drawing</i>}</Row>
         <Row k="Line no." wide src={lines[0]?.source}>{lines.length ? lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />) : <i className="muted">—</i>}</Row>
         <Row k="Size" src={sizes[0]?.source}>{sizes.length ? sizes.map((s) => `NPS ${s.value}${s.unit === "in" ? "″" : ""}`).join(" · ") : "—"}</Row>

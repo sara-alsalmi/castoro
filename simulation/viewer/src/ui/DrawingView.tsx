@@ -12,13 +12,21 @@ export function DrawingView({ entry, mini = false }: { entry: SheetEntry | null;
   const hover = useApp((s) => s.hover);
   const set = useApp((s) => s.set);
   const [overlay, setOverlay] = useState(true);
-  const fit = useMemo(() => graphBounds(graph, 80), [graph]);
+  const [fitSignal, setFitSignal] = useState(0);
+  // the whole sheet, contained (plus anything the graph draws outside the image)
+  const fit = useMemo((): [number, number, number, number] => {
+    const g = graphBounds(graph, 20);
+    const d = entry?.drawing;
+    if (!d) return graphBounds(graph, 80);
+    const m = Math.max(d.width, d.height) * 0.01;
+    return [Math.min(0, g[0]) - m, Math.min(0, g[1]) - m, Math.max(d.width, g[2]) + m, Math.max(d.height, g[3]) + m];
+  }, [graph, entry]);
   const focus = useMemo(() => boundsOf(graph, selected), [graph, selected]);
   const d = entry?.drawing;
   const on = (k: "node" | "edge", id: string) => (selected?.kind === k && selected.id === id ? " is-sel" : hovered?.kind === k && hovered.id === id ? " is-hov" : "");
   return (
     <div className="view view-drawing">
-      <PanZoom className="pz" fit={fit} focus={mini && !selected ? null : focus} onBackground={() => (mini ? set({ drawingOpen: true }) : select(null))}>
+      <PanZoom className="pz" fit={fit} fitSignal={fitSignal} focus={focus} onBackground={() => (mini ? set({ drawingOpen: true }) : select(null))}>
         {d && <image href={d.url} x={0} y={0} width={d.width} height={d.height} className="dw-img" />}
         {overlay && (
           <g className="dw-overlay">
@@ -40,6 +48,7 @@ export function DrawingView({ entry, mini = false }: { entry: SheetEntry | null;
         )}
       </PanZoom>
       {!mini && <div className="view-tools">
+        <button className="tool" onClick={() => setFitSignal((k) => k + 1)} title="Show the whole sheet (double-click the background)">Fit</button>
         <button className={`tool${overlay ? " on" : ""}`} onClick={() => setOverlay(!overlay)}>Overlay</button>
         <span className="tool-note">{d ? `${d.sheet_id} · ${d.width}×${d.height} px` : "no drawing"}</span>
       </div>}

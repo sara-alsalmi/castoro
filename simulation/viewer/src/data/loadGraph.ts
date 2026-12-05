@@ -45,8 +45,38 @@ async function sha256(file: File): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Robustness test (dev only, `?drop=0.1&seed=42`): removes a seeded random share of the edges and
+ *  the ports they used, as a vision model that missed those lines would hand over the graph. */
+export function dropEdges(g: Graph, frac: number, seed: number): Graph {
+  let s = seed >>> 0 || 1;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const n = Math.round(g.edges.length * frac);
+  const order = g.edges.map((_, i) => ({ i, r: rnd() })).sort((a, b) => a.r - b.r).slice(0, n);
+  const gone = new Set(order.map((o) => g.edges[o.i].id));
+  const freed = new Set(g.edges.filter((e) => gone.has(e.id)).flatMap((e) => [`${e.from}.${e.from_port}`, `${e.to}.${e.to_port}`]));
+  const kept = g.edges.filter((e) => !gone.has(e.id));
+  const used = new Set(kept.flatMap((e) => [`${e.from}.${e.from_port}`, `${e.to}.${e.to_port}`]));
+  return {
+    ...g,
+    edges: kept,
+    nodes: g.nodes.map((nd) => ({ ...nd, ports: nd.ports.filter((p) => !freed.has(`${nd.id}.${p.id}`) || used.has(`${nd.id}.${p.id}`)) })),
+  };
+}
+
+function devDrop(g: Graph): Graph {
+  if (!import.meta.env.DEV) return g;
+  const q = new URLSearchParams(globalThis.location?.search ?? "");
+  const frac = Number(q.get("drop") ?? 0);
+  return frac > 0 ? dropEdges(g, frac, Number(q.get("seed") ?? 42)) : g;
+}
+
 /** Single entry point for every graph the UI shows. */
 export async function loadGraph(source: GraphSource): Promise<LoadedGraph> {
+  const r = await loadGraphRaw(source);
+  return { ...r, graph: devDrop(r.graph) };
+}
+
+async function loadGraphRaw(source: GraphSource): Promise<LoadedGraph> {
   const index = await loadSheetIndex();
   switch (source.kind) {
     case "sheet": {

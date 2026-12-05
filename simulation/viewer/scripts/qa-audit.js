@@ -69,7 +69,8 @@
     rows.push(row);
   }
   // rendered pieces that belong to no graph edge; items placed twice; unconnected items
-  const strayPieces = L.placements.filter((p) => !p.nodeId && !p.support && (!p.edgeId || !edgeIds.has(p.edgeId))).map((p) => p.key);
+  // (":stand" = the floor stand of an instrument that is unconnected in the graph)
+  const strayPieces = L.placements.filter((p) => !p.nodeId && !p.support && !p.key.endsWith(":stand") && (!p.edgeId || !edgeIds.has(p.edgeId))).map((p) => p.key);
   const placedTwice = [...nodePl.entries()].filter(([, l]) => l.length > 1).map(([id, l]) => `${id} x${l.length}`);
   const deg = new Map(g.nodes.map((n) => [n.id, 0]));
   for (const e of g.edges) { deg.set(e.from, deg.get(e.from) + 1); deg.set(e.to, deg.get(e.to) + 1); }

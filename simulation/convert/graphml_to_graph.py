@@ -84,6 +84,66 @@ def drop_orphan_chains(g: nx.Graph) -> list[str]:
     return dropped
 
 
+# ------------------------------------------- 2b. label fixes and vessel nozzles
+VESSEL_LABELS = {"tank"}
+NOZZLE_MAX_PX = 50.0     # longest side of a nozzle symbol (~0.75 m at the viewer's 0.015 m/px)
+NOZZLE_MIN_PX = 34.0     # its short side must be under ~0.5 m on paper
+NOZZLE_GAP_PX = 15.0     # how close to the vessel outline it must sit
+
+
+def merge_into(g: nx.Graph, n: str, host: str) -> None:
+    """Contract symbol `n` into `host`: its lines now end on the host's outline."""
+    for m in list(g[n]):
+        if m != host and not g.has_edge(host, m):
+            g.add_edge(host, m, edge_label=g.edges[n, m].get("edge_label", "solid"))
+    g.remove_node(n)
+
+
+def apply_reference_fixes(g: nx.Graph, fixes: dict) -> list[dict]:
+    """Corrections to wrong GraphML labels, read from the drawing (logged as 'reference-fix')."""
+    log = []
+    for nid, f in fixes.get("relabel", {}).items():
+        if nid in g:
+            g.nodes[nid]["_type"], g.nodes[nid]["_subtype"] = f["type"], f.get("subtype", "unknown")
+            g.nodes[nid]["_fix"] = f["note"]
+            if f.get("vessel"):
+                g.nodes[nid]["_vessel"] = True
+            log.append({"kind": "relabel", "items": [nid], "source": "reference-fix",
+                        "note": f"{g.nodes[nid]['label']} -> {f['type']}/{f.get('subtype', 'unknown')}: {f['note']}"})
+    for nid, note in fixes.get("not_equipment", {}).items():
+        if nid in g:
+            g.remove_node(nid)
+            log.append({"kind": "not_equipment", "items": [nid], "source": "reference-fix", "note": note})
+    for nid, f in fixes.get("nozzles", {}).items():
+        if nid in g and f["vessel"] in g:
+            merge_into(g, nid, f["vessel"])
+            log.append({"kind": "nozzle_of_vessel", "items": [nid], "source": "reference-fix",
+                        "note": f"part of {f['vessel']}: {f['note']}"})
+    return log
+
+
+def merge_vessel_nozzles(g: nx.Graph) -> list[dict]:
+    """Rule for any sheet: a small 'general' symbol touching a vessel outline is a nozzle of it."""
+    vessels = [n for n in g if g.nodes[n]["label"] in VESSEL_LABELS or g.nodes[n].get("_vessel")]
+    log = []
+    for n in [n for n in g if g.nodes[n]["label"] == "general" and "_type" not in g.nodes[n]]:
+        d = g.nodes[n]
+        w, h = d["xmax"] - d["xmin"], d["ymax"] - d["ymin"]
+        if max(w, h) > NOZZLE_MAX_PX or min(w, h) > NOZZLE_MIN_PX:
+            continue
+        best = None
+        for v in vessels:
+            e = g.nodes[v]
+            gap = max(e["xmin"] - d["xmax"], d["xmin"] - e["xmax"], e["ymin"] - d["ymax"], d["ymin"] - e["ymax"], 0.0)
+            if gap <= NOZZLE_GAP_PX and (best is None or gap < best[0]):
+                best = (gap, v)
+        if best:
+            merge_into(g, n, best[1])
+            log.append({"kind": "nozzle_of_vessel", "items": [n], "source": "rule",
+                        "note": f"part of {best[1]}: small 'general' symbol ({w:.0f}x{h:.0f} px) on its outline"})
+    return log
+
+
 # ------------------------------------------------ 3. snap dangling ends
 def point_segment_distance(p, a, b) -> tuple[float, float]:
     ab = b - a
@@ -308,7 +368,9 @@ def build_ports(g: nx.Graph, runs: list[Run]) -> dict[str, list[dict]]:
             c = center(g, end)
             pos = np.array(pos)
             if is_point(g, end):  # direction = along the pipe away from the point
-                nxt = np.array(r.polyline[1] if side == "a" else r.polyline[-2])
+                # the first vertex >= 15 px away: a few-pixel tracing jog at the point must not set the leg's direction
+                seq = r.polyline[1:] if side == "a" else r.polyline[-2::-1]
+                nxt = next((np.array(q) for q in seq if np.linalg.norm(np.array(q) - c) >= 15), np.array(seq[-1]))
                 out = nxt - c
             else:
                 out = pos - c
@@ -399,6 +461,9 @@ def node_record(g: nx.Graph, n: str, ports: list[dict], assumptions: dict) -> di
     if is_point(g, n):
         ntype = "junction" if g.degree(n) >= 3 else "boundary"
         subtype = prop("tee" if g.degree(n) == 3 else "cross" if g.degree(n) > 3 else "open_end", "reference")
+    elif "_type" in d:
+        ntype = d["_type"]
+        subtype = prop(d["_subtype"], "reference-fix")
     else:
         ntype = TYPE_MAP.get(label, "equipment")
         subtype = prop("off_page" if label == "inlet/outlet" else "unknown",
@@ -409,6 +474,8 @@ def node_record(g: nx.Graph, n: str, ports: list[dict], assumptions: dict) -> di
     elif ntype == "pump":
         state = prop(assumptions["pump_state"]["value"], "assumption")
     props = {"gt_label": prop(label, "reference")}
+    if "_fix" in d:
+        props["reference_fix"] = prop(d["_fix"], "reference-fix")
     if ntype in ("valve", "pump"):
         props["rating_class"] = prop(assumptions["flange_class"]["value"], "assumption")
     return {
@@ -532,6 +599,8 @@ def convert(graphml: Path, assumptions: dict, tags: dict | None = None,
     png = graphml.with_suffix(".png")
     img = np.array(Image.open(png).convert("L")) if png.exists() else None
 
+    fix_log = apply_reference_fixes(g, (tags or {}).get("reference_fixes", {}))
+    fix_log += merge_vessel_nozzles(g)
     dropped = drop_orphan_chains(g)
     snapped = snap_dangling_ends(g)
     split = split_crossings(g)
@@ -577,6 +646,7 @@ def convert(graphml: Path, assumptions: dict, tags: dict | None = None,
              "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."},
             {"kind": "split_crossing", "items": split,
              "note": "4-way crossings split into two straight pass-throughs."},
+            *fix_log,
         ],
     }
     stats = {"self_loops": len(loops), "dropped": len(dropped), "snapped": len(snapped), "split": len(split),

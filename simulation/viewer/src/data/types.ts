@@ -19,7 +19,7 @@ export interface GPort {
 
 export type NodeType =
   | "pump" | "valve" | "instrument" | "tank" | "vessel" | "heat_exchanger"
-  | "equipment" | "inlet_outlet" | "junction" | "boundary";
+  | "equipment" | "inlet_outlet" | "junction" | "boundary" | "fitting";
 
 export interface GNode {
   id: string;

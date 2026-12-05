@@ -506,8 +506,8 @@
       138.7
      ],
      "dir": [
-      1.0,
-      0.0
+      0.0,
+      1.0
      ],
      "role": {
       "value": "branch",
@@ -768,8 +768,8 @@
       1157.5
      ],
      "dir": [
-      1.0,
-      0.0
+      0.0,
+      -1.0
      ],
      "role": {
       "value": "branch",
@@ -2960,8 +2960,8 @@
       87.0
      ],
      "dir": [
-      -1.0,
-      0.0
+      0.0,
+      1.0
      ],
      "role": {
       "value": "out",
@@ -3253,8 +3253,8 @@
       968.0
      ],
      "dir": [
-      1.0,
-      0.0
+      0.0,
+      1.0
      ],
      "role": {
       "value": "in",
@@ -3408,8 +3408,8 @@
       659.0
      ],
      "dir": [
-      1.0,
-      0.0
+      0.0,
+      1.0
      ],
      "role": {
       "value": "in",
@@ -3729,8 +3729,8 @@
       675.0
      ],
      "dir": [
-      -1.0,
-      0.0
+      0.0,
+      -1.0
      ],
      "role": {
       "value": "in",
@@ -4295,6 +4295,22 @@
       676.0
      ],
      "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      468.0,
+      676.0
+     ],
+     "dir": [
       0.0,
       1.0
      ],
@@ -4305,7 +4321,7 @@
      }
     },
     {
-     "id": "p1",
+     "id": "p2",
      "pos_px": [
       468.0,
       676.0
@@ -4318,22 +4334,6 @@
       "value": "in",
       "source": "drawing",
       "method": "flow_propagation"
-     }
-    },
-    {
-     "id": "p2",
-     "pos_px": [
-      468.0,
-      676.0
-     ],
-     "dir": [
-      1.0,
-      0.0
-     ],
-     "role": {
-      "value": "out",
-      "source": "drawing",
-      "method": "arrow_pixels"
      }
     }
    ],
@@ -7940,7 +7940,7 @@
   {
    "id": "pipe_crossing123__crossing242",
    "from": "crossing242",
-   "from_port": "p2",
+   "from_port": "p0",
    "to": "crossing123",
    "to_port": "p0",
    "kind": "pipe",
@@ -8306,7 +8306,7 @@
    "from": "crossing197",
    "from_port": "p0",
    "to": "crossing242",
-   "to_port": "p1",
+   "to_port": "p2",
    "kind": "pipe",
    "line_no": {
     "value": null,
@@ -8406,7 +8406,7 @@
   {
    "id": "pipe_crossing242__crossing320",
    "from": "crossing242",
-   "from_port": "p0",
+   "from_port": "p1",
    "to": "crossing320",
    "to_port": "p2",
    "kind": "pipe",

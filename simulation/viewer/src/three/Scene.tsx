@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { CameraControls, ContactShadows, Environment, GizmoHelper, GizmoViewcube, RoundedBox } from "@react-three/drei";
 import { EffectComposer, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
+import "./n8aoPatch";
 import { outlineResolution } from "./outline";
 import { ToneMappingMode } from "postprocessing";
 import { Box3, CanvasTexture, Color, PerspectiveCamera, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
@@ -13,11 +14,11 @@ import type { Graph } from "../data/types";
 import { useApp } from "../store";
 
 export type ViewPreset = "overview" | "top";
-export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; cube: string; cubeText: string }
+export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; review: string; cube: string; cubeText: string }
 
 export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
-  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", cube: "#1e2329", cubeText: "#c9ced5" },
-  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", cube: "#f7f5ef", cubeText: "#3a4552" },
+  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", review: "#f2c14b", cube: "#1e2329", cubeText: "#c9ced5" },
+  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", review: "#d99a00", cube: "#f7f5ef", cubeText: "#3a4552" },
 };
 
 /** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
@@ -166,7 +167,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   const focusTick = useApp((s) => s.focusTick);
   const resetTick = useApp((s) => s.resetTick);
   const graph = useApp((s) => s.graph);
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
 
   const home = (animate: boolean) => {
     const cc = ref.current;
@@ -222,7 +223,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
 
   useEffect(() => {
     controlsRef.current = ref.current;
-    if (import.meta.env.DEV) Object.assign(window, { __cc: ref.current, __cam: camera });
+    if (import.meta.env.DEV) Object.assign(window, { __cc: ref.current, __cam: camera, __gl: gl });
     home(false);
   }, [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (resetTick) home(true); }, [resetTick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -339,7 +340,7 @@ function OutlineSize() {
 
 function TwinWithEffects({ layout, lib, graph, theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; theme: Theme3D }) {
   const twin = useTwinObjects(layout, lib, graph);
-  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover }), [theme]);
+  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover, review: theme.review }), [theme]);
   useHighlights(twin, layout, graph, colors);
   return (
     <>

@@ -40,7 +40,7 @@ export function boundsOf(g: Graph, sel: { kind: "node" | "edge"; id: string } | 
 const TITLE: Record<string, string> = {
   pump: "Pump", valve: "Valve", instrument: "Instrument", tank: "Tank", vessel: "Vessel",
   heat_exchanger: "Heat exchanger", equipment: "Equipment", inlet_outlet: "Inlet / outlet",
-  junction: "Junction", boundary: "Section cut",
+  junction: "Junction", boundary: "Section cut", fitting: "Fitting",
 };
 export const human = (s: string | null | undefined) => (s ? s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "—");
 export const typeTitle = (t: string) => TITLE[t] ?? human(t);
@@ -164,6 +164,19 @@ export function nameIndex(g: Graph): Map<string, NameInfo> {
   return out;
 }
 
+/** The subtype as shown everywhere (header and Subtype row use the same text); null when not identified. */
+export function subtypeLabel(n: GNode): string | null {
+  const st = String(n.subtype?.value ?? "").toLowerCase();
+  if (!st || /unknown|general|none|null/.test(st)) return null;
+  switch (n.type) {
+    case "valve": return `${human(st)} valve`;
+    case "pump": return `${human(st)} pump`;
+    case "inlet_outlet": return st === "off_page" ? "Off-page connector" : human(st);
+    case "boundary": return st === "section_cut" ? "Section cut" : human(st);
+    default: return human(st);
+  }
+}
+
 /** Generic readable name for an item type (no ids, no "unknown"). */
 export function baseName(n: GNode): string {
   const st = String(n.subtype?.value ?? "").toLowerCase();
@@ -174,6 +187,42 @@ export function baseName(n: GNode): string {
     case "junction": return st === "tee" ? "Tee" : "Junction";
     case "boundary": return "Section cut";
     case "inlet_outlet": return "Off-page connector";
+    case "fitting": return known ? human(st) : "Fitting";
     default: return typeTitle(n.type);
   }
+}
+
+// ---------------------------------------------------------------- needs review
+const INLINE_TYPES = new Set(["valve", "fitting"]);
+/** Why an item should be checked by a person (empty: nothing found). Structural checks only - they
+ *  hold for any drawing, including uploads where the vision step may miss or break lines. */
+export function reviewReasons(g: Graph, n: GNode): string[] {
+  if (n.type === "boundary") return [];
+  const es = g.edges.filter((e) => e.from === n.id || e.to === n.id);
+  const process = es.filter((e) => e.props.role?.value !== "instrument_tap");
+  const out: string[] = [];
+  if (n.type === "junction") {
+    if (process.length === 1 && es.length === 1) out.push("Line ends here without an item: a connection may be missing");
+    return out;
+  }
+  if (!es.length) out.push("Not connected to any line on the drawing");
+  else if ((INLINE_TYPES.has(n.type) || (n.type === "instrument" && /flow_?meter/.test(String(n.subtype?.value ?? "")))) && process.length === 1)
+    out.push("In-line item with one pipe connection: the other side may be missing");
+  if (n.type === "pump" && es.length) {
+    const roles = new Set(n.ports.map((p) => p.role?.value));
+    if (!roles.has("suction") || !roles.has("discharge")) out.push("Suction / discharge side not identified");
+  }
+  if (n.type === "instrument" && es.length && es.every((e) => {
+    const o = g.nodes.find((x) => x.id === (e.from === n.id ? e.to : e.from));
+    return o?.type === "junction" && !g.edges.some((f) => (f.from === o.id || f.to === o.id) && f.props.role?.value !== "instrument_tap");
+  })) out.push("Tapped onto a line that is not on the drawing");
+  const conf = n.props?.confidence?.value;
+  if (typeof conf === "number" && conf < 0.5) out.push(`Low detection confidence (${conf.toFixed(2)})`);
+  return out;
+}
+
+export function reviewIndex(g: Graph): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const n of g.nodes) { const r = reviewReasons(g, n); if (r.length) m.set(n.id, r); }
+  return m;
 }

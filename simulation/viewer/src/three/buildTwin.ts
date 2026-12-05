@@ -11,7 +11,7 @@ export function buildTwin(graph: Graph): Promise<BuiltTwin> {
     p = (async () => {
       const t0 = performance.now();
       const index = await loadAssetIndex();
-      const lib = await loadLib([...new Set(graph.nodes.map((n) => assetFor(n, index).asset))]);
+      const lib = await loadLib([...new Set([...graph.nodes.map((n) => assetFor(n, index).asset), "flange_pair_nps6"])]);   // + blind flanges on dead-end tap points
       const layout = buildLayout(graph, lib);
       if (layout.warnings.length) console.warn("[layout]", layout.warnings);
       const ms = performance.now() - t0;

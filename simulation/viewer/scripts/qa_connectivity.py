@@ -12,6 +12,7 @@ Usage: python scripts/qa_connectivity.py <graphml> <graph.json> <pumps graph.jso
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -26,10 +27,29 @@ def centre(d: dict) -> np.ndarray:
     return np.array([(d["xmin"] + d["xmax"]) / 2, (d["ymin"] + d["ymax"]) / 2])
 
 
-def raw_network(path: Path) -> tuple[Counter, dict]:
-    """Item/tee edges from the raw GraphML: a multiset of sorted (end, end) pairs."""
+def logged_fixes(gj: dict) -> tuple[dict[str, str], set[str]]:
+    """Corrections the converter logged ('reference-fix' / 'rule'): nozzles merged into their vessel
+    (nozzle -> vessel) and symbols that are not equipment (removed)."""
+    merges, removed = {}, set()
+    for r in gj.get("repairs", []):
+        if r["kind"] == "nozzle_of_vessel":
+            m = re.match(r"part of (\S+?):", r.get("note", ""))
+            if m:
+                merges.update({n: m.group(1) for n in r["items"]})
+        elif r["kind"] == "not_equipment":
+            removed.update(r["items"])
+    return merges, removed
+
+
+def raw_network(path: Path, merges: dict[str, str] | None = None, removed: set[str] | None = None) -> tuple[Counter, dict]:
+    """Item/tee edges from the raw GraphML: a multiset of sorted (end, end) pairs. Logged corrections
+    (vessel nozzles contracted into the vessel, non-equipment symbols removed) are applied first."""
     g = nx.read_graphml(path)
     g.remove_nodes_from([n for n, d in g.nodes(data=True) if d["label"] == "background"])
+    g.remove_nodes_from([n for n in (removed or ()) if n in g])
+    for n, host in (merges or {}).items():
+        if n in g and host in g:
+            g = nx.contracted_nodes(g, host, n, self_loops=False)
     pt = lambda n: g.nodes[n]["label"] in POINTS  # noqa: E731
     # crossings are pass-throughs, not connections: pair the most opposite legs
     for n in [n for n in g if pt(n) and g.degree(n) == 4]:
@@ -73,7 +93,8 @@ def json_network(gj: dict) -> Counter:
 
 
 def compare(graphml: Path, gj: dict) -> dict:
-    raw, info = raw_network(graphml)
+    merges, removed = logged_fixes(gj)
+    raw, info = raw_network(graphml, merges, removed)
     mine = json_network(gj)
     repairs = {r["kind"]: r["items"] for r in gj.get("repairs", [])}
     snapped = set(repairs.get("snapped_dangling_end", []))

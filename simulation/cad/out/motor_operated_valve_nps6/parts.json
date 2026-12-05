@@ -1,0 +1,304 @@
+{
+ "asset": "motor_operated_valve_nps6",
+ "units": "mm",
+ "up": "+Z",
+ "flow_axis": "+X",
+ "parts": [
+  {
+   "name": "body",
+   "material": "cast_valve_grey",
+   "stl": "body.stl",
+   "triangles": 6134,
+   "bbox_mm": [
+    -133.35,
+    -149.43,
+    -139.7,
+    133.35,
+    149.43,
+    139.7
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bonnet",
+   "material": "cast_valve_grey",
+   "stl": "bonnet.stl",
+   "triangles": 2070,
+   "bbox_mm": [
+    -110.92,
+    -149.43,
+    120.16,
+    110.92,
+    149.43,
+    318.89
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "yoke",
+   "material": "cast_valve_grey",
+   "stl": "yoke.stl",
+   "triangles": 1296,
+   "bbox_mm": [
+    -55.46,
+    -132.48,
+    140.19,
+    55.46,
+    132.48,
+    432.88
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "actuator_housing",
+   "material": "paint_ral5015",
+   "stl": "actuator_housing.stl",
+   "triangles": 668,
+   "bbox_mm": [
+    -120.16,
+    -120.16,
+    432.88,
+    120.16,
+    120.16,
+    582.31
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_actuator",
+   "texture": null
+  },
+  {
+   "name": "actuator_motor",
+   "material": "paint_ral5015",
+   "stl": "actuator_motor.stl",
+   "triangles": 332,
+   "bbox_mm": [
+    -226.45,
+    -55.46,
+    454.45,
+    -80.88,
+    55.46,
+    565.37
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_actuator",
+   "texture": null
+  },
+  {
+   "name": "actuator_controls",
+   "material": "paint_ral5015",
+   "stl": "actuator_controls.stl",
+   "triangles": 12,
+   "bbox_mm": [
+    120.16,
+    -55.46,
+    477.56,
+    181.78,
+    55.46,
+    573.07
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": "paint_actuator",
+   "texture": null
+  },
+  {
+   "name": "position_window",
+   "material": "steel_machined",
+   "stl": "position_window.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -33.89,
+    -33.89,
+    581.54,
+    33.89,
+    33.89,
+    589.25
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "stem_cover",
+   "material": "steel_machined",
+   "stl": "stem_cover.stl",
+   "triangles": 124,
+   "bbox_mm": [
+    -18.49,
+    -18.49,
+    582.31,
+    18.49,
+    18.49,
+    720.96
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "handwheel",
+   "material": "paint_ral3000",
+   "stl": "handwheel.stl",
+   "triangles": 3084,
+   "bbox_mm": [
+    -69.32,
+    -169.46,
+    448.29,
+    69.32,
+    -134.02,
+    586.93
+   ],
+   "pivot_mm": [
+    0,
+    -150.96998,
+    517.61136
+   ],
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "shaft",
+   "material": "steel_machined",
+   "stl": "shaft.stl",
+   "triangles": 136,
+   "bbox_mm": [
+    -7.7,
+    -155.59,
+    509.91,
+    75.48,
+    -84.73,
+    560.75
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_flanges",
+   "material": "steel_bolting",
+   "stl": "bolting_flanges.stl",
+   "triangles": 5056,
+   "bbox_mm": [
+    -185.75,
+    -129.8,
+    -127.34,
+    185.75,
+    129.8,
+    127.34
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  },
+  {
+   "name": "bolting_bonnet",
+   "material": "steel_bolting",
+   "stl": "bolting_bonnet.stl",
+   "triangles": 2976,
+   "bbox_mm": [
+    -107.64,
+    -111.59,
+    81.65,
+    107.64,
+    111.59,
+    326.59
+   ],
+   "pivot_mm": null,
+   "axis": null,
+   "thread": null,
+   "zone": null,
+   "texture": null
+  }
+ ],
+ "ports": [
+  {
+   "name": "port_in",
+   "pos_mm": [
+    -133.35,
+    0,
+    0
+   ],
+   "dir": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "port_out",
+   "pos_mm": [
+    133.35,
+    0,
+    0
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "meta": {
+  "type": "valve",
+  "subtype": "motor_operated",
+  "nps": 6,
+  "rating": "ASME Class 150 RF",
+  "face_to_face_mm": 266.7,
+  "actuator": "multi-turn electric, declutchable handwheel",
+  "state_modelled": "open",
+  "animation": {
+   "handwheel": {
+    "rotate_axis": [
+     0,
+     -1,
+     0
+    ]
+   }
+  },
+  "detail_view": {
+   "target_mm": [
+    0,
+    -46.2,
+    517.6
+   ],
+   "distance_mm": 693.2,
+   "direction": [
+    0.6,
+    -1.0,
+    0.4
+   ]
+  },
+  "assumptions": "Gate valve body per B16.10; actuator proportions scaled from the bore (no datasheet)."
+ }
+}
