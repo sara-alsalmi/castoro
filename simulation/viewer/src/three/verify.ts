@@ -26,8 +26,11 @@ function openEnds(layout: TwinLayout, index: AssetIndex): string[] {
     if (!a) return;
     for (const [name, port] of Object.entries(a.ports)) pts.push({ p: new Vector3(...port.pos_m).applyMatrix4(pl.matrix), i, name });
   });
+  // extra nozzles on items with more graph connections than model ports count as model ports
+  for (const n of layout.extraNozzles ?? []) pts.push({ p: n.pos, i: -1, name: `extra:${n.nodeId}.${n.port}` });
   const out: string[] = [];
   for (const q of pts) {
+    if (q.i < 0) continue;
     if (!PIPING.has(layout.placements[q.i].asset)) continue;
     const hit = pts.some((o) => o.i !== q.i && o.p.distanceTo(q.p) < 0.006);
     if (!hit) out.push(`${layout.placements[q.i].key}.${q.name}`);

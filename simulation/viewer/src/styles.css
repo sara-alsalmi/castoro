@@ -168,8 +168,8 @@ code, .mono { font-family: var(--font-mono); font-size: 11.5px; }
 
 
 /* ================================================================ shell */
-.app { display: grid; grid-template-rows: 46px minmax(0, 1fr) 28px; height: 100vh; }
-.top { display: flex; align-items: center; gap: 12px; padding: 0 10px 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; z-index: 30; }
+.app { display: grid; grid-template-rows: 46px minmax(0, 1fr) 28px; grid-template-columns: minmax(0, 1fr); height: 100vh; }
+.top { display: flex; align-items: center; gap: 12px; min-width: 0; overflow: hidden; padding: 0 10px 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; z-index: 30; }
 .brand { display: flex; align-items: center; gap: 9px; }
 .brand b { font: 600 13.5px var(--font-display); letter-spacing: .24em; }
 .brand .bar { width: 1px; height: 16px; background: var(--line-2); }
@@ -240,7 +240,7 @@ code, .mono { font-family: var(--font-mono); font-size: 11.5px; }
 .cnt { font: 500 10px var(--font-mono); color: var(--ink-3); background: var(--raise); border: 1px solid var(--line); padding: 0 6px; border-radius: 999px; letter-spacing: 0; }
 
 /* properties (overlay, right; only with a selection) */
-.props { position: absolute; top: 12px; right: 12px; bottom: 12px; width: 336px; z-index: 13; border-radius: 11px; border: 1px solid var(--line-2); background: color-mix(in oklab, var(--panel) 95%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); overflow: auto; scrollbar-width: thin; transform: translateX(112%); opacity: 0; pointer-events: none; transition: transform .38s var(--ease), opacity .3s; }
+.props { position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(336px, calc(100% - 24px)); z-index: 13; border-radius: 11px; border: 1px solid var(--line-2); background: color-mix(in oklab, var(--panel) 95%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); overflow: auto; scrollbar-width: thin; transform: translateX(112%); opacity: 0; pointer-events: none; transition: transform .38s var(--ease), opacity .3s; }
 .props.open { transform: none; opacity: 1; pointer-events: auto; }
 .props-bar { display: flex; align-items: center; justify-content: space-between; margin: -4px -4px 0; color: var(--ink-3); font: 500 10.5px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 .qual { font: 500 10.5px var(--font-mono); color: var(--amber); margin-right: 8px; }
@@ -371,3 +371,14 @@ details.more[open] summary::before { content: "▾ "; }
 .row.wide .badge { grid-area: b; }
 .row.wide .v { grid-area: v; }
 .row.wide .line-val .ell { font-size: 12.5px; }
+
+/* narrow windows: the app never grows wider than the window; top bar and status bar shrink */
+@media (max-width: 1100px) {
+  .picker-btn { min-width: 0; }
+  .honesty > span:not(.dot):not(.honesty-pop) { display: none; }   /* the dot keeps the hover note */
+}
+@media (max-width: 860px) {
+  .props { width: min(300px, calc(100% - 24px)); }
+  .minimap { width: 200px; }
+  .mm-body { height: 120px; }
+}

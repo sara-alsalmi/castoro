@@ -74,6 +74,10 @@ export interface TwinLayout {
   plinths: Box3[];
   keepouts: Box3[];
   labels: LabelAnchor[];
+  /** what was drawn for every graph edge (QA: connection audit) */
+  /** nozzles added on an item for graph connections beyond its model's ports (world positions) */
+  extraNozzles: { nodeId: string; port: string; pos: Vector3 }[];
+  connections: { edgeId: string; kind: "run" | "tap"; from: string; fromPort: string; fromAssetPort: string | null; to: string; toPort: string; toAssetPort: string | null; start: Vector3; end: Vector3 }[];
   /** pairs of item models whose boxes intersect (must be empty) */
   overlaps: string[];
   /** runs that leave a nozzle against its outward direction (must be empty) */
@@ -323,7 +327,10 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   function matchPorts(s: NodeState, entry: AssetEntry, dirWorld: (name: string) => Vector3, useRoles: boolean) {
     const used = new Set<string>();
     const map: Record<string, string> = {};
-    const ports = [...s.node.ports].sort((a, b) => (a.role?.value ? 0 : 1) - (b.role?.value ? 0 : 1));
+    // in-line items: ports whose role the model knows go first, so they get the model port made for
+    // that role (equipment keeps the committed order, which its yaw search was tuned on)
+    const known = (gp: GNode["ports"][number]) => (s.kind !== "equipment" && entry.roles[String(gp.role?.value ?? "")]?.length ? 0 : gp.role?.value ? 1 : 2);
+    const ports = [...s.node.ports].sort((a, b) => known(a) - known(b));
     for (const gp of ports) {
       const role = String(gp.role?.value ?? "");
       const want = planDir(gp.dir);
@@ -660,14 +667,63 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
 
   // ---- 6. pipe ends (with flanges / reducers)
   const flanged = (s: NodeState) => !!s.asset && FLANGED_TYPES.has(s.node.type === "instrument" ? "valve" : s.kind === "equipment" ? index.assets[s.asset].type : s.node.type);
+  // The asset port a graph port lands on; null for points and tap instruments. A graph port left
+  // over after every model port is taken (an item drawn with more connections than its model has
+  // nozzles, e.g. a 6-connection tank on a 5-nozzle model, or an in-line off-page connector) gets
+  // its own "extra:<port>" nozzle instead of sharing one with another run.
+  const extraNozzles: TwinLayout["extraNozzles"] = [];
+  const assetPortName = (id: string, pid: string): string | null => {
+    const s = st.get(id)!;
+    if (!s.asset || s.kind === "tap_instrument") return null;
+    if (s.portMap[pid]) return s.portMap[pid];
+    const first = Object.keys(index.assets[s.asset].ports)[0] ?? null;
+    return first && Object.values(s.portMap).includes(first) ? `extra:${pid}` : first;
+  };
+  // extra nozzle: on the model's side facing the drawn direction, shifted along that side as drawn;
+  // on equipment at the height read from the drawing (vessels are drawn in elevation), otherwise level
+  // with the model's own port. One nozzle per graph port, kept clear of the model's ports and of
+  // the item's other extra nozzles.
+  const extraCache = new Map<string, End>();
+  const extraNozzle = (s: NodeState, pid: string): End => {
+    const key = `${s.node.id}|${pid}`;
+    const hit = extraCache.get(key);
+    if (hit) return { pos: hit.pos.clone(), dir: hit.dir.clone(), owner: hit.owner };
+    const gp = portOf(s.node, pid);
+    const dir = planDir(gp.dir), perp = new Vector3(-dir.z, 0, dir.x);
+    const box = lib.bounds[s.asset!].clone().applyMatrix4(s.matrix!);
+    const c = box.getCenter(new Vector3()), half = box.getSize(new Vector3()).multiplyScalar(0.5);
+    const hd = Math.abs(dir.x) * half.x + Math.abs(dir.z) * half.z, hp = Math.abs(perp.x) * half.x + Math.abs(perp.z) * half.z;
+    const b = s.node.bbox_px;
+    const cpx = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], hpx = (Math.abs(perp.x) * (b[2] - b[0]) + Math.abs(perp.z) * (b[3] - b[1])) / 2;
+    const fl = hpx > 0 ? ((gp.pos_px[0] - cpx[0]) * perp.x + (gp.pos_px[1] - cpx[1]) * perp.z) / hpx : 0;
+    const y = s.kind === "equipment"
+      ? box.min.y + (0.15 + 0.7 * (b[3] > b[1] ? Math.min(1, Math.max(0, (b[3] - gp.pos_px[1]) / (b[3] - b[1]))) : 0.5)) * (box.max.y - box.min.y)
+      : assetPortWorld(s, Object.keys(index.assets[s.asset!].ports)[0]).pos.y;
+    const taken = [...Object.keys(index.assets[s.asset!].ports).map((n) => assetPortWorld(s, n).pos),
+      ...extraNozzles.filter((x) => x.nodeId === s.node.id).map((x) => x.pos)];
+    const at = (f: number) => {
+      const g = Math.max(-0.8, Math.min(0.8, f));
+      // round shells: the nozzle sits back on the curve when shifted sideways
+      const p = c.clone().addScaledVector(dir, hd * Math.sqrt(Math.max(0.2, 1 - g * g))).addScaledVector(perp, g * hp);
+      p.y = y;
+      return p;
+    };
+    let pos = at(fl);
+    for (let k = 1; k <= 8 && taken.some((q) => q.distanceTo(pos) < 0.25); k++) pos = at(fl + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (0.3 / Math.max(hp, 0.3)));
+    const end = { pos, dir, owner: s.node.id };
+    extraCache.set(key, end);
+    extraNozzles.push({ nodeId: s.node.id, port: pid, pos: pos.clone() });
+    return { pos: pos.clone(), dir: dir.clone(), owner: end.owner };
+  };
   function endOf(id: string, pid: string, lineNps: number, edgeId: string): End {
     const s = st.get(id)!;
     if (!s.asset || s.kind === "tap_instrument") {
       return { pos: s.centre!.clone(), dir: planDir(portOf(s.node, pid).dir), owner: id };
     }
-    const name = s.portMap[pid] ?? Object.keys(index.assets[s.asset].ports)[0];
-    const end = assetPortWorld(s, name);
-    const portNps = index.assets[s.asset].ports[name].nps ?? lineNps;
+    const name = assetPortName(id, pid)!;
+    const extra = name.startsWith("extra:");
+    const end = extra ? extraNozzle(s, pid) : assetPortWorld(s, name);
+    const portNps = extra ? lineNps : index.assets[s.asset].ports[name].nps ?? lineNps;
     if (flanged(s)) {
       const k = npsScale(portNps);
       const at = end.pos.clone().addScaledVector(end.dir, GASKET);
@@ -802,6 +858,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   }
 
   // ---- 7. pipes
+  const connections: TwinLayout["connections"] = [];
   for (const e of pipeEdges) {
     if (isTapEdge(e)) continue;
     const nps = edgeNps(e);
@@ -814,26 +871,45 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (first && first.clone().sub(A.pos).normalize().dot(A.dir) < 0.99) backtracks.push(`${e.id} @ ${e.from}`);
     if (last && last.clone().sub(B.pos).normalize().dot(B.dir) < 0.99) backtracks.push(`${e.id} @ ${e.to}`);
     addRun(pts, nps, e.id, [st.get(e.from)!.node.type, st.get(e.to)!.node.type]);
+    connections.push({ edgeId: e.id, kind: "run", from: e.from, fromPort: e.from_port, fromAssetPort: assetPortName(e.from, e.from_port),
+      to: e.to, toPort: e.to_port, toAssetPort: assetPortName(e.to, e.to_port), start: A.pos.clone(), end: B.pos.clone() });
   }
 
-  // ---- 8. tap instruments on top of their pipe
-  for (const s of st.values()) {
-    if (s.kind !== "tap_instrument") continue;
-    const tapEdge = edgesAt(s.node.id).find(isTapEdge) ?? edgesAt(s.node.id)[0];
-    const otherId = tapEdge ? (tapEdge.from === s.node.id ? tapEdge.to : tapEdge.from) : null;
-    const host = otherId ? st.get(otherId) : undefined;
-    const hostNps = host ? Math.max(...edgesAt(host.node.id).filter((e) => !isTapEdge(e)).map(edgeNps), 1) : lineNpsDefault;
-    const r = (OD[6] / 2000) * npsScale(hostNps);
-    const base = host?.centre?.clone() ?? new Vector3(...W(drawingCentre(s.node)).flatMap((v, i) => (i === 0 ? [v, 1.2] : [v])) as [number, number, number]);
+  // ---- 8. tap instruments on top of their pipe (or on top of the instrument they are tapped from).
+  // The host is the tap's other end, preferring a process item over another instrument; parallel graph
+  // edges between the same instrument and host (e.g. two impulse lines) share the one mounting nipple.
+  const otherEnd = (e: GEdge, id: string) => (e.from === id ? e.to : e.from);
+  const tapHost = (id: string) => {
+    const es = edgesAt(id);
+    const pick = es.find((e) => isTapEdge(e) && st.get(otherEnd(e, id))?.kind !== "tap_instrument")
+      ?? es.find((e) => st.get(otherEnd(e, id))?.kind !== "tap_instrument")
+      ?? es.find(isTapEdge) ?? es[0];
+    return pick ? { edge: pick, hostId: otherEnd(pick, id) } : null;
+  };
+  const tapList = [...st.values()].filter((s) => s.kind === "tap_instrument");
+  // instruments mounted on another instrument go after their host
+  tapList.sort((a, b) => Number(st.get(tapHost(a.node.id)?.hostId ?? "")?.kind === "tap_instrument") - Number(st.get(tapHost(b.node.id)?.hostId ?? "")?.kind === "tap_instrument"));
+  for (const s of tapList) {
+    const th = tapHost(s.node.id);
+    const tapEdge = th?.edge;
+    const host = th ? st.get(th.hostId) : undefined;
+    const onInstrument = host?.kind === "tap_instrument" && !!host.centre;
+    const hostNps = host && !onInstrument ? Math.max(...edgesAt(host.node.id).filter((e) => !isTapEdge(e)).map(edgeNps), 1) : lineNpsDefault;
+    const r = onInstrument ? 0 : (OD[6] / 2000) * npsScale(hostNps);
+    const hostTop = onInstrument && host!.asset && lib.bounds[host!.asset] ? lib.bounds[host!.asset].max.y : 0;
+    const base = host?.centre?.clone().add(new Vector3(0, hostTop, 0)) ?? new Vector3(...W(drawingCentre(s.node)).flatMap((v, i) => (i === 0 ? [v, 1.2] : [v])) as [number, number, number]);
     const pos = base.clone().add(new Vector3(0, r + TAP_NIPPLE, 0));
     s.matrix = new Matrix4().setPosition(pos);
     s.centre = pos;
     placements.push({ key: s.node.id, nodeId: s.node.id, asset: s.asset!, kind: "instrument", matrix: s.matrix, fallback: s.fallback });
     stats.nodes++;
-    const tapNps = tapEdge ? edgeNps(tapEdge) : 0.5;
+    if (!tapEdge || !host) continue;           // unconnected in the graph: no stub pipe is drawn
+    for (const e of edgesAt(s.node.id).filter((e) => otherEnd(e, s.node.id) === host.node.id))
+      connections.push({ edgeId: e.id, kind: "tap", from: s.node.id, fromPort: "", fromAssetPort: null, to: host.node.id, toPort: "", toAssetPort: null, start: pos.clone(), end: base.clone() });
+    const tapNps = edgeNps(tapEdge);
     const L = TAP_NIPPLE + r * 0.2;
     const k = npsScale(tapNps);
-    placements.push({ key: `${s.node.id}:nipple`, edgeId: tapEdge?.id, asset: "pipe_nps6", kind: "pipe", matrix: basis(UP, new Vector3(-1, 0, 0), base.clone().add(new Vector3(0, r * 0.8 + L / 2, 0)), new Vector3(L, k, k)) });
+    placements.push({ key: `${s.node.id}:nipple`, edgeId: tapEdge.id, asset: "pipe_nps6", kind: "pipe", matrix: basis(UP, new Vector3(-1, 0, 0), base.clone().add(new Vector3(0, r * 0.8 + L / 2, 0)), new Vector3(L, k, k)) });
     stats.pipes++;
   }
 
@@ -940,5 +1016,5 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   }
   const bc = bounds.getCenter(new Vector3()), bs = bounds.getSize(new Vector3());
   const pad = { cx: bc.x, cz: bc.z, w: Math.ceil((bs.x + 2 * PAD_MARGIN) * 2) / 2, d: Math.ceil((bs.z + 2 * PAD_MARGIN) * 2) / 2 };
-  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks, pad, overlaps };
+  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks, pad, overlaps, connections, extraNozzles };
 }

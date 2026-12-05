@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
 import { useMemo } from "react";
-import { baseName, connected, human, nameIndex, nodeTitle, reach, typeTitle, uniqueProps, type NameInfo } from "./model";
+import { baseName, connected, directConnections, human, nameIndex, nodeTitle, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
 
 export function Badge({ src }: { src?: string }) {
@@ -55,7 +55,7 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
   const toggleValve = useApp((s) => s.toggleValve);
   const togglePump = useApp((s) => s.togglePump);
   const conns = connected(g, n.id);
-  const near = n.type === "junction" ? conns.filter((c) => c.other).map((c) => ({ node: c.other!, via: [] as string[], edge: c.edge })) : reach(g, n.id);
+  const near = n.type === "junction" ? conns.filter((c) => c.other).map((c) => ({ node: c.other!, via: [] as string[], edge: c.edge })) : directConnections(g, n.id);
   const pipes = conns.filter((c) => c.edge.kind === "pipe");
   const lines = uniqueProps(pipes.map((c) => c.edge.line_no));
   const sizes = uniqueProps(pipes.map((c) => c.edge.props.nps));

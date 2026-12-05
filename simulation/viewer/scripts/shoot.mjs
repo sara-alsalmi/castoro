@@ -60,7 +60,8 @@ await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceSc
 for (const job of jobs) {
   const eq = job.indexOf("=");
   const name = job.slice(0, eq);
-  const [query, js] = job.slice(eq + 1).split("||");   // optional JS run after load, e.g. a simulated drop
+  const rest = job.slice(eq + 1), cut = rest.indexOf("||");   // optional JS run after load, e.g. a simulated drop
+  const query = cut < 0 ? rest : rest.slice(0, cut), js = cut < 0 ? undefined : rest.slice(cut + 2);
   logs = [];
   const tNav = Date.now();
   await send("Page.navigate", { url: `${base}?${query}` });

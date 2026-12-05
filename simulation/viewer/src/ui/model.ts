@@ -63,10 +63,14 @@ export function uniqueProps<T>(props: (Prop<T> | undefined)[]): Prop<T>[] {
   return out;
 }
 
-/** Neighbours seen through junctions / tap points: the next real items along each pipe. */
-export function reach(g: Graph, id: string): { node: GNode; via: string[]; edge: GEdge }[] {
+/** Items directly connected through this item's own pipe runs: the walk passes through
+ *  pass-through points (a run's bends and instrument tap points: at most two process lines) and
+ *  picks up the instruments tapped there; it stops at a tee joining 3+ process lines (a header),
+ *  which is listed itself instead of everything beyond it. */
+export function directConnections(g: Graph, id: string): { node: GNode; via: string[]; edge: GEdge }[] {
   const out: { node: GNode; via: string[]; edge: GEdge }[] = [];
   const seen = new Set([id]);
+  const processLines = (j: string) => g.edges.filter((e) => (e.from === j || e.to === j) && e.props.role?.value !== "instrument_tap").length;
   const walk = (from: string, via: string[], first: GEdge | null) => {
     for (const e of g.edges) {
       if (e.from !== from && e.to !== from) continue;
@@ -75,7 +79,7 @@ export function reach(g: Graph, id: string): { node: GNode; via: string[]; edge:
       seen.add(other);
       const n = g.nodes.find((x) => x.id === other);
       if (!n) continue;
-      if (n.type === "junction") walk(other, [...via, other], first ?? e);
+      if (n.type === "junction" && processLines(other) <= 2) walk(other, [...via, other], first ?? e);
       else out.push({ node: n, via, edge: first ?? e });
     }
   };

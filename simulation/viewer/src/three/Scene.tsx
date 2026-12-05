@@ -22,7 +22,6 @@ export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
 
 /** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
 export const LENS_FOV = 27;
-const SUN_DIR = new Vector3(-0.55, 0.62, 0.56).normalize();   // ~38 deg elevation, from the south-west
 
 // ------------------------------------------------------------------ concrete
 const JOINT = 6;  // m between expansion joints
@@ -95,6 +94,71 @@ function Plinths({ layout, theme }: { layout: TwinLayout; theme: Theme3D }) {
 // ------------------------------------------------------------------ camera
 export const controlsRef: { current: CameraControls | null } = { current: null };
 const PANEL_PX = 360;     // properties panel (336) + margins
+/** Width the open properties panel covers (matches the responsive CSS widths); 0 on very narrow screens. */
+const panelPx = (W: number) => (W <= 600 ? 0 : W > 860 ? PANEL_PX : Math.min(300, W - 24) + 24);
+
+/** Overview framing: the PLANT (item models, pipe runs, plinths - not the pad) fills ~88% of the
+ *  free viewport (canvas minus an open properties panel), centred in it, and stays clear of the
+ *  minimap. Iterates distance (fill) and a pan of the orbit target (centring). */
+const FILL = 0.88;
+export function framePlant(layout: TwinLayout, dir: Vector3, cam: PerspectiveCamera, size: { width: number; height: number }, panelOpen: boolean): { target: Vector3; dist: number; fill: number } {
+  const W = size.width, H = size.height;
+  const panel = panelOpen ? panelPx(W) : 0;
+  const free = { x0: 0, x1: W - panel, y0: 0, y1: H };
+  // minimap (bottom-left overlay) in canvas pixels
+  const canvas = document.querySelector<HTMLCanvasElement>(".stage canvas");
+  const mmEl = document.querySelector<HTMLElement>(".minimap");
+  let mm: { x0: number; x1: number; y0: number; y1: number } | null = null;
+  if (canvas && mmEl) {
+    const cr = canvas.getBoundingClientRect(), r = mmEl.getBoundingClientRect();
+    if (r.width > 0) mm = { x0: r.left - cr.left - 8, x1: r.right - cr.left + 8, y0: r.top - cr.top - 8, y1: r.bottom - cr.top + 8 };
+  }
+  const pts: Vector3[] = [];
+  const boxes = [...Object.values(layout.nodeBoxes), ...Object.values(layout.edgeBoxes), ...layout.plinths];
+  for (const b of boxes) for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) pts.push(new Vector3(x, y, z));
+  const probe = new PerspectiveCamera(cam.fov, W / Math.max(1, H), 0.05, 5000);
+  const c = layout.bounds.getCenter(new Vector3());
+  const target = new Vector3(c.x, 0.6, c.z);
+  const s = layout.bounds.getSize(new Vector3());
+  let dist = Math.max(s.x, s.z) / Math.tan((cam.fov * Math.PI) / 360);
+  const v = new Vector3();
+  const rectAt = () => {
+    probe.position.copy(target).addScaledVector(dir, dist);
+    probe.lookAt(target);
+    probe.updateMatrixWorld();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, inMm = false;
+    for (const q of pts) {
+      v.copy(q).project(probe);
+      const px = (v.x * 0.5 + 0.5) * W, py = (-v.y * 0.5 + 0.5) * H;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      if (mm && px > mm.x0 && px < mm.x1 && py > mm.y0 && py < mm.y1) inMm = true;
+    }
+    return { x0, x1, y0, y1, inMm };
+  };
+  const solve = (fill: number) => {
+    for (let k = 0; k < 40; k++) {
+      const r = rectAt();
+      const f = Math.max((r.x1 - r.x0) / (fill * (free.x1 - free.x0)), (r.y1 - r.y0) / (fill * (free.y1 - free.y0)));
+      // pan: move the rect centre to the free-area centre (world units per px at the target depth)
+      const wpp = (2 * dist * Math.tan((cam.fov * Math.PI) / 360)) / H;
+      const dx = (r.x0 + r.x1) / 2 - (free.x0 + free.x1) / 2, dy = (r.y0 + r.y1) / 2 - (free.y0 + free.y1) / 2;
+      // pan in the ground plane (the target stays at its height, above the ground): sideways along
+      // the view's right, and along the view's "up" projected on the ground (moves 1/sin(el) faster)
+      const right = new Vector3(1, 0, 0).applyQuaternion(probe.quaternion).setY(0).normalize();
+      const up = new Vector3(0, 1, 0).applyQuaternion(probe.quaternion);
+      const sinEl = Math.max(0.15, Math.hypot(up.x, up.z));
+      const fwd = up.clone().setY(0).normalize();
+      target.addScaledVector(right, dx * wpp).addScaledVector(fwd, (-dy * wpp) / sinEl);
+      dist *= 1 + (f - 1) * 0.8;
+      if (Math.abs(f - 1) < 0.002 && Math.abs(dx) < 1 && Math.abs(dy) < 1) break;
+    }
+  };
+  let fill = FILL;
+  solve(fill);
+  for (let k = 0; k < 12 && rectAt().inMm; k++) { fill *= 0.97; solve(fill); }
+  const r = rectAt();
+  return { target, dist, fill: ((r.x1 - r.x0) * (r.y1 - r.y0)) / ((free.x1 - free.x0) * (free.y1 - free.y0)) };
+}
 
 function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   const ref = useRef<CameraControls>(null);
@@ -114,28 +178,19 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     let dist = (r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360)) * 0.78;
     const dir = new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     if (view !== "top") {
-      // frame the plant: the closest distance at which every corner of its box is in view
-      const probe = new PerspectiveCamera((camera as unknown as { fov: number }).fov, size.width / Math.max(1, size.height), 0.05, 1000);
-      const corners: Vector3[] = [];
-      for (const x of [b.min.x, b.max.x]) for (const y of [0, b.max.y]) for (const z of [b.min.z, b.max.z]) corners.push(new Vector3(x, y, z));
-      const fits = (d: number) => {
-        probe.position.copy(tgt).addScaledVector(dir, d);
-        probe.lookAt(tgt);
-        probe.updateMatrixWorld();
-        return corners.every((q) => { const v = q.clone().project(probe); return Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.86 && v.z < 1; });
-      };
-      const fit = () => { let lo = 1, hi = dist * 3; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; } return hi; };
-      dist = fit();
-      // centre the plant vertically in the frame (the low 27 deg view leaves sky above it)
-      fits(dist);
-      const ys = corners.map((q) => q.clone().project(probe).y);
-      const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
-      const up = new Vector3(0, 1, 0).applyQuaternion(probe.quaternion);
-      const ground = up.clone().setY(0);
-      const shift = midY * dist * Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360);
-      // move the target along the ground, in the view's "up" direction, so the plant is centred
-      if (ground.lengthSq() > 1e-6) tgt.addScaledVector(ground.normalize(), shift / Math.max(0.2, Math.sin(el)));
-      dist = fit();
+      // pick the view (27-36 deg elevation, azimuth around -38 deg) in which the plant fills the
+      // free viewport best - a wide plant at 27 deg would leave empty bands above and below it
+      let best: { target: Vector3; dist: number; fill: number; dir: Vector3; score: number } | null = null;
+      for (const elD of [27, 30, 33, 36]) for (const azD of [-30, -38, -46]) {
+        const e = (elD * Math.PI) / 180, a = (azD * Math.PI) / 180;
+        const d = new Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+        const f = framePlant(layout, d, camera as unknown as PerspectiveCamera, size, !!useApp.getState().selected);
+        const score = f.fill - 0.004 * (elD - 27) - 0.002 * Math.abs(azD + 38);
+        if (!best || score > best.score) best = { ...f, dir: d, score };
+      }
+      tgt.copy(best!.target);
+      dist = best!.dist;
+      dir.copy(best!.dir);
     }
     let pos: Vector3;
     if (view === "top") pos = new Vector3(c.x, dist * 1.25, c.z + 0.001);
@@ -207,7 +262,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     }
     const target = b.getCenter(new Vector3());
     const radius = Math.max(b.getSize(new Vector3()).length() / 2, 0.3);
-    const W = size.width, H = size.height, panel = W > 900 ? PANEL_PX : 0;
+    const W = size.width, H = size.height, panel = panelPx(W);
     const vfov = ((camera as unknown as { fov: number }).fov * Math.PI) / 180;
     const hHalf = Math.atan(Math.tan(vfov / 2) * ((W - panel) / H));
     const dist = Math.max((radius / Math.sin(Math.min(vfov / 2, hHalf))) * 1.2, 1.6);
@@ -253,6 +308,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
 
 function ViewCube({ theme }: { theme: Theme3D }) {
   const propsOpen = useApp((s) => !!s.selected);
+  const W = useThree((s) => s.size.width);
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     const cc = controlsRef.current;
@@ -266,7 +322,8 @@ function ViewCube({ theme }: { theme: Theme3D }) {
     return null;
   };
   return (
-    <GizmoHelper alignment="top-right" margin={[propsOpen ? 64 + 350 : 64, 64]}>
+    // beside the open panel; on narrow windows dropped below the centred "Back to overview" button
+    <GizmoHelper alignment="top-right" margin={[propsOpen ? 54 + panelPx(W) : 64, propsOpen && W <= 1100 ? 112 : 64]}>
       <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px Instrument Sans, sans-serif" />
     </GizmoHelper>
   );
@@ -338,14 +395,11 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
       <color attach="background" args={[theme.background]} />
       <fog attach="fog" args={[theme.background, span * 1.1, span * 2.6]} />
       <Suspense fallback={null}>
-        <Environment files="hdri/studio.exr" environmentIntensity={0.85} />
+        <Environment files="hdri/studio.exr" environmentIntensity={1.05} />
       </Suspense>
-      {/* sun (warm, from the south-west) + sky fill: softer contrast than a hard outdoor sun */}
       <directionalLight
-        position={centre.clone().addScaledVector(SUN_DIR, 40).toArray()}
-        target-position={centre.toArray()}
-        color="#fff1de"
-        intensity={1.9}
+        position={[centre.x - 7, 13, centre.z + 9]}
+        intensity={2.0}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -354,10 +408,9 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
         shadow-camera-right={span / 2}
         shadow-camera-top={span / 2}
         shadow-camera-bottom={-span / 2}
-        shadow-camera-near={1}
-        shadow-camera-far={90}
+        shadow-camera-far={60}
       />
-      <hemisphereLight args={["#d4e3f3", "#8a8175", 0.55]} />
+      <hemisphereLight args={["#e6ecf2", "#5a5650", 0.4]} />
       <TwinWithEffects layout={layout} lib={lib} graph={graph} theme={theme} />
       <Slab pad={layout.pad} theme={theme} />
       <Plinths layout={layout} theme={theme} />
