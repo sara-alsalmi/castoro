@@ -66,16 +66,24 @@ export function App() {
     return m;
   }, [s.graph]);
 
+  // each sheet change gets a token: a slower earlier load finishing late must not overwrite the
+  // current sheet (graph, twin, status-bar counts)
+  const loadSeq = useRef(0);
   const load = useCallback(async (src: GraphSource) => {
+    const seq = ++loadSeq.current;
     useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, hovered: null, valve: {}, pump: {},
-      uploadName: src.kind === "upload" ? src.file.name : null });
+      graph: null, uploadName: src.kind === "upload" ? src.file.name : null });
     setTwin(null);
     try {
       const g = await loadGraph(src);
+      if (seq !== loadSeq.current) return;
       setEntry(g.entry);
       useApp.getState().set({ graph: g.graph, sheetId: g.id, status: "ready" });
-      setTwin(await buildTwin(g.graph));
+      const t = await buildTwin(g.graph);
+      if (seq !== loadSeq.current) return;
+      setTwin(t);
     } catch (e) {
+      if (seq !== loadSeq.current) return;
       if (e instanceof VisionNotConnectedError) useApp.getState().set({ status: "vision", graph: null, sheetId: null, message: e.sha256 });
       else useApp.getState().set({ status: "error", message: String(e) });
     }
