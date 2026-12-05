@@ -9,6 +9,7 @@ import { baseName, nameIndex, typeTitle } from "./ui/model";
 import { Scene, THEMES_3D, type ViewPreset } from "./three/Scene";
 import { buildTwin, type BuiltTwin } from "./three/buildTwin";
 import { LabelLayer } from "./three/labels";
+import { Castor } from "./ui/Castor";
 
 const params = new URLSearchParams(location.search);
 
@@ -206,6 +207,7 @@ export function App() {
 
         {s.graph && <ModelTree />}
         <Inspector />
+        <Castor />
 
         {s.graph && entry?.drawing && (
           <div className="minimap">
