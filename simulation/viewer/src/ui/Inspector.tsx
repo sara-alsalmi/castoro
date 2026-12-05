@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
 import { useMemo } from "react";
-import { connected, directConnections, human, subtypeLabel, nameIndex, nodeTitle, reviewReasons, typeTitle, uniqueProps, type NameInfo } from "./model";
+import { connected, directConnections, human, subtypeLabel, nameIndex, nodeTitle, shownReviewReasons, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
 
 export function Badge({ src }: { src?: string }) {
@@ -60,7 +60,7 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
   const lines = uniqueProps(pipes.map((c) => c.edge.line_no));
   const sizes = uniqueProps(pipes.map((c) => c.edge.props.nps));
   const extra = Object.entries(n.props ?? {}).filter(([k]) => k !== "gt_label");
-  const review = reviewReasons(g, n);
+  const review = shownReviewReasons(g, n);
   return (
     <>
       <header className="insp-head">

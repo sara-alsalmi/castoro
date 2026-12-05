@@ -92,6 +92,7 @@ export interface AssetLib {
   index: AssetIndex;
   bounds: Record<string, Box3>;  // local bounds per asset
   parts: Record<string, Record<string, Box3>>;  // local bounds of named child nodes per asset
+  floorParts?: Record<string, { name: string; y0: number; y1: number }[]>;  // floor-standing child nodes (legs, saddles, ladder): local y range
 }
 
 // ---------------------------------------------------------------- helpers
@@ -509,11 +510,14 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     }
     if (lift > 0 && !parts.baseplate) {
       pos.y = Math.ceil(lift * 20) / 20;
-      const fb = lib.bounds[s.asset!].clone().applyMatrix4(new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
-      // four corner piers, not a solid block: the bottom-outlet pipe leaves between them, above the slab
-      const P = Math.min(0.35, (fb.max.x - fb.min.x) / 3, (fb.max.z - fb.min.z) / 3);
-      for (const [x0, z0] of [[fb.min.x, fb.min.z], [fb.max.x - P, fb.min.z], [fb.min.x, fb.max.z - P], [fb.max.x - P, fb.max.z - P]])
-        plinths.push(new Box3(new Vector3(x0, 0, z0), new Vector3(x0 + P, pos.y, z0 + P)));
+      // legs / saddles / ladder are stretched down to the slab (step 5); assets without
+      // floor-standing parts get four corner piers
+      if (!lib.floorParts?.[s.asset!]?.length) {
+        const fb = lib.bounds[s.asset!].clone().applyMatrix4(new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
+        const P = Math.min(0.35, (fb.max.x - fb.min.x) / 3, (fb.max.z - fb.min.z) / 3);
+        for (const [x0, z0] of [[fb.min.x, fb.min.z], [fb.max.x - P, fb.min.z], [fb.min.x, fb.max.z - P], [fb.max.x - P, fb.max.z - P]])
+          plinths.push(new Box3(new Vector3(x0, 0, z0), new Vector3(x0 + P, pos.y, z0 + P)));
+      }
     }
     if (parts.baseplate) {
       pos.y = PLINTH_H;
@@ -534,6 +538,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   for (const e of pipeEdges) if (!isTapEdge(e) && inNet(e.from) && inNet(e.to)) net.union(e.from, e.to);
   const elevCandidates = new Map<string, number[]>();
   const equipTop = (s: NodeState) => lib.bounds[s.asset!].clone().applyMatrix4(s.matrix!).max.y;
+  const topFed = new Set<string>(), otherFed = new Set<string>();   // networks reaching a top nozzle / any other nozzle
   for (const e of pipeEdges) {
     if (isTapEdge(e)) continue;
     for (const [a, ap, b] of [[e.from, e.from_port, e.to], [e.to, e.to_port, e.from]] as const) {
@@ -544,15 +549,21 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       const end = assetPortWorld(sa, name);
       const root = net.find(b);
       const list = elevCandidates.get(root) ?? [];
+      // (only a tall item's top nozzle: a low one is simply crossed over at its level)
+      if (!(isVertical(end.dir) && end.dir.y > 0 && end.pos.y > 2.5)) otherFed.add(root);
       if (!isVertical(end.dir)) list.unshift(end.pos.y);
-      else if (end.dir.y > 0) list.push(Math.max(end.pos.y + 0.75, equipTop(sa) + 0.5));   // flange + reducer + 2 elbows
+      else if (end.dir.y > 0) { list.push(Math.max(end.pos.y + 0.75, equipTop(sa) + 0.5)); topFed.add(root); }   // flange + reducer + 2 elbows
       else list.push(Math.max(0.3, end.pos.y - GASKET - FLANGE_LEN6 - ELBOW_R6));              // one elbow below a bottom outlet, never below grade
       elevCandidates.set(root, list);
     }
   }
+  const topOnly = new Set([...topFed].filter((r) => !otherFed.has(r)));
   const elevation = (id: string) => {
     const l = elevCandidates.get(net.find(id));
     if (!l?.length) return 0.9;
+    // a line whose only fixed level is a top nozzle runs low (valves within reach) and rises beside
+    // the item to its nozzle (route()), instead of crossing the plant at the item's top level
+    if (topOnly.has(net.find(id))) return 0.9;
     return Math.round(l[0] * 1000) / 1000;
   };
 
@@ -701,7 +712,15 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (s.kind === "tap_instrument") continue;
     if (!s.asset || !s.matrix) continue;
     const kind: PlacementKind = s.kind === "equipment" ? "equipment" : s.node.type === "junction" ? "fitting" : s.node.type === "boundary" || s.node.type === "inlet_outlet" ? "marker" : "inline";
-    placements.push({ key: s.node.id, nodeId: s.node.id, asset: s.asset, kind, matrix: s.matrix, fallback: s.fallback });
+    // lifted equipment: floor-standing parts reach down to the slab (no separate pedestals)
+    const lift = s.kind === "equipment" ? new Vector3().setFromMatrixPosition(s.matrix).y : 0;
+    let parts: Placement["parts"];
+    if (lift > 0.01 && !lib.parts[s.asset]?.baseplate)
+      for (const fp of lib.floorParts?.[s.asset] ?? []) {
+        const k = (fp.y1 - fp.y0 + lift) / (fp.y1 - fp.y0);
+        (parts ??= {})[fp.name] = { scaleY: k, y: fp.y1 - k * fp.y1 };
+      }
+    placements.push({ key: s.node.id, nodeId: s.node.id, asset: s.asset, kind, matrix: s.matrix, fallback: s.fallback, parts });
     stats.nodes++;
   }
 
@@ -819,6 +838,8 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     }
   }
 
+  const carriedAt = new Map<string, number>();   // edge -> level of its crossover above a top nozzle (no floor post)
+  const isCarried = (edgeId: string, a: Vector3, b: Vector3) => { const y = carriedAt.get(edgeId); return y !== undefined && Math.abs(a.y - y) < 0.02 && Math.abs(b.y - y) < 0.02; };
   function route(A: End, B: End, yPlan: number, nps: number, edgeId: string): Vector3[] {
     const R = ELBOW_R6 * npsScale(nps);
     const AB = B.pos.clone().sub(A.pos);
@@ -842,6 +863,45 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       const plan = planRoute(S, null, T, null, obs, 2 * R, true, true) ?? planRoute(S, null, T, null, [], 2 * R, true, true) ?? [S, [T[0], S[1]], T];
       const out = [D.pos.clone(), new Vector3(D.pos.x, yLow, D.pos.z), P, ...plan.map((q) => new Vector3(q[0], yHigh, q[1])), U.pos.clone()];
       return D === A ? out : out.reverse();
+    }
+    // a low line to a top nozzle: run at its level to beside the item, rise there, cross over above
+    // the nozzle and drop into it (no plant-wide run at the item's top level)
+    const up = [A, B].find((E) => isVertical(E.dir) && E.dir.y > 0);
+    const other = up === A ? B : A;
+    const upBox = up ? equipBoxes.find((b) => b.id === up.owner)?.box : undefined;
+    if (up && upBox && !isVertical(other.dir) && yPlan < up.pos.y - 4 * R) {
+      const dx = other.pos.x - up.pos.x, dz = other.pos.z - up.pos.z;
+      const pad = CLEARANCE + 0.5 * OD[nps >= 1 ? 6 : 0.5] * npsScale(nps) / 1000 + R;
+      // riser on a side of the item (the side facing the other end first), crossing over just above
+      // the nozzle (two elbows) when riser and crossover clear the item's platform / ladder /
+      // handrail; otherwise over the whole item from the facing side
+      const us = st.get(up.owner)!;
+      const rp = OD[6] / 2000 * npsScale(nps);
+      const fittings = Object.entries(lib.parts[us.asset!] ?? {}).filter(([nm]) => /platform|ladder|rail|davit/i.test(nm)).map(([, b]) => b.clone().applyMatrix4(us.matrix!).expandByScalar(-0.03));
+      const yLowX = up.pos.y + 2 * R;
+      const sides = ([[true, 1], [true, -1], [false, 1], [false, -1]] as [boolean, number][])
+        .sort((p1, p2) => (p2[0] ? dx : dz) * p2[1] - (p1[0] ? dx : dz) * p1[1]);   // facing the other end first
+      const at = (alongX: boolean, sgn: number) => {
+        const edge = alongX ? (sgn > 0 ? upBox.max.x : upBox.min.x) : (sgn > 0 ? upBox.max.z : upBox.min.z);
+        return alongX ? new Vector3(edge + sgn * pad, yPlan + R, up.pos.z) : new Vector3(up.pos.x, yPlan + R, edge + sgn * pad);
+      };
+      const clear = (Q: Vector3) => !fittings.some((b) =>
+        b.intersectsBox(new Box3(new Vector3(Math.min(Q.x, up.pos.x) - rp, yLowX - rp, Math.min(Q.z, up.pos.z) - rp), new Vector3(Math.max(Q.x, up.pos.x) + rp, yLowX + rp, Math.max(Q.z, up.pos.z) + rp)))
+        || b.intersectsBox(new Box3(new Vector3(Q.x - rp, yPlan, Q.z - rp), new Vector3(Q.x + rp, yLowX, Q.z + rp))));
+      const side = sides.find(([ax, sg]) => clear(at(ax, sg)));
+      const P = side ? at(side[0], side[1]) : at(sides[0][0], sides[0][1]);
+      const alongX = side ? side[0] : sides[0][0];
+      const yHigh = side ? yLowX : Math.max(up.pos.y, upBox.max.y) + 2 * R;
+      const S2: V2 = [P.x, P.z], T2: V2 = [up.pos.x, up.pos.z];
+      const low = route(other, { pos: P, dir: new Vector3(0, -1, 0), owner: up.owner }, yPlan, nps, edgeId);
+      low.pop();
+      const obs: Rect[] = equipBoxes.filter((b) => b.id !== up.owner && b.box.max.y > yHigh - R)
+        .map((b) => ({ x0: b.box.min.x - pad, x1: b.box.max.x + pad, z0: b.box.min.z - pad, z1: b.box.max.z + pad }));
+      const plan = planRoute(S2, null, T2, null, obs, 2 * R, true, true) ?? planRoute(S2, null, T2, null, [], 2 * R, true, true) ?? [S2, alongX ? [T2[0], S2[1]] as V2 : [S2[0], T2[1]] as V2, T2];
+      const over = plan.map((q) => new Vector3(q[0], yHigh, q[1]));
+      carriedAt.set(edgeId, yHigh);   // the crossover is carried by the nozzle + riser
+      const out = [...low, ...over, up.pos.clone()];
+      return up === A ? out.reverse() : out;
     }
     const pts: Vector3[] = [A.pos.clone()];
     let S: V2, hS: number | null;
@@ -994,27 +1054,62 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     s.centre = pos;
     placements.push({ key: s.node.id, nodeId: s.node.id, asset: s.asset!, kind: "instrument", matrix: s.matrix, fallback: s.fallback });
     stats.nodes++;
-    if ((!tapEdge || !host) && s.asset && lib.bounds[s.asset]) {
-      // nudge it (and its floor stand) off anything it would sit in or stand through: an item drawn
-      // next to it, or a pipe run passing under it
-      const sb = lib.bounds[s.asset];
-      const hit = (q: Vector3) => {
-        const head = sb.clone().translate(q).expandByScalar(-0.02);
-        const column = new Box3(new Vector3(q.x - 0.08, 0, q.z - 0.08), new Vector3(q.x + 0.08, head.min.y, q.z + 0.08));
-        return occupied.some((o) => o.id !== s.node.id && (o.box.intersectsBox(head) || o.box.intersectsBox(column)))
-          || runs.some((r) => r.pts.some((b2, i) => i > 0 && Math.min(r.pts[i - 1].y, b2.y) < head.max.y + 0.1 && distToSeg2(q, r.pts[i - 1], b2) < 0.25 + Math.max(head.max.x - head.min.x, head.max.z - head.min.z) / 2));
-      };
-      if (hit(pos)) {
-        const offs = [0.4, 0.8, 1.2, 1.6, 2.0].flatMap((d) => [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]]);
-        const o = offs.find(([dx, dz]) => !hit(pos.clone().add(new Vector3(dx, 0, dz))));
-        if (o) { pos.add(new Vector3(o[0], 0, o[1])); s.matrix.setPosition(pos); occupied[occupied.length - 1].box = sb.clone().translate(pos).expandByScalar(-0.02); }
-      }
-    }
     if (!tapEdge || !host) {
-      // unconnected in the graph: no process connection is drawn; it stands on a 2 in pipe stand so it does not float
-      const bottom = pos.y + (lib.bounds[s.asset!]?.min.y ?? 0);
-      const k = npsScale(2);
-      if (bottom > 0.05) placements.push({ key: `${s.node.id}:stand`, asset: "pipe_nps6", kind: "pipe", matrix: basis(UP, new Vector3(-1, 0, 0), new Vector3(pos.x, bottom / 2, pos.z), new Vector3(bottom, k, k)) });
+      // unconnected in the graph (no process connection is drawn). Mount it on top of the nearest
+      // horizontal pipe within ~1 m of where it is drawn (short stub, clear of segment ends and other
+      // items); otherwise on a short floor stand (<= 1.2 m), nudged off items and pipe runs.
+      const sb = lib.bounds[s.asset!] ?? new Box3(new Vector3(-0.1, -0.1, -0.1), new Vector3(0.1, 0.1, 0.1));
+      const at = (q: Vector3) => sb.clone().translate(q).expandByScalar(-0.02);
+      const free = (q: Vector3, own?: number) => !occupied.some((o) => o.id !== s.node.id && o.box.intersectsBox(at(q)))
+        && !runs.some((rr, ri) => rr.pts.some((b2, i) => i > 0 && ri !== own && new Box3().setFromPoints([rr.pts[i - 1], b2]).expandByScalar((OD[6] / 2000) * npsScale(rr.nps) + 0.05).intersectsBox(at(q))));
+      const here = pos.clone();
+      let mount: { top: Vector3; r: number; nps: number; edgeId: string } | null = null;
+      const cands: { d: number; ri: number; a: Vector3; b: Vector3 }[] = [];
+      runs.forEach((rr, ri) => rr.pts.forEach((b2, i) => {
+        const a2 = rr.pts[i - 1];
+        if (i === 0 || Math.abs(a2.y - b2.y) > 0.01 || a2.distanceTo(b2) < 0.8) return;
+        const d = distToSeg2(here, a2, b2);
+        if (d <= 1.0) cands.push({ d, ri, a: a2, b: b2 });
+      }));
+      cands.sort((x, y) => x.d - y.d);
+      for (const c of cands) {
+        const rr = runs[c.ri], rad = (OD[6] / 2000) * npsScale(rr.nps);
+        const dir = c.b.clone().sub(c.a), len = dir.length();
+        dir.normalize();
+        const t0 = Math.max(0.3, Math.min(len - 0.3, here.clone().sub(c.a).dot(dir)));
+        for (const dt of [0, 0.4, -0.4, 0.8, -0.8]) {
+          const t = t0 + dt;
+          if (t < 0.3 || t > len - 0.3) continue;
+          const top = c.a.clone().addScaledVector(dir, t);
+          const q = top.clone().add(new Vector3(0, rad + TAP_NIPPLE, 0));
+          if (free(q, c.ri)) { mount = { top, r: rad, nps: rr.nps, edgeId: rr.edgeId }; break; }
+        }
+        if (mount) break;
+      }
+      if (mount) {
+        pos.copy(mount.top).add(new Vector3(0, mount.r + TAP_NIPPLE, 0));
+        const L = TAP_NIPPLE + mount.r * 0.2, k = npsScale(Math.min(2, mount.nps));
+        placements.push({ key: `${s.node.id}:stand`, asset: "pipe_nps6", kind: "pipe", matrix: basis(UP, new Vector3(-1, 0, 0), mount.top.clone().add(new Vector3(0, mount.r * 0.8 + L / 2, 0)), new Vector3(L, k, k)) });
+      } else {
+        // floor stand: instrument bottom at 1.0 m
+        pos.y = 1.0 - sb.min.y;
+        const hit = (q: Vector3) => {
+          const head = at(q);
+          const column = new Box3(new Vector3(q.x - 0.08, 0, q.z - 0.08), new Vector3(q.x + 0.08, head.min.y, q.z + 0.08));
+          return occupied.some((o) => o.id !== s.node.id && (o.box.intersectsBox(head) || o.box.intersectsBox(column)))
+            || runs.some((r) => r.pts.some((b2, i) => i > 0 && Math.min(r.pts[i - 1].y, b2.y) < head.max.y + 0.1 && distToSeg2(q, r.pts[i - 1], b2) < 0.25 + Math.max(head.max.x - head.min.x, head.max.z - head.min.z) / 2));
+        };
+        if (hit(pos)) {
+          const offs = [0.4, 0.8, 1.2, 1.6, 2.0].flatMap((d) => [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]]);
+          const o = offs.find(([dx, dz]) => !hit(pos.clone().add(new Vector3(dx, 0, dz))));
+          if (o) pos.add(new Vector3(o[0], 0, o[1]));
+        }
+        const bottom = pos.y + sb.min.y;
+        const k = npsScale(2);
+        placements.push({ key: `${s.node.id}:stand`, asset: "pipe_nps6", kind: "pipe", matrix: basis(UP, new Vector3(-1, 0, 0), new Vector3(pos.x, bottom / 2, pos.z), new Vector3(bottom, k, k)) });
+      }
+      s.matrix.setPosition(pos);
+      if (lib.bounds[s.asset!]) occupied[occupied.length - 1].box = at(pos);
       continue;
     }
     for (const e of edgesAt(s.node.id).filter((e) => otherEnd(e, s.node.id) === host.node.id))
@@ -1037,7 +1132,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const R = ELBOW_R6 * npsScale(r.nps);
     for (let i = 1; i < r.pts.length; i++) {
       const a = r.pts[i - 1], b = r.pts[i];
-      if (Math.abs(a.y - b.y) > 1e-3 || a.y < 0.25) continue;            // horizontal runs only
+      if (Math.abs(a.y - b.y) > 1e-3 || a.y < 0.25 || isCarried(r.edgeId, a, b)) continue;            // horizontal runs only
       const d = b.clone().sub(a); const L = d.length(); d.normalize();
       if (L < 0.6) continue;
       const vertBefore = i >= 2 && Math.abs(r.pts[i - 2].y - a.y) > 1e-3;
@@ -1071,7 +1166,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   const hasSupport = (a: Vector3, b: Vector3) => supports.some((s) => distToSeg2(s.p, a, b) < 0.9 && Math.abs(s.p.y - a.y) < 0.5);
   for (const r of runs) for (let i = 1; i < r.pts.length; i++) {
     const a = r.pts[i - 1], b = r.pts[i];
-    if (r.nps < 1 || Math.abs(a.y - b.y) > 1e-3 || a.y < 0.25 || a.distanceTo(b) < 1.0 || hasSupport(a, b)) continue;
+    if (r.nps < 1 || Math.abs(a.y - b.y) > 1e-3 || a.y < 0.25 || a.distanceTo(b) < 1.0 || hasSupport(a, b) || isCarried(r.edgeId, a, b)) continue;
     const d = b.clone().sub(a); const L = d.length(); d.normalize();
     const cands: number[] = [];
     for (let t = L / 2, k = 0; k < 2 * L / 0.2; k++) { const tt = L / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.2; if (tt >= 0.3 && tt <= L - 0.3) cands.push(tt); void t; }

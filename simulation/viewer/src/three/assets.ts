@@ -28,6 +28,8 @@ export function loadAsset(index: AssetIndex, name: string): Promise<GLTF> {
   return p;
 }
 
+const FLOOR_PART = /^(legs?|saddles?|ladder|skirt|supports?|stand)$/i;
+
 export interface LoadedLib extends AssetLib {
   scenes: Record<string, Object3D>;
 }
@@ -40,6 +42,7 @@ export async function loadLib(names: string[]): Promise<LoadedLib> {
   const bounds: Record<string, Box3> = {};
   const parts: Record<string, Record<string, Box3>> = {};
   const scenes: Record<string, Object3D> = {};
+  const floorParts: Record<string, { name: string; y0: number; y1: number }[]> = {};
   all.forEach((n, i) => {
     const root = gltfs[i].scene;
     scenes[n] = root;
@@ -52,6 +55,12 @@ export async function loadLib(names: string[]): Promise<LoadedLib> {
         if (!b.isEmpty()) parts[n][o.name] = b;
       }
     });
+    // legs / saddles / ladder standing on the floor: stretched down when the item is lifted
+    const named: Object3D[] = [];
+    root.traverse((c) => { if (FLOOR_PART.test(c.name)) named.push(c); });
+    const fp = named.map((c) => ({ name: c.name, b: new Box3().setFromObject(c) }))
+      .filter(({ b }) => !b.isEmpty() && b.min.y <= bounds[n].min.y + 0.03).map(({ name, b }) => ({ name, y0: b.min.y, y1: b.max.y }));
+    if (fp.length) floorParts[n] = fp;
   });
-  return { index, bounds, parts, scenes };
+  return { index, bounds, parts, floorParts, scenes };
 }

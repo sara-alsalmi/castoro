@@ -1,4 +1,5 @@
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
+import { SHOW_REVIEW_FLAGS } from "../config";
 
 export type V2 = [number, number];
 
@@ -221,8 +222,12 @@ export function reviewReasons(g: Graph, n: GNode): string[] {
   return out;
 }
 
+/** Review flags to show: empty while SHOW_REVIEW_FLAGS is off (see config.ts). */
+export const shownReviewReasons = (g: Graph, n: GNode): string[] => (SHOW_REVIEW_FLAGS ? reviewReasons(g, n) : []);
+
 export function reviewIndex(g: Graph): Map<string, string[]> {
   const m = new Map<string, string[]>();
+  if (!SHOW_REVIEW_FLAGS) return m;
   for (const n of g.nodes) { const r = reviewReasons(g, n); if (r.length) m.set(n.id, r); }
   return m;
 }
