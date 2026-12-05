@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
-import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { CameraControls, ContactShadows, Environment, GizmoHelper, GizmoViewcube, RoundedBox } from "@react-three/drei";
 import { EffectComposer, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
 import { outlineResolution } from "./outline";
 import { ToneMappingMode } from "postprocessing";
-import { Box3, CanvasTexture, Color, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
+import { Box3, CanvasTexture, Color, PerspectiveCamera, Ray, RepeatWrapping, SRGBColorSpace, Vector3 } from "three";
 import { LabelProjector } from "./labels";
 import { Twin, useHighlights, useTwinObjects } from "./Twin";
 import type { TwinLayout } from "./layout";
@@ -19,6 +19,10 @@ export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
   dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", cube: "#1e2329", cubeText: "#c9ced5" },
   light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", cube: "#f7f5ef", cubeText: "#3a4552" },
 };
+
+/** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
+export const LENS_FOV = 27;
+const SUN_DIR = new Vector3(-0.55, 0.62, 0.56).normalize();   // ~38 deg elevation, from the south-west
 
 // ------------------------------------------------------------------ concrete
 const JOINT = 6;  // m between expansion joints
@@ -54,14 +58,12 @@ function concreteTexture(): CanvasTexture {
   return t;
 }
 
-function Slab({ bounds, theme }: { bounds: Box3; theme: Theme3D }) {
+function Slab({ pad, theme }: { pad: TwinLayout["pad"]; theme: Theme3D }) {
   const tex = useMemo(concreteTexture, []);
-  const c = bounds.getCenter(new Vector3());
-  const s = bounds.getSize(new Vector3());
-  const w = Math.ceil((s.x + 5) / JOINT) * JOINT, d = Math.ceil((s.z + 5) / JOINT) * JOINT;
+  const { w, d } = pad;
   const map = useMemo(() => { const t = tex.clone(); t.repeat.set(w / JOINT, d / JOINT); t.needsUpdate = true; return t; }, [tex, w, d]);
   return (
-    <group position={[c.x, 0, c.z]}>
+    <group position={[pad.cx, 0, pad.cz]}>
       <mesh position={[0, -0.1, 0]} receiveShadow>
         <boxGeometry args={[w, 0.2, d]} />
         <meshStandardMaterial color={theme.slab} map={map} roughness={0.88} metalness={0} />
@@ -107,14 +109,61 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     if (!cc) return;
     const b = layout.bounds, c = b.getCenter(new Vector3()), s = b.getSize(new Vector3());
     const r = Math.max(s.x, s.z) * 0.5;
-    const el = (35 * Math.PI) / 180, az = (-38 * Math.PI) / 180;
+    const el = (27 * Math.PI) / 180, az = (-38 * Math.PI) / 180;
     const tgt = new Vector3(c.x, 0.6, c.z);
-    const dist = (r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360)) * 0.82;
+    let dist = (r / Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360)) * 0.78;
+    const dir = new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+    if (view !== "top") {
+      // frame the plant: the closest distance at which every corner of its box is in view
+      const probe = new PerspectiveCamera((camera as unknown as { fov: number }).fov, size.width / Math.max(1, size.height), 0.05, 1000);
+      const corners: Vector3[] = [];
+      for (const x of [b.min.x, b.max.x]) for (const y of [0, b.max.y]) for (const z of [b.min.z, b.max.z]) corners.push(new Vector3(x, y, z));
+      const fits = (d: number) => {
+        probe.position.copy(tgt).addScaledVector(dir, d);
+        probe.lookAt(tgt);
+        probe.updateMatrixWorld();
+        return corners.every((q) => { const v = q.clone().project(probe); return Math.abs(v.x) < 0.94 && Math.abs(v.y) < 0.86 && v.z < 1; });
+      };
+      const fit = () => { let lo = 1, hi = dist * 3; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; } return hi; };
+      dist = fit();
+      // centre the plant vertically in the frame (the low 27 deg view leaves sky above it)
+      fits(dist);
+      const ys = corners.map((q) => q.clone().project(probe).y);
+      const midY = (Math.max(...ys) + Math.min(...ys)) / 2;
+      const up = new Vector3(0, 1, 0).applyQuaternion(probe.quaternion);
+      const ground = up.clone().setY(0);
+      const shift = midY * dist * Math.tan(((camera as unknown as { fov: number }).fov * Math.PI) / 360);
+      // move the target along the ground, in the view's "up" direction, so the plant is centred
+      if (ground.lengthSq() > 1e-6) tgt.addScaledVector(ground.normalize(), shift / Math.max(0.2, Math.sin(el)));
+      dist = fit();
+    }
     let pos: Vector3;
     if (view === "top") pos = new Vector3(c.x, dist * 1.25, c.z + 0.001);
-    else pos = tgt.clone().add(new Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist));
+    else pos = tgt.clone().addScaledVector(dir, dist);
     cc.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, animate);
   };
+
+  // camera limits: the orbit target stays over the pad and above the ground; with the polar
+  // limit (83 deg) the camera never goes below ground; zoom limited to the pad size
+  const tgtBox = useMemo(() => {
+    const { cx, cz, w, d } = layout.pad;
+    return new Box3(new Vector3(cx - w / 2 - 1, 0, cz - d / 2 - 1), new Vector3(cx + w / 2 + 1, 12, cz + d / 2 + 1));
+  }, [layout]);
+  useEffect(() => {
+    const cc = ref.current;
+    if (cc) cc.maxDistance = Math.hypot(layout.pad.w, layout.pad.d) * 1.4;
+  }, [layout]);
+  useFrame(() => {
+    const cc = ref.current;
+    if (!cc) return;
+    const t0 = cc.getTarget(new Vector3());
+    if (!tgtBox.containsPoint(t0)) { const c = tgtBox.clampPoint(t0, new Vector3()); cc.moveTo(c.x, c.y, c.z, false); }
+    const cam = camera.position, tgt = cc.getTarget(new Vector3());
+    if (cam.y < 0.3 && cc.distance > 1e-3) {
+      const polar = Math.acos(Math.min(1, Math.max(-1, (0.3 - tgt.y) / cc.distance)));
+      cc.rotatePolarTo(Math.min(polar, cc.polarAngle), false);
+    }
+  });
 
   useEffect(() => {
     controlsRef.current = ref.current;
@@ -199,7 +248,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     cc.setFocalOffset((panel / 2) * worldPerPx, 0, 0, true);
   }, [focusTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <CameraControls ref={ref} makeDefault smoothTime={0.45} maxPolarAngle={Math.PI * 0.49} minDistance={0.8} maxDistance={80} />;
+  return <CameraControls ref={ref} makeDefault smoothTime={0.45} minPolarAngle={0.03} maxPolarAngle={(83 * Math.PI) / 180} minDistance={1} maxDistance={200} />;
 }
 
 function ViewCube({ theme }: { theme: Theme3D }) {
@@ -283,17 +332,20 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
       shadows="soft"
       dpr={[1, 2]}
       gl={{ antialias: false, stencil: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
-      camera={{ fov: 32, near: 0.05, far: 400, position: [10, 8, 12] }}
+      camera={{ fov: LENS_FOV, near: 0.05, far: 600, position: [10, 8, 12] }}
       onPointerMissed={(e) => { if (e.type === "click" && !nearPick(e as MouseEvent, layout, graph)) select(null); }}
     >
       <color attach="background" args={[theme.background]} />
       <fog attach="fog" args={[theme.background, span * 1.1, span * 2.6]} />
       <Suspense fallback={null}>
-        <Environment files="hdri/studio.exr" environmentIntensity={1.05} />
+        <Environment files="hdri/studio.exr" environmentIntensity={0.85} />
       </Suspense>
+      {/* sun (warm, from the south-west) + sky fill: softer contrast than a hard outdoor sun */}
       <directionalLight
-        position={[centre.x - 7, 13, centre.z + 9]}
-        intensity={2.0}
+        position={centre.clone().addScaledVector(SUN_DIR, 40).toArray()}
+        target-position={centre.toArray()}
+        color="#fff1de"
+        intensity={1.9}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -302,11 +354,12 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
         shadow-camera-right={span / 2}
         shadow-camera-top={span / 2}
         shadow-camera-bottom={-span / 2}
-        shadow-camera-far={60}
+        shadow-camera-near={1}
+        shadow-camera-far={90}
       />
-      <hemisphereLight args={["#e6ecf2", "#5a5650", 0.4]} />
+      <hemisphereLight args={["#d4e3f3", "#8a8175", 0.55]} />
       <TwinWithEffects layout={layout} lib={lib} graph={graph} theme={theme} />
-      <Slab bounds={layout.bounds} theme={theme} />
+      <Slab pad={layout.pad} theme={theme} />
       <Plinths layout={layout} theme={theme} />
       <ContactShadows position={[centre.x, 0.003, centre.z]} scale={span} resolution={1024} blur={2.4} far={2.5} opacity={0.45} frames={1} />
       <LabelProjector layout={layout} graph={graph} />

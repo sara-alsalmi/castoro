@@ -7,6 +7,7 @@ import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { Graph } from "../data/types";
 import { verifyTwin } from "./verify";
 import { attachOutline } from "./outline";
+import { serviceIndex } from "./service";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
@@ -30,6 +31,7 @@ export interface TwinObjects {
 }
 
 const proxyMat = new MeshBasicMaterial({ visible: false });
+const NEUTRAL = 0.92;     // paint zones are baked at this grey: colour = paint / NEUTRAL
 
 /** One cloned asset per placement. Every placement gets its own materials (state tints, selection
  *  glow); geometry and textures stay shared. Small items get an invisible, larger pick box. */
@@ -38,6 +40,17 @@ export function useTwinObjects(layout: TwinLayout, lib: LoadedLib, graph: Graph)
     const anims: Anim[] = [];
     const types = new Map(graph.nodes.map((n) => [n.id, n.type]));
     const meshes: Mesh[][] = [];
+    const svc = serviceIndex(graph);
+    // supports: one shared galvanized material per original support material
+    const galv = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+    const galvanized = (m: MeshStandardMaterial) => {
+      if (!galv.has(m)) {
+        const g = m.clone();
+        if (/^paint_support/.test(m.name)) { g.color.setRGB(0.33, 0.345, 0.35).multiplyScalar(1 / NEUTRAL); g.roughness = Math.min(1, m.roughness * 1.1); }
+        galv.set(m, g);
+      }
+      return galv.get(m)!;
+    };
     const objects = layout.placements.map((p) => {
       const o: Object3D = lib.scenes[p.asset].clone(true);
       o.matrixAutoUpdate = false;
@@ -56,8 +69,16 @@ export function useTwinObjects(layout: TwinLayout, lib: LoadedLib, graph: Graph)
         const m = c as Mesh;
         if (!m.isMesh) return;
         own.push(m);
-        if (!p.support && !Array.isArray(m.material)) m.material = (m.material as MeshStandardMaterial).clone();
+        if (Array.isArray(m.material)) return;
+        if (p.support) { m.material = galvanized(m.material as MeshStandardMaterial); return; }
+        m.material = (m.material as MeshStandardMaterial).clone();
       });
+      // pipe service colour from the line number (ACW / CW = green) on the pipe paint zone
+      const service = (p.edgeId && !p.nodeId ? svc.edge.get(p.edgeId) : undefined) ?? (p.nodeId ? svc.node.get(p.nodeId) : undefined);
+      if (service) for (const m of own) {
+        const mat = m.material as MeshStandardMaterial;
+        if (!Array.isArray(mat) && /^paint_pipe/.test(mat.name)) mat.color.set(service.basic).multiplyScalar(1 / NEUTRAL);
+      }
       meshes.push(own);
       const t = p.nodeId ? types.get(p.nodeId) : undefined;
       // generous pick box for small items (valves, instruments, fittings at nodes)

@@ -1,7 +1,8 @@
 // Full-resolution screenshots of the running dev server through headless Chrome (DevTools protocol).
 // Usage: node scripts/shoot.mjs <outDir> <name>=<query> [<name>=<query> ...]
 //   e.g. node scripts/shoot.mjs ../../outputs/viewer/stepB twin="tab=twin&sel=node:pump45"
-// Env: TAKWEEN_URL (default http://localhost:5173/), CHROME (path), SHOT_W/SHOT_H (1600x1000), SHOT_DPR (1.5)
+// Env: TAKWEEN_URL (default http://localhost:5173/), CHROME (path), SHOT_W/SHOT_H (1600x1000), SHOT_DPR (1.5),
+//      CHROME_FLAGS (extra Chrome switches, e.g. --allow-file-access-from-files for a static build)
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -16,7 +17,7 @@ const port = 9333;
 mkdirSync(resolve(outDir), { recursive: true });
 
 const proc = spawn(chrome, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmpdir(), "takween-shoot")}`,
-  "--use-angle=d3d11", "--ignore-gpu-blocklist", "--hide-scrollbars", `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore" });
+  "--use-angle=d3d11", "--ignore-gpu-blocklist", "--hide-scrollbars", `--window-size=${W},${H}`, ...(process.env.CHROME_FLAGS ?? "").split(" ").filter(Boolean), "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function target() {

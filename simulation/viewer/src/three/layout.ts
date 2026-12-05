@@ -33,6 +33,8 @@ const KEEPOUT = 0.5;                     // motor / driver footprint + 0.5 m, fu
 const SUPPORT_SPACING = 3.5;             // max span between pipe supports (m)
 const SUPPORT_FRAME_ABOVE = 1.2;         // pipe centre above this -> two-post frame
 const DRIVER_PARTS = /^(motor|gearbox)/;
+export const PAD_MARGIN = 1.5;
+const GAP_FACTOR = Number(new URLSearchParams(globalThis.location?.search ?? "").get("gap") ?? 0.45);   // drawing gaps -> real gaps           // m of pad around the plant
 
 // ASME B36.10 outside diameters (mm): visual scale of fittings vs the NPS 6 assets
 const OD: Record<number, number> = {
@@ -72,8 +74,12 @@ export interface TwinLayout {
   plinths: Box3[];
   keepouts: Box3[];
   labels: LabelAnchor[];
+  /** pairs of item models whose boxes intersect (must be empty) */
+  overlaps: string[];
   /** runs that leave a nozzle against its outward direction (must be empty) */
   backtracks: string[];
+  /** concrete pad: fitted to the content with PAD_MARGIN all round */
+  pad: { cx: number; cz: number; w: number; d: number };
   stats: { nodes: number; pipes: number; elbows: number; flanges: number; reducers: number; tees: number; pipeLength: number; supports: number; unsupported: number };
   warnings: string[];
 }
@@ -269,11 +275,14 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   const keepouts: Box3[] = [];
   const lineNpsDefault = Number(graph.assumptions?.find((a) => a.key === "pipe_nps")?.value ?? LINE_NPS_DEFAULT);
 
-  // drawing frame
+  // drawing frame: px -> metres through a monotone map per axis (set by the compaction below;
+  // until then the plain drawing scale)
   const allPx = graph.nodes.flatMap((n) => [[n.bbox_px[0], n.bbox_px[1]], [n.bbox_px[2], n.bbox_px[3]]]);
   const cx = (Math.min(...allPx.map((p) => p[0])) + Math.max(...allPx.map((p) => p[0]))) / 2;
   const cy = (Math.min(...allPx.map((p) => p[1])) + Math.max(...allPx.map((p) => p[1]))) / 2;
-  const W = (p: V2): V2 => [(p[0] - cx) * SCALE, (p[1] - cy) * SCALE];
+  let mapX: (px: number) => number = (px) => (px - cx) * SCALE;
+  let mapZ: (px: number) => number = (px) => (px - cy) * SCALE;
+  const W = (p: V2): V2 => [mapX(p[0]), mapZ(p[1])];
 
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const pipeEdges = graph.edges.filter((e) => e.kind === "pipe");
@@ -281,6 +290,10 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   const isTapEdge = (e: GEdge) => e.props.role?.value === "instrument_tap";
   const portOf = (n: GNode, pid: string) => n.ports.find((p) => p.id === pid)!;
   const edgesAt = (id: string) => pipeEdges.filter((e) => e.from === id || e.to === id);
+  const drawingCentre = (n: GNode): V2 => {
+    if (!n.ports.length) return [(n.bbox_px[0] + n.bbox_px[2]) / 2, (n.bbox_px[1] + n.bbox_px[3]) / 2];
+    return [n.ports.reduce((s, p) => s + p.pos_px[0], 0) / n.ports.length, n.ports.reduce((s, p) => s + p.pos_px[1], 0) / n.ports.length];
+  };
 
   // ---- classify
   const st = new Map<string, NodeState>();
@@ -330,6 +343,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
   }
 
   // ---- 1. equipment on the floor
+  const yawOf = new Map<string, number>();
   for (const s of st.values()) {
     if (s.kind !== "equipment") continue;
     const entry = index.assets[s.asset!];
@@ -347,8 +361,117 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
       }
       if (score > bestScore + 1e-6) { bestScore = score; bestYaw = yaw; bestMap = map; }
     }
-    const q = new Quaternion().setFromAxisAngle(UP, bestYaw);
+    yawOf.set(s.node.id, bestYaw);
     s.portMap = bestMap;
+  }
+
+  // ---- 1b. compaction: P&IDs spread items for readability, not real distance. Keep the drawing's
+  // arrangement (order along each axis, aligned items stay aligned) and shrink the empty gaps so
+  // neighbours sit at realistic clearances (equipment 1.5 m + driver keep-out, inline items 0.5 m).
+  const anchorOf = (s: NodeState) => {
+    const entry = index.assets[s.asset!];
+    return s.node.ports.find((gp) => s.portMap[gp.id] && !isVertical(v3(entry.ports[s.portMap[gp.id]].dir)));
+  };
+  {
+    interface Item { id: string; ref: V2; lo: V2; hi: V2; klo: V2; khi: V2; eq: boolean }
+    const items: Item[] = [];
+    for (const s of st.values()) {
+      if (s.kind === "tap_instrument") continue;
+      const n = s.node;
+      if (s.kind === "equipment") {
+        const q = new Quaternion().setFromAxisAngle(UP, yawOf.get(n.id)!);
+        const m = new Matrix4().makeRotationFromQuaternion(q);
+        const fp = lib.bounds[s.asset!].clone().applyMatrix4(m).expandByVector(new Vector3(PLINTH_MARGIN, 0, PLINTH_MARGIN));
+        const kp = fp.clone();          // + driver keep-out (maintenance / crane access)
+        const parts = lib.parts[s.asset!] ?? {};
+        for (const [nm, b] of Object.entries(parts)) if (DRIVER_PARTS.test(nm)) kp.union(b.clone().applyMatrix4(m).expandByVector(new Vector3(KEEPOUT, 0, KEEPOUT)));
+        const a = anchorOf(s);
+        let ref: V2, o: Vector3;
+        if (a) { ref = a.pos_px; o = v3(index.assets[s.asset!].ports[s.portMap[a.id]].pos_m).applyQuaternion(q); }
+        else { const b = n.bbox_px; ref = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; o = lib.bounds[s.asset!].getCenter(new Vector3()).applyQuaternion(q); }
+        // stand-in boxes for small unidentified symbols are spaced like inline items
+        items.push({ id: n.id, ref, lo: [fp.min.x - o.x, fp.min.z - o.z], hi: [fp.max.x - o.x, fp.max.z - o.z],
+          klo: [kp.min.x - o.x, kp.min.z - o.z], khi: [kp.max.x - o.x, kp.max.z - o.z], eq: !s.fallback });
+      } else {
+        let h = 0.15;     // tap point / pass-through junction
+        if (s.asset) { const b = lib.bounds[s.asset]; h = Math.max(0.2, ...[b.min.x, b.max.x, b.min.z, b.max.z].map(Math.abs)); }
+        items.push({ id: n.id, ref: drawingCentre(n), lo: [-h, -h], hi: [h, h], klo: [-h, -h], khi: [h, h], eq: false });
+      }
+    }
+    const clr = (a: Item, b: Item) => (a.eq && b.eq ? 1.5 : a.eq || b.eq ? 0.6 : 0.35);
+    // every pair keeps its clearance along ONE axis: the one along which the drawing separates
+    // them most (relative to the clearance needed there) - like a 2-D compaction
+    const sepAxis = new Map<string, 0 | 1>();
+    // clearance i -> j (j after i on the axis): footprints + clearance, keep-outs must not overlap
+    const gapOf = (i: Item, j: Item, ax: 0 | 1) => Math.max(i.hi[ax] - j.lo[ax] + clr(i, j), i.khi[ax] - j.klo[ax]);
+    const need = (i: Item, j: Item, ax: 0 | 1) => (j.ref[ax] >= i.ref[ax] ? gapOf(i, j, ax) : gapOf(j, i, ax));
+    for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
+      const i = items[a], j = items[b];
+      const r0 = (Math.abs(j.ref[0] - i.ref[0]) * SCALE) / need(i, j, 0), r1 = (Math.abs(j.ref[1] - i.ref[1]) * SCALE) / need(i, j, 1);
+      sepAxis.set(`${i.id}|${j.id}`, r0 >= r1 ? 0 : 1);
+      sepAxis.set(`${j.id}|${i.id}`, r0 >= r1 ? 0 : 1);
+    }
+    const TOL = 4;   // px: items closer than this on an axis are aligned on the drawing
+    const solveAxis = (ax: 0 | 1): ((px: number) => number) => {
+      const sorted = [...items].sort((a, b) => a.ref[ax] - b.ref[ax]);
+      // clusters of aligned items
+      const reps: number[] = [];
+      const cl = new Map<Item, number>();
+      let members: number[] = [];
+      for (const it of sorted) {
+        if (members.length && it.ref[ax] - members[members.length - 1] > TOL) { reps.push(members.reduce((x, y) => x + y, 0) / members.length); members = []; }
+        members.push(it.ref[ax]);
+        cl.set(it, reps.length);
+      }
+      if (members.length) reps.push(members.reduce((x, y) => x + y, 0) / members.length);
+      const P: number[] = reps.map(() => 0);
+      const why: string[] = reps.map(() => "");
+      for (let k = 1; k < reps.length; k++) {
+        const orig = (reps[k] - reps[k - 1]) * SCALE;
+        let p = P[k - 1] + Math.min(orig, Math.max(0.3, GAP_FACTOR * orig));   // shrink the gap; clearances below win
+        for (const j of sorted) {
+          if (cl.get(j) !== k) continue;
+          for (const i of sorted) {
+            const ci = cl.get(i)!;
+            if (ci >= k) break;
+            if (sepAxis.get(`${i.id}|${j.id}`) !== ax) continue;
+            // equipment pairs get their real clearance (may open a gap the drawing squeezed);
+            // pairs with an inline item only ever close up (the drawing spacing already fits)
+            const full = gapOf(i, j, ax);
+            // ...but footprints never overlap, even where the drawing symbols do
+            const req = P[ci] + (i.eq && j.eq ? full : Math.max(Math.min(full, (j.ref[ax] - i.ref[ax]) * SCALE), i.hi[ax] - j.lo[ax] + 0.05));
+            if (req > p) { p = req; why[k] = `${i.id}->${j.id} ${full.toFixed(2)} orig ${((reps[k] - reps[ci]) * SCALE).toFixed(2)}`; }
+          }
+        }
+        P[k] = p;
+      }
+      if (import.meta.env?.DEV) {   // QA: which clearance set each step of the map
+        const g = globalThis as unknown as { __compact?: Record<string, unknown> };
+        (g.__compact ??= {})[ax ? "z" : "x"] = reps.map((r, k) => ({ px: Math.round(r), P: +P[k].toFixed(2), orig: +((r - reps[0]) * SCALE).toFixed(2), why: why[k] }));
+      }
+      const mid = (P[0] + P[P.length - 1]) / 2;
+      const Q = P.map((p) => p - mid);
+      return (px: number) => {
+        if (!reps.length) return 0;
+        if (px <= reps[0]) return Q[0] + (px - reps[0]) * SCALE;
+        if (px >= reps[reps.length - 1]) return Q[Q.length - 1] + (px - reps[reps.length - 1]) * SCALE;
+        let k = 1;
+        while (reps[k] < px) k++;
+        const t = (px - reps[k - 1]) / (reps[k] - reps[k - 1]);
+        return Q[k - 1] + t * (Q[k] - Q[k - 1]);
+      };
+    };
+    if (items.length && !/[?&]compact=0/.test(globalThis.location?.search ?? "")) {
+      mapX = solveAxis(0);
+      mapZ = solveAxis(1);
+    }
+  }
+
+  for (const s of st.values()) {
+    if (s.kind !== "equipment") continue;
+    const entry = index.assets[s.asset!];
+    const bestYaw = yawOf.get(s.node.id)!, bestMap = s.portMap;
+    const q = new Quaternion().setFromAxisAngle(UP, bestYaw);
     // anchor: first horizontal nozzle with a role, else bbox centre
     const anchor = s.node.ports.find((gp) => bestMap[gp.id] && !isVertical(v3(entry.ports[bestMap[gp.id]].dir)));
     let pos: Vector3;
@@ -430,10 +553,6 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     if (Math.abs(poly[0][1] - poly[1][1]) <= 3) gz.union(ka, kb);
     else if (Math.abs(poly[0][0] - poly[1][0]) <= 3) gx.union(ka, kb);
   }
-  const drawingCentre = (n: GNode): V2 => {
-    if (!n.ports.length) return [(n.bbox_px[0] + n.bbox_px[2]) / 2, (n.bbox_px[1] + n.bbox_px[3]) / 2];
-    return [n.ports.reduce((s, p) => s + p.pos_px[0], 0) / n.ports.length, n.ports.reduce((s, p) => s + p.pos_px[1], 0) / n.ports.length];
-  };
   const groupCache = new Map<string, number>();
   function groupValue(uf: UnionFind, key: string, axis: 0 | 1): number {
     const root = uf.find(key);
@@ -800,6 +919,15 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     else if (p.edgeId && p.kind !== "fitting") (edgeBoxes[p.edgeId] ??= new Box3()).union(wb);
   }
   for (const pl of plinths) bounds.union(pl);
+  // overlap check: item models (not directly connected) must not intersect
+  const overlaps: string[] = [];
+  const linked = new Set(pipeEdges.flatMap((e) => [`${e.from}|${e.to}`, `${e.to}|${e.from}`]));
+  const ids = Object.keys(nodeBoxes).filter((id) => st.get(id)?.asset && st.get(id)!.node.type !== "junction");
+  for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+    if (linked.has(`${ids[a]}|${ids[b]}`)) continue;
+    const A = nodeBoxes[ids[a]].clone().expandByScalar(-0.02), B = nodeBoxes[ids[b]].clone().expandByScalar(-0.02);
+    if (A.intersectsBox(B)) overlaps.push(`${ids[a]} / ${ids[b]}`);
+  }
   const labels: LabelAnchor[] = [];
   for (const s of st.values()) {
     const b = nodeBoxes[s.node.id];
@@ -810,5 +938,7 @@ export function buildLayout(graph: Graph, lib: AssetLib): TwinLayout {
     const c = b.getCenter(new Vector3());
     labels.push({ nodeId: s.node.id, text: tag ?? st2, sub: tag ? st2 : s.node.id, pos: new Vector3(c.x, b.max.y + 0.22, c.z), kind: s.node.type });
   }
-  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks };
+  const bc = bounds.getCenter(new Vector3()), bs = bounds.getSize(new Vector3());
+  const pad = { cx: bc.x, cz: bc.z, w: Math.ceil((bs.x + 2 * PAD_MARGIN) * 2) / 2, d: Math.ceil((bs.z + 2 * PAD_MARGIN) * 2) / 2 };
+  return { placements, bounds, nodeCentres, nodeBoxes, edgeBoxes, plinths, keepouts, labels, stats, warnings, backtracks, pad, overlaps };
 }
