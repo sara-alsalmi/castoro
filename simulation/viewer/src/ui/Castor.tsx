@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../store";
 import { askAgent, VOICE_AVAILABLE, type AgentContext } from "../agent/agent";
 import { POSES, POSE_FOR_STATE, type AgentState, type Pose } from "../agent/poses";
+import { Castor3D, type CastorPulse } from "./Castor3D";
 
 /** Castor in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
 export function CastorAvatar({ state, size, pose }: { state: AgentState; size: number; pose?: Pose }) {
@@ -23,12 +24,12 @@ const GREETING = "Hi, I'm Castor. Ask me about this sheet: what it contains, wha
 const TALK_MS = 1600;     // talking pose after the reply arrives
 const SUCCESS_MS = 1100;  // short thumbs up, then idle
 
-/** Castor button (bottom-right of the stage) and its chat panel. No backend yet: see agent/agent.ts. */
-export function Castor() {
+/** Castor button (3D, bottom-right of the stage; shown once the twin is assembled) and his chat panel.
+ *  No backend yet: see agent/agent.ts. */
+export function Castor({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<AgentState>("idle");
-  const [hover, setHover] = useState(false);
-  const [bounce, setBounce] = useState(0);
+  const [pulse, setPulse] = useState<CastorPulse>({ hop: 0, squash: 0 });
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const busy = state === "thinking" || state === "talking";
@@ -78,19 +79,15 @@ export function Castor() {
 
   return (
     <>
-      {!open && (
+      {ready && (
         <button
-          className={`castor-btn${propsOpen ? " beside-props" : ""}`}
-          aria-label="Castor · AI agent"
-          onPointerEnter={() => setHover(true)}
-          onPointerLeave={() => setHover(false)}
-          onClick={() => { setBounce((b) => b + 1); setHover(false); later(260, () => setOpen(true)); }}
+          className={`castor-btn${open ? " beside-chat" : propsOpen ? " beside-props" : ""}`}
+          aria-label={open ? "Castor · close chat" : "Castor · AI agent"}
+          aria-expanded={open}
+          onPointerEnter={() => setPulse((p) => ({ ...p, hop: p.hop + 1 }))}
+          onClick={() => { setPulse((p) => ({ ...p, squash: p.squash + 1 })); if (open) setOpen(false); else later(420, () => setOpen(true)); }}
         >
-          <span key={bounce} className={`castor-bob${bounce ? " bounce" : ""}`}>
-            <span className="castor-float">
-              <CastorAvatar state={state} size={90} pose={hover && state === "idle" ? POSE_FOR_STATE.listening : undefined} />
-            </span>
-          </span>
+          <Castor3D state={state} pulse={pulse} size={110} />
           <span className="castor-tip" role="tooltip"><b>Castor</b> · AI agent</span>
         </button>
       )}

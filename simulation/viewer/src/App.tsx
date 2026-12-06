@@ -207,7 +207,7 @@ export function App() {
 
         {s.graph && <ModelTree />}
         <Inspector />
-        <Castor />
+        <Castor ready={!!twin && s.status === "ready"} />
 
         {s.graph && entry?.drawing && (
           <div className="minimap">
