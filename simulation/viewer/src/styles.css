@@ -397,20 +397,53 @@ details.more[open] summary::before { content: "▾ "; }
 }
 
 /* ================================================================ Castor (AI agent) */
-.castor-btn { position: absolute; right: 18px; bottom: 14px; z-index: 12; width: 96px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: end center; animation: castor-pop .6s cubic-bezier(.3, 1.5, .5, 1) .5s both; transition: right .38s var(--ease); }
-.castor-btn.beside-props { right: calc(min(336px, 100% - 24px) + 24px); }
+.castor-btn { position: absolute; right: 18px; bottom: 14px; z-index: 12; width: 96px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: end center; --lean: 0deg; --lean-x: 0px; --lean-y: 0px; transition: transform .42s var(--ease), opacity .25s; }
+.castor-btn.beside-props { transform: translateX(calc(-1 * (min(336px, 100vw - 24px) + 6px))); }
+.castor-btn.beside-chat { transform: translateX(calc(-1 * (min(368px, 100vw - 24px) + 2px))); }
 .castor-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 14px; }
-.castor-btn::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: 4px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .34), transparent); animation: castor-shadow 3.4s ease-in-out infinite; }
-.castor-bob, .castor-float { display: block; }
-.castor-float { animation: castor-float 3.4s ease-in-out infinite; }
-.castor-bob.bounce { animation: castor-bounce .5s cubic-bezier(.3, 1.6, .5, 1); }
+.castor-btn > span { display: block; }
+.castor-lean, .castor-lift, .castor-move, .castor-idle { transform-origin: 50% 100%; }
+.castor-lean { transform: translate(var(--lean-x), var(--lean-y)) rotate(var(--lean)); transition: transform .6s cubic-bezier(.2, .8, .3, 1); }
+.castor-lift { transition: transform .38s cubic-bezier(.3, 1.6, .5, 1); }
+.castor-btn:hover .castor-lift, .castor-btn:focus-visible .castor-lift { transform: translateY(-7px); }
+.castor-move { will-change: transform; }
+.castor-idle { animation: castor-float 3.4s ease-in-out infinite; }
 .castor-btn .castor-av { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .28)); animation: castor-breathe 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.castor-btn.s-talking .castor-idle { animation: castor-talk .36s ease-in-out infinite; }
+/* shadow: outer = one-shots, middle = hover lift, inner = idle loop */
+.castor-shadow { position: absolute; left: 22%; right: 22%; bottom: 4px; height: 10px; }
+.castor-shadow-h { height: 100%; transition: transform .38s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
+.castor-btn:hover .castor-shadow-h, .castor-btn:focus-visible .castor-shadow-h { transform: scale(.78); opacity: .7; }
+.castor-shadow-i { height: 100%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .36), transparent); animation: castor-shadow 3.4s ease-in-out infinite; }
+[data-theme="light"] .castor-shadow-i { background: radial-gradient(closest-side, rgba(20, 28, 40, .26), transparent); }
+.castor-btn.s-talking .castor-shadow-i { animation: castor-shadow-talk .36s ease-in-out infinite; }
+/* one-shot motions (set by CastorButton) */
+.castor-move.m-enter { animation: castor-enter .8s cubic-bezier(.25, .9, .35, 1) both; }
+.castor-move.m-hop { animation: castor-hop .6s ease-in-out; }
+.castor-move.m-squash { animation: castor-squash .72s ease-in-out; }
+.castor-move.m-wave { animation: castor-rock 1.3s ease-in-out; }
+.castor-shadow.m-enter { animation: castor-shadow-enter .8s ease-out both; }
+.castor-shadow.m-hop { animation: castor-shadow-hop .6s ease-in-out; }
+.castor-shadow.m-squash { animation: castor-shadow-squash .72s ease-in-out; }
+/* poses: crossfade + a tiny scale pop on the incoming pose */
 .castor-av { position: relative; display: block; }
-.castor-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .28s ease; user-select: none; pointer-events: none; }
-.castor-av img.on { opacity: 1; }
+.castor-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .26s ease; transform-origin: 50% 100%; user-select: none; pointer-events: none; }
+.castor-av img.on { opacity: 1; animation: castor-pose-in .4s cubic-bezier(.3, 1.5, .5, 1); }
+/* thinking bubble */
+.castor-think { position: absolute; top: -12px; right: -4px; display: flex !important; gap: 3px; padding: 6px 8px; border-radius: 11px; background: var(--raise); border: 1px solid var(--line-2); box-shadow: var(--shadow); opacity: 0; transform: translateY(6px) scale(.5); transform-origin: 20% 100%; transition: opacity .2s, transform .32s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.castor-think::after { content: ""; position: absolute; left: 6px; bottom: -7px; width: 7px; height: 7px; border-radius: 50%; background: var(--raise); border: 1px solid var(--line-2); }
+.castor-think i { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-2); opacity: .4; }
+.castor-btn.s-thinking .castor-think { opacity: 1; transform: none; }
+.castor-btn.s-thinking .castor-think i { animation: castor-dot 1s ease-in-out infinite; }
+.castor-think i:nth-child(2) { animation-delay: .15s !important; }
+.castor-think i:nth-child(3) { animation-delay: .3s !important; }
+/* success sparkles */
+.castor-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.castor-sparkles svg { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; fill: var(--amber); opacity: 0; animation: castor-spark .95s ease-out both; }
 .castor-tip { position: absolute; right: calc(100% + 4px); bottom: 34px; white-space: nowrap; padding: 5px 9px; border-radius: 7px; background: var(--raise); border: 1px solid var(--line-2); box-shadow: var(--shadow); color: var(--ink-2); font-size: 12px; opacity: 0; transform: translateX(6px); transition: opacity .18s, transform .18s var(--ease); pointer-events: none; }
 .castor-tip b { color: var(--ink); font-weight: 600; }
 .castor-btn:hover .castor-tip, .castor-btn:focus-visible .castor-tip { opacity: 1; transform: none; }
+@media (max-width: 720px) { .castor-btn.beside-chat { opacity: 0; pointer-events: none; } }
 
 .castor-panel { position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(368px, calc(100% - 24px)); z-index: 16; display: flex; flex-direction: column; border-radius: 12px; border: 1px solid var(--line-2); background: color-mix(in oklab, var(--panel) 96%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); transform: translateX(112%); opacity: 0; pointer-events: none; transition: transform .38s var(--ease), opacity .3s; }
 .castor-panel.open { transform: none; opacity: 1; pointer-events: auto; }
@@ -437,14 +470,51 @@ details.more[open] summary::before { content: "▾ "; }
 .castor-send { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 0; background: var(--amber); color: #1a1d21; transition: opacity .15s; }
 .castor-send:disabled { opacity: .35; }
 
-@keyframes castor-pop { 0% { opacity: 0; transform: translateY(24px) scale(.6); } 100% { opacity: 1; transform: none; } }
 @keyframes castor-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes castor-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.025); } }
-@keyframes castor-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.85); opacity: .7; } }
-@keyframes castor-bounce { 0% { transform: none; } 30% { transform: translateY(-14px) scale(1.04, .97); } 60% { transform: translateY(0) scale(.97, 1.03); } 100% { transform: none; } }
+@keyframes castor-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.03); } }
+@keyframes castor-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.84); opacity: .68; } }
+@keyframes castor-talk { 0%, 100% { transform: translateY(0) scale(1, 1); } 35% { transform: translateY(-4px) scale(.985, 1.02); } 70% { transform: translateY(0) scale(1.02, .98); } }
+@keyframes castor-shadow-talk { 0%, 70%, 100% { transform: scaleX(1); opacity: 1; } 35% { transform: scaleX(.86); opacity: .75; } }
+@keyframes castor-enter {
+  0% { opacity: 0; transform: translateY(22px) scale(.3, .3); }
+  40% { opacity: 1; transform: translateY(-12px) scale(1.06, 1.12); }
+  60% { transform: translateY(0) scale(1.12, .88); }
+  76% { transform: translateY(-3px) scale(.96, 1.05); }
+  90% { transform: translateY(0) scale(1.02, .98); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes castor-hop {
+  0%, 100% { transform: none; }
+  18% { transform: scale(1.08, .9); }
+  48% { transform: translateY(-16px) scale(.95, 1.06); }
+  74% { transform: translateY(0) scale(1.07, .93); }
+  88% { transform: scale(.98, 1.02); }
+}
+@keyframes castor-squash {
+  0%, 100% { transform: none; }
+  20% { transform: scale(1.16, .8); }
+  46% { transform: translateY(-15px) scale(.88, 1.14); }
+  68% { transform: translateY(0) scale(1.08, .93); }
+  84% { transform: translateY(-2px) scale(.97, 1.03); }
+}
+@keyframes castor-rock { 0%, 100% { transform: none; } 22% { transform: rotate(-4deg); } 48% { transform: rotate(3deg); } 72% { transform: rotate(-1.5deg); } }
+@keyframes castor-shadow-enter { 0% { opacity: 0; transform: scaleX(.2); } 40% { opacity: .6; transform: scaleX(.7); } 60% { opacity: 1; transform: scaleX(1.12); } 100% { opacity: 1; transform: none; } }
+@keyframes castor-shadow-hop { 0%, 100% { transform: none; opacity: 1; } 18% { transform: scaleX(1.08); } 48% { transform: scaleX(.6); opacity: .45; } 74% { transform: scaleX(1.08); opacity: 1; } }
+@keyframes castor-shadow-squash { 0%, 100% { transform: none; opacity: 1; } 20% { transform: scaleX(1.16); } 46% { transform: scaleX(.6); opacity: .45; } 68% { transform: scaleX(1.08); opacity: 1; } }
+@keyframes castor-pose-in { 0% { transform: scale(.94); } 55% { transform: scale(1.035); } 100% { transform: none; } }
+@keyframes castor-spark {
+  0% { opacity: 0; transform: scale(0) rotate(0deg); }
+  35% { opacity: 1; transform: scale(calc(var(--s) * 1.15)) rotate(40deg); }
+  100% { opacity: 0; transform: translateY(-8px) scale(calc(var(--s) * .5)) rotate(90deg); }
+}
+@keyframes castor-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes castor-dot { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) {
-  .castor-btn, .castor-float, .castor-bob.bounce, .castor-btn .castor-av, .castor-btn::before, .bubble, .bubble.typing i { animation: none !important; }
-  .castor-av img { transition: none; }
-  .castor-panel, .castor-btn { transition: none; }
+  .castor-btn { animation: castor-fade .3s ease both; transition: opacity .25s; }
+  .castor-idle, .castor-btn .castor-av, .castor-shadow-i, .castor-move, .castor-shadow, .castor-av img.on, .bubble, .bubble.typing i, .castor-btn .castor-think i { animation: none !important; }
+  .castor-lean, .castor-lift, .castor-shadow-h { transform: none !important; transition: none; }
+  .castor-think { transform: none; transition: opacity .2s; }
+  .castor-think i { opacity: .8; }
+  .castor-sparkles { display: none; }
+  .castor-panel { transition: opacity .25s; }
 }
