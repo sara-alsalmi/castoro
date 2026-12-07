@@ -6,10 +6,18 @@ import { DrawingView } from "./ui/DrawingView";
 import { ModelTree } from "./ui/ModelTree";
 import { Icon, IconButton, Logo } from "./ui/chrome";
 import { baseName, nameIndex, typeTitle } from "./ui/model";
-import { Scene, THEMES_3D, type ViewPreset } from "./three/Scene";
+import { keepCamera, Scene, THEMES_3D, type ViewPreset } from "./three/Scene";
 import { buildTwin, type BuiltTwin } from "./three/buildTwin";
 import { LabelLayer } from "./three/labels";
 import { Castor } from "./ui/Castor";
+import { ReviewBar, ReviewPanel } from "./ui/ReviewPanel";
+import { agentHealth } from "./agent/agent";
+import type { Graph } from "./data/types";
+
+/** Dev-only test fixtures served by the agent (agent/tests/fixtures), never listed in the sheet picker. */
+const FIXTURES: Record<string, { id: string; drawingOf: string }> = {
+  confidence: { id: "fixture_confidence_open100_7", drawingOf: "open100_7" },
+};
 
 const params = new URLSearchParams(location.search);
 
@@ -31,8 +39,8 @@ function SheetPicker({ sheets, current, onPick }: { sheets: SheetEntry[]; curren
   return (
     <div className="picker" ref={ref}>
       <button className={`picker-btn${open ? " open" : ""}`} onClick={() => setOpen(!open)}>
-        <span className="picker-k">OPEN100</span>
-        <b>{cur ? sheetLabel(cur).title : "Choose a sheet"}</b>
+        <span className="picker-k">{current?.startsWith("fixture_") ? "FIXTURE" : "OPEN100"}</span>
+        <b>{cur ? sheetLabel(cur).title : current?.startsWith("fixture_") ? <span className="fixture-badge" title="Dev test fixture: confidence values are made up, not a sheet">Test fixture</span> : "Choose a sheet"}</b>
         <Icon name="down" size={15} />
       </button>
       {open && (
@@ -57,7 +65,7 @@ export function App() {
   const s = useApp();
   const [sheets, setSheets] = useState<SheetEntry[]>([]);
   const [entry, setEntry] = useState<SheetEntry | null>(null);
-  const [twin, setTwin] = useState<BuiltTwin | null>(null);
+  const [twin, setTwin] = useState<{ t: BuiltTwin; g: Graph } | null>(null);
   const [drag, setDrag] = useState(false);
   const [mouse, setMouse] = useState<[number, number]>([0, 0]);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -73,16 +81,16 @@ export function App() {
   const load = useCallback(async (src: GraphSource) => {
     const seq = ++loadSeq.current;
     useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, hovered: null, valve: {}, pump: {},
-      graph: null, uploadName: src.kind === "upload" ? src.file.name : null });
+      graph: null, uploadName: src.kind === "upload" ? src.file.name : null, reviewOpen: false, reviewOnly: null });
     setTwin(null);
     try {
       const g = await loadGraph(src);
       if (seq !== loadSeq.current) return;
       setEntry(g.entry);
-      useApp.getState().set({ graph: g.graph, sheetId: g.id, status: "ready" });
+      useApp.getState().set({ graph: g.graph, sheetId: g.id, status: "ready", drawing: g.entry?.drawing ?? null });
       const t = await buildTwin(g.graph);
       if (seq !== loadSeq.current) return;
-      setTwin(t);
+      setTwin({ t, g: g.graph });
     } catch (e) {
       if (seq !== loadSeq.current) return;
       if (e instanceof VisionNotConnectedError) useApp.getState().set({ status: "vision", graph: null, sheetId: null, message: e.sha256 });
@@ -92,13 +100,31 @@ export function App() {
 
   useEffect(() => { document.documentElement.dataset.theme = s.theme; }, [s.theme]);
 
+  // the graph was replaced in place (Review-mode fix or undo): rebuild the twin, keep the old one on screen
+  // until the new one is ready, and keep the camera where it is
+  useEffect(() => {
+    const g = s.graph;
+    if (!g || !twin || twin.g === g || s.status !== "ready") return;
+    let live = true;
+    void buildTwin(g).then((t) => {
+      if (!live || useApp.getState().graph !== g) return;
+      keepCamera.add(t.layout);
+      setTwin({ t, g });
+    });
+    return () => { live = false; };
+  }, [s.graph]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // confidence thresholds from the agent (agent/data/triggers.yaml)
+  useEffect(() => { void agentHealth().then((h) => { if (h?.thresholds) useApp.getState().set({ thresholds: h.thresholds }); }); }, []);
+
   useEffect(() => {
     loadSheetIndex().then(setSheets);
     const th = params.get("theme");
     if (th === "light" || th === "dark") useApp.getState().set({ theme: th });
     if (params.get("labels") === "1") useApp.getState().set({ labels: true });
     if (params.get("tree") === "1") useApp.getState().set({ treeOpen: true });
-    load({ kind: "sheet", id: params.get("sheet") ?? "open100_7_pumps" }).then(() => {
+    const fx = import.meta.env.DEV ? FIXTURES[params.get("fixture") ?? ""] : undefined;
+    load(fx ? { kind: "agent", ...fx } : { kind: "sheet", id: params.get("sheet") ?? "open100_7_pumps" }).then(() => {
       const st = useApp.getState();
       params.get("closed")?.split(",").forEach((id) => st.toggleValve(id));
       const sel = params.get("sel");
@@ -114,13 +140,14 @@ export function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }
+      if ((e.target as HTMLElement).tagName === "INPUT" || (e.target as HTMLElement).tagName === "TEXTAREA") { if (e.key === "Escape") (e.target as HTMLElement).blur(); return; }
       const st = useApp.getState();
       if (e.key === "Escape") st.reset();
       else if (e.key === "f" || e.key === "F") (st.selected ? st.focus() : st.canGoBack ? st.back() : st.fit());
       else if (e.key === "l" || e.key === "L") st.set({ labels: !st.labels });
       else if (e.key === "t" || e.key === "T") st.set({ theme: st.theme === "dark" ? "light" : "dark" });
       else if (e.key === "m" || e.key === "M") st.set({ treeOpen: !st.treeOpen });
+      else if (e.key === "c" || e.key === "C") st.set({ confidence: !st.confidence });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -150,7 +177,7 @@ export function App() {
   }, [hovered, s.graph, names]);
 
   const sel = s.selected && s.graph ? (s.selected.kind === "node" ? names.get(s.selected.id)?.full : s.graph.edges.find((e) => e.id === s.selected!.id)?.line_no?.value ?? "pipe") : null;
-  const stats = twin?.layout.stats;
+  const stats = twin?.t.layout.stats;
 
   return (
     <div className={`app${drag ? " is-drag" : ""}`}
@@ -168,6 +195,7 @@ export function App() {
         <div className="top-actions">
           <IconButton icon="fit" label="Fit view" kbd="F" onClick={() => s.fit()} />
           <IconButton icon="labels" label="Labels" kbd="L" on={s.labels} onClick={() => s.set({ labels: !s.labels })} />
+          <IconButton icon="confidence" label="Confidence" kbd="C" on={s.confidence} onClick={() => s.set({ confidence: !s.confidence })} />
           <IconButton icon="camera" label="Screenshot" onClick={screenshot} />
           <div className="pop-wrap">
             <IconButton icon="info" label="Sheet info" on={s.infoOpen} onClick={() => s.set({ infoOpen: !s.infoOpen })} />
@@ -198,14 +226,16 @@ export function App() {
           <div className="vision"><div className="vision-card"><h2>Could not load</h2><p>{s.message}</p></div></div>
         ) : twin && s.graph ? (
           <>
-            <Scene layout={twin.layout} lib={twin.lib} graph={s.graph} view={(params.get("view") as ViewPreset) ?? "overview"} theme={THEMES_3D[s.theme]} />
-            <LabelLayer layout={twin.layout} graph={s.graph} />
+            <Scene layout={twin.t.layout} lib={twin.t.lib} graph={twin.g} view={(params.get("view") as ViewPreset) ?? "overview"} theme={THEMES_3D[s.theme]} />
+            <LabelLayer layout={twin.t.layout} graph={twin.g} />
           </>
         ) : (
           <div className="twin-loading"><div className="spinner" /><span>Assembling digital twin</span></div>
         )}
 
         {s.graph && <ModelTree />}
+        {s.graph && <ReviewBar />}
+        {s.graph && <ReviewPanel />}
         <Inspector />
         <Castor />
 
@@ -244,7 +274,7 @@ export function App() {
         <span className="st-cell sel">{sel ? <>Selected <b>{sel}</b></> : <span className="muted">Nothing selected</span>}</span>
         {s.isolated && <button className="st-cell chip-iso" onClick={() => s.set({ isolated: null })}>Isolated · show all</button>}
         <span className="st-grow" />
-        <span className="st-cell kb"><kbd>Esc</kbd> back <kbd>F</kbd> fit <kbd>L</kbd> labels <kbd>M</kbd> tree</span>
+        <span className="st-cell kb"><kbd>Esc</kbd> back <kbd>F</kbd> fit <kbd>L</kbd> labels <kbd>C</kbd> confidence <kbd>M</kbd> tree</span>
         <span className="honesty" tabIndex={0}>
           <span className="dot" />
           <span><b>Schematic layout</b> — positions derived from the P&amp;ID, not a plot plan</span>

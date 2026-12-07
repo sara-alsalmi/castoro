@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import type { Graph } from "./data/types";
+import type { SheetEntry } from "./data/loadGraph";
+import { DEFAULT_THRESHOLDS, type Thresholds } from "./ui/confidence";
 
 export type Theme = "dark" | "light";
 export interface Sel { kind: "node" | "edge"; id: string }
@@ -25,6 +27,14 @@ export interface AppState {
   backTick: number;
   canGoBack: boolean;           // a fly-to saved the previous camera
   flyOnSelect: boolean;
+  /** drawing of the sheet on screen (P&ID crops in Review mode) */
+  drawing: SheetEntry["drawing"] | null;
+  /** red / amber outlines on items read with low confidence */
+  confidence: boolean;
+  reviewOpen: boolean;
+  /** Review mode limited to these items ("node:id" / "edge:id"), e.g. the ones Castor listed; null = all */
+  reviewOnly: string[] | null;
+  thresholds: Thresholds;
   set: (p: Partial<AppState>) => void;
   select: (s: Sel | null) => void;
   hover: (s: Sel | null) => void;
@@ -59,6 +69,11 @@ export const useApp = create<AppState>((set, get) => ({
   backTick: 0,
   canGoBack: false,
   flyOnSelect: true,
+  drawing: null,
+  confidence: true,
+  reviewOpen: false,
+  reviewOnly: null,
+  thresholds: DEFAULT_THRESHOLDS,
   set: (p) => {
     if (p.theme) localStorage.setItem("takween.theme", p.theme);
     set(p);
@@ -74,6 +89,7 @@ export const useApp = create<AppState>((set, get) => ({
     const s = get();
     // Esc peels one layer at a time: overlays, then the selection, then back to the saved view
     if (s.drawingOpen || s.infoOpen) return set({ drawingOpen: false, infoOpen: false });
+    if (s.reviewOpen) return set({ reviewOpen: false, reviewOnly: null });
     if (s.selected || s.isolated) return set({ selected: null, isolated: null });
     if (s.canGoBack) return set({ backTick: s.backTick + 1 });
     set({ resetTick: s.resetTick + 1 });

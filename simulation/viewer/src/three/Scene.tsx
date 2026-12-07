@@ -14,11 +14,14 @@ import type { Graph } from "../data/types";
 import { useApp } from "../store";
 
 export type ViewPreset = "overview" | "top";
-export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; review: string; cube: string; cubeText: string }
+
+/** Layouts rebuilt in place (after a Review-mode fix): the camera stays where it is. */
+export const keepCamera = new WeakSet<object>();
+export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; review: string; cube: string; cubeText: string; confLow: string; confMid: string }
 
 export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
-  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", review: "#f2c14b", cube: "#1e2329", cubeText: "#c9ced5" },
-  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", review: "#d99a00", cube: "#f7f5ef", cubeText: "#3a4552" },
+  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", review: "#f2c14b", cube: "#1e2329", cubeText: "#c9ced5", confLow: "#ff4d4d", confMid: "#ffb02e" },
+  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", review: "#d99a00", cube: "#f7f5ef", cubeText: "#3a4552", confLow: "#e0161b", confMid: "#ffb300" },
 };
 
 /** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
@@ -224,7 +227,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   useEffect(() => {
     controlsRef.current = ref.current;
     if (import.meta.env.DEV) Object.assign(window, { __cc: ref.current, __cam: camera, __gl: gl });
-    home(false);
+    if (!keepCamera.has(layout)) home(false);
   }, [layout, view]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (resetTick) home(true); }, [resetTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -242,7 +245,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     saved.current = null;
     useApp.getState().set({ canGoBack: false });
   }, [backTick]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { saved.current = null; useApp.getState().set({ canGoBack: false }); }, [layout]);
+  useEffect(() => { if (!keepCamera.has(layout)) { saved.current = null; useApp.getState().set({ canGoBack: false }); } }, [layout]);
   // the properties panel covers the right side: keep the target centred in the free area
   useEffect(() => {
     const cc = ref.current;
@@ -340,7 +343,7 @@ function OutlineSize() {
 
 function TwinWithEffects({ layout, lib, graph, theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; theme: Theme3D }) {
   const twin = useTwinObjects(layout, lib, graph);
-  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover, review: theme.review }), [theme]);
+  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover, review: theme.review, confLow: theme.confLow, confMid: theme.confMid }), [theme]);
   useHighlights(twin, layout, graph, colors);
   return (
     <>

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://takween.local/schema/graph.schema.json",
   "title": "TAKWEEN plant graph (graph.json)",
-  "description": "The ONE graph format read by everything downstream (layout, viewer, physics, agent). Produced from reference GraphML today and from the vision/OCR models later. Every property is a {value, source} object so provenance is never lost.",
+  "description": "The ONE graph format read by everything downstream (layout, viewer, physics, agent). Produced from reference GraphML today and from the vision/OCR models later. Every property is a {value, source} object so provenance is never lost. Change log: 'engineer' added to the source enum (MOC agent answers), schema_version unchanged.",
   "type": "object",
   "required": [
     "schema_version",
@@ -142,7 +142,7 @@
   },
   "$defs": {
     "source": {
-      "description": "drawing = read by eye/rule from the drawing; ocr = OCR+NLP; model = vision model prediction; datasheet = vendor/standard data; assumption = explicit project assumption; reference = PID2Graph ground truth.",
+      "description": "drawing = read by eye/rule from the drawing; ocr = OCR+NLP; model = vision model prediction; datasheet = vendor/standard data; assumption = explicit project assumption; reference = PID2Graph ground truth. engineer = value supplied by the process engineer through the MOC agent (data request card or change request); added to the 1.0 enum without a version bump because it only widens the allowed values.",
       "enum": [
         "drawing",
         "ocr",
@@ -151,7 +151,8 @@
         "assumption",
         "reference",
         "reference-fix",
-        "rule"
+        "rule",
+        "engineer"
       ]
     },
     "prop": {
@@ -177,6 +178,10 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "alternatives": {
+          "type": "array",
+          "description": "Other readings the vision/OCR model considered, best first (added for the drawing Review mode). Same kind as value; for a connection (polyline_px) end pairs {from, from_port, to, to_port}."
         }
       }
     },

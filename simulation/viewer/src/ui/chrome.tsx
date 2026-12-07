@@ -15,6 +15,8 @@ const P: Record<string, ReactNode> = {
   down: <path d="m6 9 6 6 6-6" />,
   expand: <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  confidence: <><path d="M12 3.5 19.5 6v5.5c0 4.4-3.1 7.9-7.5 9-4.4-1.1-7.5-4.6-7.5-9V6Z" /><path d="M12 8v4.5M12 15.6v.4" /></>,
+  undo: <><path d="M9 7 4.5 11.5 9 16" /><path d="M4.5 11.5H14a5.5 5.5 0 0 1 0 11h-2" /></>,
 };
 export function Icon({ name, size = 18 }: { name: keyof typeof P | string; size?: number }) {
   return <svg className="ic" width={size} height={size} viewBox="0 0 24 24" aria-hidden>{P[name]}</svg>;

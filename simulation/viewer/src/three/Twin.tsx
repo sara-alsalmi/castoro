@@ -9,6 +9,7 @@ import { verifyTwin } from "./verify";
 import { attachOutline } from "./outline";
 import { serviceIndex } from "./service";
 import { reviewIndex } from "../ui/model";
+import { itemLevels, reviewRows } from "../ui/confidence";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
@@ -140,7 +141,7 @@ export function connectedRun(graph: Graph, id: string): { edges: Set<string>; no
 
 /** Selected: accent outline (constant px) + dashed x-ray where hidden + subtle emissive glow.
  *  Connected pipes to the next equipment: softer outline. Hover: thin neutral outline. */
-export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string }) {
+export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string; confLow: string; confMid: string }) {
   const selected = useApp((s) => s.selected);
   const hovered = useApp((s) => s.hovered);
   const matchOf = (s: { kind: string; id: string } | null) => (i: number) => {
@@ -162,6 +163,25 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
     return layout.placements.map((p, i) => (p.nodeId && ids.has(p.nodeId) && p.nodeId !== selected?.id ? i : -1)).filter((i) => i >= 0);
   }, [graph, layout, selected]);
   useEffect(() => attachOutline(review.flatMap((i) => twin.meshes[i]), { color: colors.review, px: 1.5 }, 4, 16), [review, twin, colors.review]);
+
+  // drawing-reading confidence (Confidence toggle): red below needs_review_below, amber up to review_below;
+  // values confirmed or fixed by the engineer are never outlined
+  const showConf = useApp((s) => s.confidence);
+  const th = useApp((s) => s.thresholds);
+  const conf = useMemo(() => {
+    const low: number[] = [], mid: number[] = [];
+    if (!showConf) return { low, mid };
+    const lv = itemLevels(reviewRows(graph, th));
+    layout.placements.forEach((p, i) => {
+      const k = p.nodeId ? `node:${p.nodeId}` : p.edgeId ? `edge:${p.edgeId}` : null;
+      const c = k ? lv.get(k) : undefined;
+      if (c === undefined || (p.nodeId && p.nodeId === selected?.id)) return;
+      (c < th.needs_review_below ? low : mid).push(i);
+    });
+    return { low, mid };
+  }, [graph, layout, th, showConf, selected]);
+  useEffect(() => attachOutline(conf.mid.flatMap((i) => twin.meshes[i]), { color: colors.confMid, px: 2 }, 4, 32), [conf, twin, colors.confMid]);
+  useEffect(() => attachOutline(conf.low.flatMap((i) => twin.meshes[i]), { color: colors.confLow, px: 2.5 }, 4, 64), [conf, twin, colors.confLow]);
   useEffect(() => attachOutline(near.flatMap((i) => twin.meshes[i]), { color: colors.near, px: 2 }, 5, 1), [near, twin, colors.near]);
   useEffect(() => attachOutline(hov.flatMap((i) => twin.meshes[i]), { color: colors.hover, px: 1.5 }, 6, 2), [hov, twin, colors.hover]);
   useEffect(() => attachOutline(sel.flatMap((i) => twin.meshes[i]), { color: colors.accent, px: 2.5, xray: true, dash: 3 }, 8, 4), [sel, twin, colors.accent]);

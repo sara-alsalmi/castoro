@@ -4,6 +4,7 @@ import type { Graph } from "./types";
 export type GraphSource =
   | { kind: "sheet"; id: string }                  // OPEN100 picker, e.g. "open100_7_pumps"
   | { kind: "url"; url: string }
+  | { kind: "agent"; id: string; drawingOf: string }   // dev: test fixture served by the agent (never listed)
   | { kind: "upload"; file: File };
 
 export interface SheetEntry {
@@ -85,6 +86,10 @@ async function loadGraphRaw(source: GraphSource): Promise<LoadedGraph> {
     }
     case "url":
       return { id: source.url, graph: await fetchJson<Graph>(source.url), entry: null };
+    case "agent": {
+      const body = await fetchJson<{ graph: Graph }>(`/api/agent/graph?sheet_id=${encodeURIComponent(source.id)}`);
+      return { id: source.id, graph: body.graph, entry: index.find((e) => e.id === source.drawingOf) ?? null, matchedBy: "picker" };
+    }
     case "upload": {
       // demo mode: an upload is accepted only if it IS one of the OPEN100 reference images
       const hash = await sha256(source.file);
