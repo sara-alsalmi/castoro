@@ -113,3 +113,59 @@ export function endsText(g: Graph, x: Ends): string {
 }
 
 export const FIELD_WORD: Record<Field, string> = { subtype: "type", tag: "tag", polyline_px: "connection", nps: "line size" };
+
+// ---------------------------------------------------------------- Review mode: one card per part
+/** Every type the viewer knows per category ("Read as" list after the model's own alternatives). */
+export const TYPE_CHOICES: Record<string, string[]> = {
+  valve: ["gate", "globe", "ball", "butterfly", "check", "control", "motor_operated", "psv", "unknown"],
+  instrument: ["pressure_transmitter", "flow_transmitter", "flow_controller", "flow_orifice", "level_gauge",
+    "level_transmitter", "temperature_element", "temperature_controller", "valve_position"],
+  pump: ["centrifugal", "positive_displacement"],
+  tank: ["vertical", "horizontal"],
+  fitting: ["orifice_plate", "strainer"],
+};
+
+/** A part to confirm: every low-confidence value of one item (node or edge). */
+export interface ReviewPart {
+  key: string;                    // "node:valve74"
+  kind: "node" | "edge";
+  id: string;
+  rows: ReviewRow[];              // its values (type, tag / connection, size)
+  confidence: number;             // lowest of its values (ordering only, never shown in the card)
+  bbox: [number, number, number, number];
+}
+
+/** Parts to confirm, lowest confidence first. */
+export function reviewParts(rows: ReviewRow[]): ReviewPart[] {
+  const m = new Map<string, ReviewPart>();
+  for (const r of rows) {
+    const k = `${r.kind}:${r.id}`;
+    const p = m.get(k) ?? { key: k, kind: r.kind, id: r.id, rows: [], confidence: 1, bbox: r.bbox };
+    p.rows.push(r);
+    p.confidence = Math.min(p.confidence, r.confidence);
+    m.set(k, p);
+  }
+  const order: Field[] = ["subtype", "tag", "polyline_px", "nps"];
+  for (const p of m.values()) p.rows.sort((a, b) => order.indexOf(a.field) - order.indexOf(b.field));
+  return [...m.values()].sort((a, b) => a.confidence - b.confidence);
+}
+
+/** "Read as" options: the model's reading and its alternatives first, then every other type of the category. */
+export function typeOptions(n: GNode | undefined, r: ReviewRow): { model: string[]; rest: string[] } {
+  const model = [...new Set([r.read, ...r.alternatives].map(String))];
+  const rest = (TYPE_CHOICES[n?.type ?? ""] ?? []).filter((x) => !model.includes(x));
+  return { model, rest };
+}
+
+export const typeWord = (v: string) => v.replace(/_/g, " ");
+
+/** Short name for the card title: "gate valve · MOV 2111" / "line ACW-PU-211A – check valve". */
+export function partTitle(g: Graph, p: ReviewPart): string {
+  if (p.kind === "node") {
+    const n = g.nodes.find((x) => x.id === p.id);
+    const tag = n?.tag?.value as string | undefined;
+    return tag ? `${typeName(n)} · ${tag}` : typeName(n);
+  }
+  const e = g.edges.find((x) => x.id === p.id);
+  return e ? `line ${itemName(g, e.from)} – ${itemName(g, e.to)}` : "line";
+}

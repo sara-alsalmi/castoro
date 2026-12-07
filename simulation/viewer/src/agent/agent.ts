@@ -33,7 +33,23 @@ export interface AgentReply {
   valuesUsed?: StoredValue[];
   /** this sheet has illustrative demo data */
   demoAvailable?: boolean;
+  /** short structured rows: values, assumptions, checks, a missing-value question */
+  extra?: ReplyExtra;
+  /** graph ids of the open change request (affected area, changed items): highlighted in 3D; null when closed */
+  area?: CrArea | null;
+  /** an approval wrote a new graph version: the twin loads it */
+  graphUpdated?: boolean;
 }
+
+/** One value the checks will use, one short line (full source in Details and the report). */
+export interface ValueRow { sids: string[]; label: string; from: string | null; value: string; unit: string; source: string; assumption: boolean; full: string[]; prefill: string }
+/** An assumption the engineer can change with one click. */
+export interface AssumptionRow { key: string; text: string; action: string; action_label: string }
+/** One check, one line: name, verdict, short reason. */
+export interface CheckRow { id: string; name: string; item: string; verdict: string; verdict_label: string; reason: string; what_if: string | null }
+/** A value missing from the request (the new size): asked in a small card, never assumed. */
+export interface AskRow { field: string; label: string; unit: string; choices: string[]; source: string; resend: string; suffix: string }
+export interface ReplyExtra { values?: ValueRow[]; assumptions?: AssumptionRow[]; checks?: CheckRow[]; ask?: AskRow; hint?: string }
 
 export interface LowConfidence { kind: "node" | "edge"; id: string; field: string; group: string; label: string; read: string; confidence: number }
 export interface StoredValue { sid: string; key: string; item: string; value: unknown; unit: string; source: string }
@@ -41,7 +57,7 @@ export interface StoredValue { sid: string; key: string; item: string; value: un
 /** Language of the Castor panel; the agent replies in it. */
 export type AgentLang = "en" | "ar";
 
-export interface AgentHealth { ok: boolean; mode: "claude" | "offline"; model: string | null; thresholds?: { review_below: number; needs_review_below: number } }
+export interface AgentHealth { ok: boolean; mode: "claude" | "offline"; model: string | null; thresholds?: { review_below: number; needs_review_below: number }; stt?: "whisper" | "fake" | "none" }
 
 /** The MOC agent server (python -m agent.server), proxied by the Vite dev server. */
 const API = "/api/agent";
@@ -61,6 +77,16 @@ export async function agentHealth(): Promise<AgentHealth | null> {
   }
 }
 
+/** Screening report of one change request (markdown), or null. */
+export async function agentReport(crId: string): Promise<string | null> {
+  try {
+    const r = await fetch(`${API}/report?cr=${encodeURIComponent(crId)}`, { cache: "no-store" });
+    return r.ok ? ((await r.json()) as { text: string }).text : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Example requests built by the agent from this sheet's own graph. */
 export async function agentSuggestions(sheetId: string, lang: AgentLang = "en"): Promise<string[]> {
   try {
@@ -68,6 +94,20 @@ export async function agentSuggestions(sheetId: string, lang: AgentLang = "en"):
     return r.ok ? ((await r.json()) as { suggestions: string[] }).suggestions : [];
   } catch {
     return [];
+  }
+}
+
+export interface CrArea { nodes: string[]; edges: string[]; changed_nodes: string[]; changed_edges: string[] }
+
+/** The graph the agent works on (latest saved version: approved changes and review fixes), or null if offline. */
+export async function agentGraph(sheetId: string): Promise<unknown | null> {
+  try {
+    const r = await fetch(`${API}/graph?sheet_id=${encodeURIComponent(sheetId)}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    const body = (await r.json()) as { graph?: unknown };
+    return body.graph ?? null;
+  } catch {
+    return null;
   }
 }
 
@@ -88,7 +128,8 @@ export async function askAgent(message: string, context: AgentContext, lang: Age
       card: body.card, fields: (body.fields as Record<string, unknown>) ?? {},
       details: (body.details as string) ?? "", stage: (body.stage as string | null) ?? null,
       lowConfidence: (body.low_confidence as LowConfidence[]) ?? [], valuesUsed: (body.values_used as StoredValue[]) ?? [],
-      demoAvailable: !!body.demo_available,
+      demoAvailable: !!body.demo_available, extra: (body.extra as ReplyExtra) ?? {},
+      area: (body.area as CrArea | null) ?? null, graphUpdated: !!body.graph_updated,
     };
   } catch {
     return { text: OFFLINE_TEXT[lang], connected: false };
@@ -112,15 +153,26 @@ export async function postReview(sheetId: string, fixes: ReviewFix[]): Promise<R
   return body as unknown as ReviewResult;
 }
 
-/** Voice input is not available yet. */
-export const VOICE_AVAILABLE = false;
+/** Voice: transcript prepared by the agent (numbers, units and tags normalised; unmatched tags listed). */
+export interface VoiceText { raw: string; text: string; unknown: { token: string; suggestions: string[] }[]; backend?: string }
 
-/** Start voice capture (stub). */
-export async function startVoice(): Promise<void> {
-  throw new Error("Voice coming soon");
+/** Send a recording to the agent server (local Whisper). Throws "no-backend" when the server has none. */
+export async function transcribe(sheetId: string, audio: Blob, lang: AgentLang): Promise<VoiceText> {
+  const r = await fetch(`${API}/transcribe?sheet_id=${encodeURIComponent(sheetId)}&lang=${lang}`, {
+    method: "POST", headers: { "Content-Type": audio.type.split(";")[0] || "audio/webm" }, body: audio,
+  });
+  const body = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+  if (r.status === 503) throw new Error("no-backend");
+  if (!r.ok) throw new Error(String(body.error ?? "transcription failed"));
+  return body as unknown as VoiceText;
 }
 
-/** Stop voice capture (stub). */
-export function stopVoice(): void {
-  /* nothing to stop yet */
+/** Normalise text heard by the browser's own speech recognition (same rules as the server transcript). */
+export async function normalizeSpoken(sheetId: string, text: string): Promise<VoiceText> {
+  try {
+    const r = await fetch(`${API}/normalize`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sheet_id: sheetId, text }) });
+    if (r.ok) return (await r.json()) as VoiceText;
+  } catch { /* server down: keep the text as heard */ }
+  return { raw: text, text, unknown: [] };
 }

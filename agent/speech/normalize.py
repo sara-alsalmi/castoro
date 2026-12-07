@@ -119,8 +119,67 @@ def _en_numbers(text: str) -> str:
     return re.sub(r"\s+", " ", "".join(out)).strip()
 
 
-def _ar_tokens(text: str) -> str:
+AR_UNIT_WORDS = {"واحد": 1, "واحدة": 1, "إحدى": 1, "احدى": 1, "أحد": 1, "احد": 1, "اثنين": 2, "اثنان": 2,
+                 "إثنين": 2, "اثنا": 2, "اثني": 2, "ثلاثة": 3, "ثلاث": 3, "اربعة": 4, "أربعة": 4, "اربع": 4,
+                 "أربع": 4, "خمسة": 5, "خمس": 5, "ستة": 6, "ست": 6, "سبعة": 7, "سبع": 7, "ثمانية": 8, "ثمان": 8,
+                 "تسعة": 9, "تسع": 9}
+AR_TENS_WORDS = {"عشر": 10, "عشرة": 10, "عشرين": 20, "عشرون": 20, "ثلاثين": 30, "ثلاثون": 30, "اربعين": 40,
+                 "أربعين": 40, "اربعون": 40, "أربعون": 40, "خمسين": 50, "خمسون": 50, "ستين": 60, "ستون": 60,
+                 "سبعين": 70, "سبعون": 70, "ثمانين": 80, "ثمانون": 80, "تسعين": 90, "تسعون": 90}
+AR_BIG_WORDS = {"مية": 100, "مئة": 100, "مائة": 100, "ميه": 100, "ميتين": 200, "مئتين": 200, "مائتين": 200,
+                "مئتان": 200, "ألف": 1000, "الف": 1000, "ألفين": 2000, "الفين": 2000, "ألفان": 2000}
+for _u, _v in (("ثلاث", 3), ("اربع", 4), ("أربع", 4), ("خمس", 5), ("ست", 6), ("سبع", 7), ("ثمان", 8), ("تسع", 9)):
+    for _h in ("مية", "مئة", "مائة"):
+        AR_BIG_WORDS[_u + _h] = _v * 100
+AR_THOUSANDS = {"آلاف": 1000, "الاف": 1000, "ألاف": 1000}
+
+
+def _ar_val(tok: str) -> tuple[str, int] | None:
+    for d in (AR_BIG_WORDS, AR_TENS_WORDS, AR_UNIT_WORDS):
+        if tok in d:
+            return ("big" if d is AR_BIG_WORDS else "tens" if d is AR_TENS_WORDS else "unit"), d[tok]
+    return None
+
+
+def _ar_compound(text: str) -> str:
+    """Spoken Arabic numbers of several words -> digits: 'ألفين ومية وإحدى عشر' -> 2111, 'واحد وعشرين' -> 21,
+    'ثلاث آلاف' -> 3000. Words join only through 'و' (and), a teen 'عشر' or 'آلاف', so two separate numbers
+    are never merged. A single word ('ست') is left to AR_NUMS."""
     toks = text.split()
+    out: list[str] = []
+    i = 0
+    while i < len(toks):
+        v = _ar_val(toks[i])
+        if v is None:
+            out.append(toks[i])
+            i += 1
+            continue
+        total, last, n, j = v[1], v, 1, i + 1
+        while j < len(toks):
+            t = toks[j]
+            if t in AR_THOUSANDS and last[0] == "unit":
+                total += last[1] * 999                         # 'ثلاث آلاف': 3 -> 3000
+                last, n, j = ("big", 1000), n + 1, j + 1
+                continue
+            if t in ("عشر", "عشرة") and last[0] == "unit":
+                total += 10                                    # teen: 'إحدى عشر' -> 11
+                last, n, j = ("tens", 10), n + 1, j + 1
+                continue
+            nxt = _ar_val(t[1:]) if t.startswith("و") and len(t) > 1 else None
+            if nxt is None:
+                break
+            total += nxt[1]
+            last, n, j = nxt, n + 1, j + 1
+        if n >= 2 or v[0] == "big" or (v[0] == "tens" and v[1] > 10):
+            out.append(str(total))
+        else:
+            out.append(toks[i])
+        i = j
+    return " ".join(out)
+
+
+def _ar_tokens(text: str) -> str:
+    toks = _ar_compound(text).split()
     res: list[str] = []
     i = 0
     while i < len(toks):

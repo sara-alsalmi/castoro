@@ -53,6 +53,7 @@ def low_confidence(gi: GraphIndex, node_ids: Iterable[str] = (), edge_ids: Itera
     return sorted(rows, key=lambda r: r["confidence"])
 
 
-def row_text(r: dict) -> str:
+def row_text(r: dict, pct: bool = False) -> str:
+    """Chat shows no score (it stays in the data, the log and the Sheet info panel)."""
     what = {"subtype": "type", "tag": "tag", "polyline_px": "connection", "nps": "size"}[r["field"]]
-    return f"{r['label']} ({what} read as {r['read']}, {round(r['confidence'] * 100)} %)"
+    return f"{r['label']} ({what} read as {r['read']}" + (f", {round(r['confidence'] * 100)} %)" if pct else ")")

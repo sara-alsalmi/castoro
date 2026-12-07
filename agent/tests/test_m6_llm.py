@@ -13,7 +13,7 @@ from agent.settings import load_settings
 
 from .conftest import G7, REPO
 
-LIVE_KEY = bool(os.environ.get("ANTHROPIC_API_KEY"))
+LIVE_KEY = load_settings().has_key        # key from the environment or agent/.env (never printed)
 
 
 def test_env_example_and_gitignore():
@@ -87,7 +87,7 @@ def _fake_sdk(monkeypatch, fail_beta=False):
         pass
 
     class Anthropic:
-        def __init__(self, api_key=None, max_retries=None):
+        def __init__(self, api_key=None, max_retries=None, timeout=None):
             assert api_key == "test-key"
             self.messages = _FakeMessages(calls)
             self.beta = types.SimpleNamespace(messages=_FakeMessages(calls, fail_beta))

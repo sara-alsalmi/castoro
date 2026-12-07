@@ -1,3 +1,4 @@
+import { agentGraph } from "../agent/agent";
 import type { Graph } from "./types";
 
 /** Where a graph comes from. The app reads graph.json only; vision models are not connected yet. */
@@ -82,7 +83,8 @@ async function loadGraphRaw(source: GraphSource): Promise<LoadedGraph> {
   switch (source.kind) {
     case "sheet": {
       const entry = index.find((e) => e.id === source.id) ?? null;
-      return { id: source.id, graph: await fetchJson<Graph>(`graphs/${source.id}.json`), entry, matchedBy: "picker" };
+      const saved = (await agentGraph(source.id)) as Graph | null;
+      return { id: source.id, graph: saved ?? await fetchJson<Graph>(`graphs/${source.id}.json`), entry, matchedBy: "picker" };
     }
     case "url":
       return { id: source.url, graph: await fetchJson<Graph>(source.url), entry: null };

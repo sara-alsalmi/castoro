@@ -10,6 +10,7 @@ from ..tools.water import FLUID_TEMPS_C
 SHORT: dict[str, tuple[str, str]] = {
     "flow_rate": ("design flow (now)", "التدفق التصميمي (الحالي)"),
     "length": ("line length", "طول الخط"),
+    "flow": ("flow", "التدفق"),
     "inside_diameter": ("new inside diameter", "القطر الداخلي الجديد"),
     "inside_diameter_existing": ("existing inside diameter", "القطر الداخلي الحالي"),
     "roughness": ("pipe roughness", "خشونة الأنبوب"),
@@ -79,6 +80,26 @@ CHOICES_AR: dict[str, str] = {
 
 VALVE_AR = {"check": "صمام عدم رجوع", "gate": "صمام بوابة", "globe": "صمام غلوب", "ball": "صمام كروي",
             "butterfly": "صمام فراشة", "control": "صمام تحكم"}
+
+
+SERVICE_AR = {"discharge non-return": "عدم رجوع الطرد", "suction isolation": "عزل السحب",
+              "discharge isolation": "عزل الطرد"}
+WORDS_AR = {"tee (branch)": "وصلة T (فرع)", "tee": "وصلة T", "line end": "نهاية خط", "plant": "المصنع"}
+
+
+def words_ar(x: str) -> str:
+    """Arabic form of a short agent phrase: line names, 'X discharge', 'tee (branch)', untagged valve labels,
+    '(assumption)'. Tags, sizes and numbers stay as they are."""
+    s = x.replace(" (assumption)", " (افتراض)")
+    m = re.match(r"^(.+?) (discharge|suction)$", s)
+    if m:
+        return f"{'طرد' if m.group(2) == 'discharge' else 'سحب'} {m.group(1)}"
+    m = re.match(r"^(\w+) valve( \(.+\))?$", s)
+    if m and m.group(1) in VALVE_AR:
+        rest = m.group(2) or ""
+        svc = rest[2:-1] if rest else ""
+        return VALVE_AR[m.group(1)] + (f" ({SERVICE_AR.get(svc, svc)})" if rest else "")
+    return WORDS_AR.get(s, item_ar(s))
 
 
 def item_ar(item: str) -> str:

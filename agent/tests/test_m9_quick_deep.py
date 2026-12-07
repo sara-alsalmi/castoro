@@ -66,7 +66,9 @@ def test_not_run_is_shown_with_its_reason_and_does_not_block(tmp_path):
     not_run = [c for c in o.crs["CR-001"].results if c["verdict"] == "NOT RUN"]
     assert not_run and all(c["reason"] for c in not_run)
     for c in not_run:
-        assert f"| {c['id']} |" in r.text and "NOT RUN" in r.text and c["reason"] in r.text
+        assert f"| {c['id']} |" in r.details and "NOT RUN" in r.details and c["reason"] in r.details
+        row = next(x for x in r.extra["checks"] if x["id"] == c["id"])
+        assert row["verdict"] == "NOT RUN" and row["reason"]          # one short line per check in the reply
     assert "PASS" not in {c["verdict"] for c in not_run}
     r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70")
     assert r.state == "CHECKED"
@@ -115,7 +117,7 @@ def test_stored_values_survive_a_rejected_cr(tmp_path):
     r = o2.handle(RESIZE)
     used = {x["key"]: x for x in r.data["values_used"]}
     assert {"flow_rate", "length", "fluid"} <= set(used)  # listed at confirmation, can be changed
-    assert "S1" in r.text and "stored" in used["fluid"]["source"]
+    assert "S1" in r.full and "stored" in used["fluid"]["source"]
     r = o2.handle(f"confirm {r.cr_id}")
     assert r.card is None or r.card["stage"] == "deep"    # 0 quick fields asked
 
@@ -139,7 +141,7 @@ def test_demo_data_is_labelled_everywhere_and_not_stored(tmp_path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     r = o.handle("confirm CR-001")
-    assert "load demo data" in r.text
+    assert "load demo data" in r.full
     r = o.handle("load demo data")
     assert "illustrative" in r.text
     cr = o.crs["CR-001"]
@@ -173,8 +175,8 @@ def test_off_page_connectors_are_listed_not_joined(tmp_path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     r = o.handle("confirm CR-001")
-    assert "Continues on another sheet, not analysed:" in r.text
-    assert "TBS PID 250-1" in r.text and "FWS PID 170-2" in r.text
+    assert "Continues on another sheet, not analysed:" in r.details
+    assert "TBS PID 250-1" in r.details and "FWS PID 170-2" in r.details
     assert o.crs["CR-001"].area["continues"]
 
 
@@ -197,8 +199,7 @@ def test_no_internal_ids_in_replies(tmp_path):
                 "Replace MOV 2111 like for like: same type, size, pressure class, materials and fail position",
                 "confirm CR-003"):
         r = o.handle(msg)
-        if not msg.startswith("status"):                 # status is a JSON dump for debugging
-            texts += [r.text, r.details]
+        texts += [r.text, r.details]                     # status included: plain words, no internal ids
     found = sorted({m.group(0) for t in texts for m in INTERNAL_ID.finditer(t)})
     assert found == [], found
 
@@ -221,7 +222,8 @@ def test_confidence_gate_blocks_checks_until_reviewed(tmp_path):
     r = o.handle(RESIZE)
     low = r.data["low_confidence"]
     assert low and [x["confidence"] for x in low] == sorted(x["confidence"] for x in low)
-    assert "review them first" in r.text and "check valve (type read as check, 58 %)" in r.text
+    assert "11 parts in this change to confirm first (Review now)." in r.text and "%" not in r.text
+    assert "check valve (type read as check)" in r.details and "%" not in r.details
     r = o.handle("confirm CR-001")
     assert r.state == "AWAITING_CONFIRMATION" and r.card is None and r.data["low_confidence"]
     assert not o.crs["CR-001"].results                   # no check ran
@@ -275,3 +277,16 @@ def test_answers_separated_by_commas():
     assert parse_answers("F01 = 1,500 m3/h\nF02: 30 m") == {"F01": "1,500 m3/h", "F02": "30 m"}
     assert parse_answers("F01 = 0:62, 80:56, 120:50; F02 = 30") == {"F01": "0:62, 80:56, 120:50", "F02": "30"}
     assert parse_answers("F01 = ٣٠٠، F02 = ٤٠") == {"F01": "300", "F02": "40"}
+
+
+def test_report_follows_the_cr_language_and_lists_unknown_values(tmp_path):
+    o = Orchestrator(G7, tmp_path, language="ar")
+    r = o.handle("قلل خط الطرد للمضخة ACW-PU-211A من 6 in إلى 4 in")
+    o.handle(f"confirm {r.cr_id}")
+    o.handle(f"{r.cr_id}\nF01 = 80\nF02 = unknown")
+    o.handle(f"reject {r.cr_id}")
+    report = (tmp_path / "reports" / f"{r.cr_id}.md").read_text(encoding="utf-8")
+    head = report.split("## ", 2)[1]
+    assert head.startswith("الملخص") and "رفضه المهندس" in head
+    assert "غير معروفة (لم تُستخدم)" in report and "غير مطلوبة: رُفض التغيير." in report
+    assert not INTERNAL_ID.search(report) and "RFC 6902" not in report and "triggers.yaml" not in report

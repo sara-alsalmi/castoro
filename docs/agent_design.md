@@ -153,6 +153,26 @@ After a correction the reply shows the diff in words ("now 3 in instead of 4 in"
 reach the engineer (test `test_no_internal_ids_in_replies`). Answers may be one per line, separated by `;`,
 or by a comma before the next field id (`F01 = 300, F02 = 40`).
 
+## Claude mode, metering, voice
+
+- Claude (`AnthropicClient`, official SDK) routes the engineer's message to the deterministic tools. The
+  visible reply is the tool's own text whenever a tool produced one. Claude's own text is shown only when it
+  is at most 5 lines and every number in it appears in a source: the engineer's messages, tool results of
+  this and earlier turns, or the drawing's tags (`agent/core/guard.py`); otherwise the offline reply is shown.
+- A resize without the new size always shows the size card (ASME B36.10M NPS list), also when Claude only
+  asked in words; nothing is assumed.
+- API failure (no network, timeout, rate limit, bad key, server error): one line ("Claude is not reachable
+  (no network); answered offline.") then the offline answer; the conversation is rolled back to stay valid.
+- Prompt caching on the system prompt and on the last message; history trimmed to 40 messages, always
+  starting at an engineer message.
+- Metering (`agent/core/metering.py`): one JSONL row per engineer message in
+  `outputs/agent/logs/metering.jsonl` (sheet, CR, model, language, API calls, input / output / cache tokens,
+  time to first reply, total time, tools, which reply was shown, error kind) and one log line. No message
+  text, key or request headers; httpx / anthropic loggers stay at WARNING.
+- Voice in the browser: `POST /api/agent/transcribe` (raw audio body, local Whisper or a fake transcriber in
+  tests, 503 when none) and `POST /api/agent/normalize` (browser speech recognition text); both return the
+  normalised text and unknown tags. The text goes to the input box, never sent by itself.
+
 ## Drawing confidence and Review mode
 
 No confidence value is invented. Today's sheet graphs carry no confidence (dataset reference labels), so
@@ -161,12 +181,20 @@ nothing is outlined or listed for them. The vision/OCR stage is expected to give
 
 - Thresholds (`triggers.yaml`, `confidence:`): below 0.8 = review, below 0.5 = needs review. A value with
   `source: "engineer"` is never listed or outlined.
-- Viewer: red outline below 0.5, amber 0.5 to 0.8; "Confidence" toggle next to Labels (key C); bar
-  "N items need review" with a Review button.
-- Review mode: list grouped equipment and valves / tags / connections / line sizes, lowest first; a row flies
-  the camera to the item and shows the P&ID crop; the card offers alternatives as one-click buttons, a tag or
-  size box, and the two connection ends (only the current ends or an offered alternative). Correct / Fix /
-  Skip, Enter = Correct, N = next, Undo.
+- Viewer (calm design, palette cream #FEF0B6, blue #BBD3E0, brown #472F26, IBM Plex Sans / Arabic / Mono):
+  one thin blue outline on every part still to confirm ("Confidence" toggle, key C, shows or hides them);
+  no red/amber, dots, badges, glow or percentages. Neutral bar "N parts to confirm" with a Review button.
+  The scores stay in the data, the review log and Sheet info ("Reading confidence").
+- Review mode: one compact card on the right (Properties and the P&ID minimap close while it is open and
+  come back after; the rest of the 3D view is dimmed a little; the card's part has a solid brown outline).
+  One part at a time, lowest confidence first, "3 of 11" with previous / next and a small "All" list.
+  The card shows a large P&ID crop with a thin frame, then the fields: "Read as" (the model's alternatives
+  first, a divider, then every type of the category), the tag as a prefilled text field, the connection as a
+  list of possible ends, the line size. Changing "Read as" swaps the part in 3D (old part fades and shrinks,
+  new one grows in, about 350 ms, no bounce, instant with reduced motion; the camera stays) without saving.
+  Confirm (Enter) saves what the fields show (unchanged = confirmed, changed = fixed), then "Saved. Undo"
+  for 4 s and the next part; Skip (N); Esc closes. Castor's "Review now" opens the same card with only that
+  change's parts ("3 parts in this change to confirm"); the change's checks wait until they are confirmed.
 - `POST /api/agent/review` applies the actions (`agent/core/review.py`), validates the graph against the
   schema, writes `outputs/agent/graphs/<sheet>_vN.json` (meta `"review": true`) and appends one row per action
   to `outputs/agent/review/<sheet>.jsonl` (seq, ts, who, kind, id, field, action, old, new, version). The
@@ -448,9 +476,10 @@ Copy of `agent/schemas/data_request_card.schema.json` (the file is the source; a
                   "source": {
                     "enum": [
                       "engineer",
-                      "demo (illustrative)"
+                      "demo (illustrative)",
+                      "unknown (engineer)"
                     ],
-                    "description": "demo (illustrative) = filled by 'Load demo data'; never stored as plant data"
+                    "description": "demo (illustrative) = filled by 'Load demo data'; never stored as plant data. unknown (engineer) = the engineer does not know the value: value is null, never stored or used, the check stays NEEDS DATA"
                   }
                 }
               }

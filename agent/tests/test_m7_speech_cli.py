@@ -126,7 +126,7 @@ def test_cli_repl_with_answer_block(tmp_path: Path):
     out: list[str] = []
     cli.run(_args(tmp_path), input_fn=_inputs(*lines), print_fn=out.append)
     text = "\n".join(out)
-    assert "CR-001" in text and "AWAITING_DATA" in text
+    assert "CR-001" in text and "waiting for data on the card" in text
 
 
 def test_cli_voice_mode(tmp_path: Path, monkeypatch):
@@ -143,3 +143,26 @@ def test_demo_file_parsing():
     msgs = cli.demo_messages()
     assert msgs[0].startswith("Reduce the discharge line") and msgs[-1] == "approve"
     assert all(not m.startswith("#") for m in msgs)
+
+
+@pytest.mark.parametrize("spoken,expected", [
+    ("اغلق MOV ألفين ومية وإحدى عشر", "اغلق MOV 2111"),
+    ("واحد وعشرين", "21"),
+    ("ثلاث آلاف وخمسمية", "3500"),
+    ("عشرين متر", "20 m"),
+    ("قلّل خط الطرد من ستة إلى أربعة إنش", "قلّل خط الطرد من 6 إلى 4 in"),
+    ("الضغط ٤٫٥ بار", "الضغط 4.5 bar"),
+    ("ستة وأربعين", "46"),
+    ("من ستة إلى أربعة", "من 6 إلى 4"),                    # two numbers apart are never merged
+    ("close mov twenty-one eleven", "close mov 2111"),
+])
+def test_normalize_arabic_compound_numbers(spoken: str, expected: str):
+    assert normalize_text(spoken) == expected
+
+
+def test_spoken_tags_spelled_as_on_drawing_or_flagged(gi):
+    from agent.speech.service import prepare
+    assert prepare("close mov twenty-one eleven", gi)["text"] == "close MOV 2111"
+    assert prepare("reduce the discharge line of ACW PU 211 A from six inch to four inch", gi)["text"] == \
+        "reduce the discharge line of ACW-PU-211A from 6 in to 4 in"
+    assert prepare("close XYZ 9999", gi)["unknown"] == [{"token": "XYZ 9999", "suggestions": []}]

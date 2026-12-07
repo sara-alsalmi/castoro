@@ -18,6 +18,16 @@ class LLMTurn:
     tool_calls: list[ToolCall] = field(default_factory=list)
     assistant_content: Any = None          # content blocks to append as the assistant message
     stop_reason: Optional[str] = None
+    usage: dict[str, int] = field(default_factory=dict)   # input/output/cache tokens of this API call (no text)
+    model: str = ""
+
+
+class LLMCallFailed(RuntimeError):
+    """The API call failed (no network, rate limit, bad key, server error). `kind` is a short code."""
+
+    def __init__(self, kind: str):
+        super().__init__(kind)
+        self.kind = kind
 
 
 class LLMClient(Protocol):

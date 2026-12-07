@@ -18,7 +18,7 @@ OUT_OF_SCOPE = ("Transients (water hammer, surge), two-phase flow, pipe stress a
 
 NUM_RE = re.compile(r"(?<![\w.\-/])(-?)(\d+(?:\.\d+)?)(?![\w])(?!\.\d)")
 ANY_NUM = re.compile(r"\d+(?:\.\d+)?")
-TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)?")
+TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)?")
 
 
 # ---------------------------------------------------------------- verifier
@@ -74,37 +74,147 @@ def verify_report(text: str, events: Iterable[dict], identifiers: Iterable[str])
     return bad
 
 
-# ---------------------------------------------------------------- PSSR
+# ---------------------------------------------------------------- report text (English / Arabic)
 
-def pssr(kind: str, results: list[dict], whatif: list[dict], loops: list[dict], cr_id: str) -> list[str]:
-    items = [f"Change installed exactly as the confirmed diff of {cr_id}; field walkdown done against the approved graph version",
-             "P&ID, line list and instrument index updated; digital twin loaded with the approved version"]
+S = {
+    "en": {
+        "title": "{cr} · Change review report (MOC screening)",
+        "demo": "**Demo data was used.** Some inputs are illustrative values, not plant data; they are marked "
+                "(demo, illustrative) below. Do not use this report for a real change.",
+        "summary": "Summary", "change": "Change", "decision": "Decision", "results": "Result",
+        "approved": "approved by {who} on {ts}", "rejected": "rejected by {who} on {ts}; the change was not applied",
+        "open": "{d} by {who} on {ts}",
+        "no_checks": "No check ran for this change.",
+        "blocking": "Open points: the checks marked FAIL or NEEDS DATA, and the PSSR items below.",
+        "record": "Record",
+        "sheet": "Sheet", "opened": "Opened", "kind": "Classification", "base": "Base graph", "version": "Approved graph version",
+        "stored": "Stored as", "details": "Change details",
+        "area": "Affected area", "area_line": "Items: {n}, process pipes: {p}.", "bounds": "Bounds",
+        "continues": "Continues on another sheet, not analysed: {x}. Whatever lies beyond these connectors is "
+                     "outside this screening.",
+        "checks": "Checks", "th_checks": "| id | check | item | result | reason |",
+        "not_run_h": "### Checks not run",
+        "not_run_note": "A deep check runs only when its trigger fires. NOT RUN is not a pass; it does not block approval.",
+        "none": "None.", "values_h": "### Stored and reference values used",
+        "sources_h": "### Sources of the numbers used", "no_inputs": "no numeric inputs",
+        "method": "method", "refs": "references",
+        "answers_h": "Data supplied by the engineer", "th_answers": "| item | value | card | at | source |",
+        "none_needed": "None needed.", "unknown": "unknown (not used)",
+        "whatif_h": "What-if review", "whatif_none": "Not required for this change (no process conditions change).",
+        "loops_h": "Control loops for retuning review", "loops_none": "None in the affected area.",
+        "oos_h": "Out of scope", "pssr_h": "Pre-startup safety review (PSSR)", "disc_h": "Disclaimer",
+        "pssr_none": "Not needed: the change was rejected.",
+        "engineer": "the engineer", "src_engineer": "engineer", "src_demo": "demo (illustrative)",
+    },
+    "ar": {
+        "title": "{cr} · تقرير مراجعة التغيير (فحص أولي MOC)",
+        "demo": "**استُخدمت بيانات عرض.** بعض المدخلات قيم توضيحية وليست بيانات المصنع، ومعلّمة أدناه بـ"
+                " (demo, illustrative). لا تستخدم هذا التقرير لتغيير حقيقي.",
+        "summary": "الملخص", "change": "التغيير", "decision": "القرار", "results": "النتيجة",
+        "approved": "اعتمده {who} في {ts}", "rejected": "رفضه {who} في {ts}، ولم يُطبَّق التغيير",
+        "open": "{d} من {who} في {ts}",
+        "no_checks": "لم يُشغَّل أي فحص لهذا التغيير.",
+        "blocking": "نقاط مفتوحة: الفحوص غير المقبولة أو الناقصة البيانات، وبنود مراجعة ما قبل التشغيل أدناه.",
+        "record": "السجل",
+        "sheet": "اللوحة", "opened": "فُتح", "kind": "التصنيف", "base": "المخطط الأساسي", "version": "نسخة المخطط المعتمدة",
+        "stored": "محفوظ في", "details": "تفاصيل التغيير",
+        "area": "المنطقة المتأثرة", "area_line": "العناصر: {n}، أنابيب العملية: {p}.", "bounds": "الحدود",
+        "continues": "يكمل في لوحة أخرى ولم يُحلَّل: {x}. ما بعد هذه الموصلات خارج هذا الفحص.",
+        "checks": "الفحوص", "th_checks": "| الرقم | الفحص | العنصر | النتيجة | السبب |",
+        "not_run_h": "### فحوص لم تُشغَّل",
+        "not_run_note": "الفحص المعمّق يُشغَّل فقط عند تحقق شرطه. «لم يُشغَّل» لا يعني مقبول، ولا يمنع الاعتماد.",
+        "none": "لا يوجد.", "values_h": "### القيم المخزنة والمرجعية المستخدمة",
+        "sources_h": "### مصادر الأرقام المستخدمة", "no_inputs": "لا مدخلات رقمية",
+        "method": "الطريقة", "refs": "المراجع",
+        "answers_h": "البيانات التي أدخلها المهندس", "th_answers": "| العنصر | القيمة | البطاقة | الوقت | المصدر |",
+        "none_needed": "لم تُطلب بيانات.", "unknown": "غير معروفة (لم تُستخدم)",
+        "whatif_h": "مراجعة ماذا لو", "whatif_none": "غير مطلوبة لهذا التغيير (لا تتغير ظروف التشغيل).",
+        "loops_h": "حلقات التحكم لمراجعة الضبط", "loops_none": "لا يوجد في المنطقة المتأثرة.",
+        "oos_h": "خارج النطاق", "pssr_h": "مراجعة السلامة قبل التشغيل (PSSR)", "disc_h": "إخلاء المسؤولية",
+        "pssr_none": "غير مطلوبة: رُفض التغيير.",
+        "engineer": "المهندس", "src_engineer": "المهندس", "src_demo": "عرض (توضيحي)",
+    },
+}
+
+DISCLAIMER_AR = ("هذا التقرير فحص أولي أعدّه وكيل TAKWEEN لمراجعة التغيير من مخطط P&ID والقيم التي أدخلها المهندس. "
+                 "الوكيل يساعد المهندس ولا يعتمد التصميم. كل نتيجة يجب أن يراجعها ويقبلها مهندس مؤهل وفق إجراء MOC في الموقع.")
+OUT_OF_SCOPE_AR = ("الحالات العابرة (المطرقة المائية والتموّج)، والجريان ثنائي الطور، وإجهادات الأنابيب، وانتقال الحرارة "
+                   "التفصيلي خارج النطاق ولم تُقيَّم.")
+SURGE = {
+    "resize_line": ("A smaller line raises velocity: a surge / water hammer study is recommended if valves on this line close quickly.",
+                    "الخط الأصغر يرفع السرعة: يُنصح بدراسة المطرقة المائية إذا كانت صمامات هذا الخط تُغلق بسرعة."),
+    "close_valve": ("Closing an actuated valve can cause water hammer: check its stroke time in a surge study.",
+                    "إغلاق صمام بمشغّل قد يسبب مطرقة مائية: تحقق من زمن شوطه في دراسة المطرقة المائية."),
+}
+TYPE_NAMES = {
+    "pump": ("Pumps", "المضخات"), "valve": ("Valves", "الصمامات"), "instrument": ("Instruments", "الأجهزة"),
+    "tank": ("Tanks", "الخزانات"), "vessel": ("Vessels", "الأوعية"), "heat_exchanger": ("Heat exchangers", "المبادلات الحرارية"),
+    "boundary": ("Line ends", "نهايات الخطوط"), "fitting": ("Fittings", "القطع"), "equipment": ("Equipment", "المعدات"),
+}
+BOUND_AR = {"line end / section cut": "نهاية خط / حد المقطع", "closed valve": "صمام مغلق", "tank": "خزان", "vessel": "وعاء"}
+CLASS_AR = {"real change": "تغيير فعلي", "like for like": "استبدال مطابق", "not a change": "ليس تغييراً"}
+
+PSSR_AR = {
+    "installed": "تم تركيب التغيير كما في الفرق المؤكَّد للطلب {cr}، والكشف الميداني مطابق لنسخة المخطط المعتمدة",
+    "docs": "تم تحديث P&ID وقائمة الخطوط وفهرس الأجهزة، وتحميل النسخة المعتمدة في التوأم الرقمي",
+    "resize1": "الأنبوب والقطع الجديدة وفق مواصفة الخط، واختبار الضغط / التسرب للوصلات الجديدة والمفكوكة مكتمل",
+    "resize2": "مراجعة دعامات الأنابيب وأحمال الفوهات للقطر الجديد (إجهادات الأنابيب خارج هذا الفحص)",
+    "valve_pos": "التحقق من وضع الصمام في الموقع وفي نظام التحكم، واختبار مؤشر الوضع",
+    "valve_ilk": "مراجعة واختبار الأقفال البينية والسماحيات التي تستخدم وضع هذا الصمام",
+    "lfl1": "مقارنة ورقة بيانات ولوحة العنصر الجديد مع القديم (النوع، القطر، الفئة، المواد، وضع الفشل)",
+    "lfl2": "اختبار التسرب للوصلات المفكوكة مكتمل",
+    "close": "إغلاق الفحص {id} ({name}، {item}): {verdict}",
+    "inst": "الجهاز {item}: تأكيد المدى ونقاط الضبط في نظام التحكم",
+    "whatif": "ماذا لو {id} ({what}): {verdict}؛ الحماية أو الإجراء موجود",
+    "loops": "مراجعة ضبط حلقات التحكم: {x}",
+    "procs": "تحديث إجراءات التشغيل وإطلاع المشغلين على التغيير",
+    "studies": "تسجيل القرار بشأن الدراسات المنفصلة (المطرقة المائية، إجهادات الأنابيب)",
+    "signoff": "توقيع المهندس المسؤول (الوكيل لا يعتمد التصميم)",
+}
+
+
+def pssr(kind: str, results: list[dict], whatif: list[dict], loops: list[dict], cr_id: str, lang: str = "en") -> list[str]:
+    from .short import VERDICT, check_name
+    from .labels import item_ar
+    ar = lang == "ar"
+    vl = VERDICT["ar" if ar else "en"]
+    a = PSSR_AR
+    items = [a["installed"].format(cr=cr_id) if ar else
+             f"Change installed exactly as the confirmed diff of {cr_id}; field walkdown done against the approved graph version",
+             a["docs"] if ar else "P&ID, line list and instrument index updated; digital twin loaded with the approved version"]
     if kind == "resize_line":
-        items += ["New pipe and fittings to the line specification; pressure / leak test of new and disturbed joints completed",
-                  "Pipe supports and nozzle loads reviewed for the new size (pipe stress is outside this screening)"]
+        items += [a["resize1"], a["resize2"]] if ar else [
+            "New pipe and fittings to the line specification; pressure / leak test of new and disturbed joints completed",
+            "Pipe supports and nozzle loads reviewed for the new size (pipe stress is outside this screening)"]
     if kind in ("close_valve", "open_valve"):
-        items += ["Valve position verified in the field and on the control system; position indication tested",
-                  "Interlocks and permissives that use this valve position reviewed and tested"]
+        items += [a["valve_pos"], a["valve_ilk"]] if ar else [
+            "Valve position verified in the field and on the control system; position indication tested",
+            "Interlocks and permissives that use this valve position reviewed and tested"]
     if kind == "replace_like_for_like":
-        items += ["Datasheet and nameplate of the new item compared with the old one (type, size, class, materials, fail position)",
-                  "Leak test of the disturbed joints completed"]
+        items += [a["lfl1"], a["lfl2"]] if ar else [
+            "Datasheet and nameplate of the new item compared with the old one (type, size, class, materials, fail position)",
+            "Leak test of the disturbed joints completed"]
     for r in results:
         if r["verdict"] != "PASS":
-            items.append(f"Close check {r['id']} ({r['name']}, {r['item']}): {r['verdict']}")
+            items.append(a["close"].format(id=r["id"], name=check_name(r["name"], "ar"), item=item_ar(r["item"]),
+                                           verdict=vl[r["verdict"]]) if ar
+                         else f"Close check {r['id']} ({r['name']}, {r['item']}): {r['verdict']}")
         elif r["name"].startswith("Transmitter") or r["name"].startswith("Alarm"):
-            items.append(f"Instrument {r['item']}: range and set points confirmed on the control system")
+            items.append(a["inst"].format(item=r["item"]) if ar
+                         else f"Instrument {r['item']}: range and set points confirmed on the control system")
     for w in whatif:
         if w["verdict"] != "PASS":
-            items.append(f"What-if {w['id']} ({w['what_if']}): {w['verdict']}; protection or procedure in place")
+            items.append(a["whatif"].format(id=w["id"], what=w["what_if"], verdict=vl[w["verdict"]]) if ar
+                         else f"What-if {w['id']} ({w['what_if']}): {w['verdict']}; protection or procedure in place")
     if loops:
-        items.append("Control loops reviewed for retuning: " + ", ".join(f"{x['label']} ({x['subtype']})" for x in loops))
-    items += ["Operating procedures updated and operators briefed on the change",
-              "Decision on separate studies (surge / water hammer, pipe stress) recorded",
-              "Engineer of record sign-off (the agent does not certify)"]
+        x = ", ".join(f"{l['label']} ({l['subtype']})" for l in loops)
+        items.append(a["loops"].format(x=x) if ar else "Control loops reviewed for retuning: " + x)
+    items += [a["procs"], a["studies"], a["signoff"]] if ar else [
+        "Operating procedures updated and operators briefed on the change",
+        "Decision on separate studies (surge / water hammer, pipe stress) recorded",
+        "Engineer of record sign-off (the agent does not certify)"]
     return items
 
-
-# ---------------------------------------------------------------- report
 
 def _fmt(v: Any) -> str:
     if isinstance(v, float):
@@ -116,123 +226,169 @@ def _md(s: Any) -> str:
     return _fmt(s).replace("|", "/").replace("\n", " ")
 
 
+def when(ts: Any) -> str:
+    """'2026-12-07T20:37:11+00:00' -> '2026-12-07 20:37 UTC' (the verifier reads both as a timestamp)."""
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})", str(ts or ""))
+    return f"{m.group(1)} {m.group(2)} UTC" if m else str(ts or "")
+
+
+def _items_by_type(items: list[dict], lang: str, tr: Any = str, sep: str = ", ") -> list[str]:
+    """One line per item type (e.g. pumps: their tags); a label used more than once gets its service (never a graph
+    id), and repeats are listed once (the count is in the area line)."""
+    seen: dict[str, int] = {}
+    for it in items:
+        seen[it["label"]] = seen.get(it["label"], 0) + 1
+    groups: dict[str, list[str]] = {}
+    for it in items:
+        name = it["label"] if seen[it["label"]] == 1 or not it.get("service") else f"{it['label']} ({it['service']})"
+        groups.setdefault(it["type"], []).append(_md(tr(name)))
+    out = []
+    for typ, names in groups.items():
+        t = TYPE_NAMES.get(typ, (typ.replace("_", " ").capitalize(), typ.replace("_", " ")))
+        out.append(f"- {t[1] if lang == 'ar' else t[0]}: " + sep.join(dict.fromkeys(names)))
+    return out
+
+
+def _reason(r: dict, lang: str) -> str:
+    from .render import human_reason
+    from .short import reason as short_reason
+    if lang != "ar" or r["verdict"] == "NEEDS DATA":
+        return human_reason(r["reason"], lang)
+    return short_reason(r, "ar")
+
+
 def build_report(d: dict) -> str:
-    """d: cr_id, sheet, base_graph, classification, change_text, n_ops, area (summary), items, checks, whatif,
-    answers, decision, version, kind, loops, created, lang."""
-    L: list[str] = []
-    L.append(f"# {d['cr_id']} - MOC screening report")
-    L.append("")
-    if d.get("demo"):
-        L.append("> **Demo data was used.** Some inputs are illustrative values from agent/examples/demo_values.yaml, "
-                 "not plant data; they are marked (demo, illustrative) below. Do not use this report for a real change.")
-        L.append("")
-    L.append(f"- Sheet: {d['sheet']} (base graph `{d['base_graph']}`)")
-    L.append(f"- Opened: {d['created']}")
-    L.append(f"- Classification: {d['classification']}")
-    L.append(f"- Decision: {d['decision']['decision']} by {d['decision']['who']} at {d['decision']['ts']}")
-    if d.get("version"):
-        L.append(f"- Approved graph version: `{d['version']}`")
-    L.append("")
-    L.append("## Change (confirmed by the engineer)")
-    L.append("")
-    L.append(d["change_text"])
-    L.append("")
-    L.append(f"Sandbox diff: RFC 6902 JSON Patch, {d['n_ops']} operations (see the CR log).")
-    L.append("")
-    L.append("## Affected area")
-    L.append("")
-    a = d["area"]
-    L.append(f"Items: {a['n_items']}, process pipes: {a['n_pipes']}. Bounds: "
-             + ", ".join(f"{b['label']} ({b['reason']})" for b in a["bounds"]) + ".")
-    L.append("")
-    if d.get("continues"):
-        L.append("Continues on another sheet, not analysed: " + ", ".join(_md(c) for c in d["continues"])
-                 + ". The sheets are not joined; whatever lies beyond these connectors is outside this screening.")
-        L.append("")
-    if d.get("graph_search"):
-        L.append(_md(d["graph_search"]))
-        L.append("")
-    L.append("| item | type | subtype |")
-    L.append("|---|---|---|")
-    for it in d["items"]:
-        L.append(f"| {_md(it['label'])} | {it['type']} | {_md(it['subtype'])} |")
-    L.append("")
-    L.append("## Checks")
-    L.append("")
-    L.append("| id | check | item | verdict | reason |")
-    L.append("|---|---|---|---|---|")
+    """d: cr_id, sheet, base_graph, classification, change_text, area (summary), items, checks, whatif, answers,
+    decision, version, kind, loops, created, pssr, lang, report_path; optional demo, graph_search, continues,
+    values_used, actuated (the changed valve has an actuator)."""
+    from .labels import field_name, words_ar
+    from .short import VERDICT, check_name
+    lang = "ar" if d.get("lang") == "ar" else "en"
+    ar = lang == "ar"
+    s = S[lang]
+    vl = VERDICT[lang]
+    nm = (lambda n: check_name(n, "ar")) if ar else (lambda n: n)
+    it_ = words_ar if ar else (lambda x: x)
+    sep = "، " if ar else ", "
+    # where a value comes from: "[source]" in English; in Arabic brackets around Latin text reorder badly
+    src = (lambda x: f"، المصدر: {_md(x)}") if ar else (lambda x: f" [{_md(x)}]")
+    who = s["engineer"] if d["decision"]["who"] in ("engineer", "the engineer") else d["decision"]["who"]
     ran = [r for r in d["checks"] if r["verdict"] != "NOT RUN"]
     not_run = [r for r in d["checks"] if r["verdict"] == "NOT RUN"]
-    for r in ran:
-        L.append(f"| {r['id']} | {_md(r['name'])} | {_md(r['item'])} | {r['verdict']} | {_md(r['reason'])} |")
-    L.append("")
-    L.append("### Checks not run")
-    L.append("")
-    if not_run:
-        L.append("A deep check runs only when its trigger fires (agent/data/triggers.yaml). NOT RUN is not a pass; "
-                 "it does not block approval.")
-        L.append("")
-        for r in not_run:
-            L.append(f"- {r['id']} {_md(r['name'])} ({_md(r['item'])}): {_md(r['reason'])}")
+    L: list[str] = [f"# {s['title'].format(cr=d['cr_id'])}", ""]
+    if d.get("demo"):
+        L += [f"> {s['demo']}", ""]
+
+    # summary: what changed, the decision, the result of each check that ran
+    L += [f"## {s['summary']}", ""]
+    L.append(f"- **{s['change']}:** {_md(d['change_text'].splitlines()[0])}")
+    dec = d["decision"]["decision"]
+    ts = when(d["decision"]["ts"])
+    L.append(f"- **{s['decision']}:** " + (s["approved"].format(who=who, ts=ts) if dec == "approved"
+                                            else s["rejected"].format(who=who, ts=ts) if dec == "rejected"
+                                            else s["open"].format(d=dec, who=who, ts=ts)))
+    if ran:
+        L.append(f"- **{s['results']}:**")
+        for r in ran:
+            L.append(f"  - {nm(r['name'])} ({_md(it_(r['item']))}): **{vl[r['verdict']]}**{sep}{_md(_reason(r, lang))}")
+        if dec != "rejected" and any(r["verdict"] in ("FAIL", "NEEDS DATA") for r in ran):
+            L.append(f"- {s['blocking']}")
     else:
-        L.append("None.")
+        L.append(f"- {s['no_checks']}")
+    if d.get("graph_search"):
+        L.append(f"- {_md(d['graph_search'])}")
+    L.append("")
+
+    L += [f"## {s['details']}", ""]
+    L += [ln for ln in d["change_text"].splitlines() if ln.strip()]
+    L.append("")
+    L.append(f"- {s['sheet']}: {d['sheet']}")
+    L.append(f"- {s['opened']}: {when(d['created'])}")
+    cls = d["classification"]
+    L.append(f"- {s['kind']}: {CLASS_AR.get(cls, cls) if ar else cls}")
+    L.append("")
+
+    a = d["area"]
+    L += [f"## {s['area']}", "", s["area_line"].format(n=a["n_items"], p=a["n_pipes"])]
+    bounds = list(dict.fromkeys(
+        f"{it_(b['label'])} ({BOUND_AR.get(b['reason'], b['reason']) if ar else b['reason']})"
+        if b["label"] != b["reason"].split(" / ")[0] else (BOUND_AR.get(b["reason"], b["reason"]) if ar else b["reason"])
+        for b in a["bounds"]))
+    if bounds:
+        L.append(f"{s['bounds']}: " + ("، " if ar else ", ").join(_md(b) for b in bounds) + ".")
+    L.append("")
+    L += _items_by_type(d["items"], lang, it_, sep)
+    L.append("")
+    if d.get("continues"):
+        L += [s["continues"].format(x=", ".join(_md(c) for c in d["continues"])), ""]
+
+    L += [f"## {s['checks']}", "", s["th_checks"], "|---|---|---|---|---|"]
+    for r in ran:
+        L.append(f"| {r['id']} | {_md(nm(r['name']))} | {_md(it_(r['item']))} | {vl[r['verdict']]} | {_md(_reason(r, lang))} |")
+    if not ran:
+        L.append(f"| - | {s['none']} | | | |")
+    L += ["", s["not_run_h"], ""]
+    if not_run:
+        L += [s["not_run_note"], ""]
+        for r in not_run:
+            L.append(f"- {r['id']} {_md(nm(r['name']))} ({_md(it_(r['item']))}): {_md(_reason(r, lang))}")
+    else:
+        L.append(s["none"])
     L.append("")
     if d.get("values_used"):
-        L.append("### Stored and reference values used")
-        L.append("")
+        L += [s["values_h"], ""]
         for x in d["values_used"]:
             unit = "" if x.get("unit") in (None, "", "-") else f" {x['unit']}"
-            L.append(f"- {_md(x['item'])}, {x['key']}: {_md(x['value'])}{unit} [{_md(x['source'])}]")
+            L.append(f"- {_md(it_(x['item']))}{sep}{field_name(x['key'], lang)}: {_md(x['value'])}{unit}{src(x['source'])}")
         L.append("")
-    L.append("### Sources of the numbers used")
-    L.append("")
+    L += [s["sources_h"], ""]
+    if not ran and not d["whatif"]:
+        L.append(s["none"])
     for r in ran + d["whatif"]:
-        L.append(f"- {r['id']} ({r['tool']}): " + ("; ".join(
-            f"{_md(i['item'])} {i['field']} = {_md(i['value'])} {'' if i['unit'] in ('-', None) else i['unit']} [{i['source']}]".replace("  ", " ")
-            for i in r["inputs"]) or "no numeric inputs"))
+        L.append(f"- {r['id']} {_md(nm(r['name']))}" + ("" if r["inputs"] else f": {s['no_inputs']}"))
+        for i in r["inputs"]:       # one input per line: item, field = value unit, source
+            L.append(f"  - {_md(it_(i['item']))}{sep}{field_name(i['field'], lang)} = {_md(i['value'])}"
+                     f"{'' if i['unit'] in ('-', None, '') else ' ' + i['unit']}{src(i['source'])}")
         if r["formula"]:
-            L.append(f"  - method: {_md(r['formula'])}")
+            L.append(f"  - {s['method']}: {_md(r['formula'])}")
         if r["references"]:
-            L.append(f"  - references: {_md('; '.join(r['references']))}")
+            L.append(f"  - {s['refs']}: {_md('; '.join(r['references']))}")
     L.append("")
-    L.append("## Data supplied by the engineer")
-    L.append("")
-    if d["answers"]:
-        L.append("| item | field | value | unit | card | at | source |")
-        L.append("|---|---|---|---|---|---|---|")
-        for an in d["answers"]:
-            src = "demo (illustrative)" if an.get("demo") else "engineer"
-            L.append(f"| {_md(an['item_tag'])} | {an['field']} | {_md(an['value'])} | {an['unit']} | {an['card_id']} | {an['ts']} | {src} |")
+
+    L += [f"## {s['answers_h']}", ""]
+    answers = list(d["answers"]) + [dict(u, value=None) for u in d.get("unknowns", [])]
+    if answers:
+        L += [s["th_answers"], "|---|---|---|---|---|"]
+        for an in answers:
+            src = s["src_demo"] if an.get("demo") else s["src_engineer"]
+            unit = "" if an.get("unit") in (None, "", "-") else f" {an['unit']}"
+            val = s["unknown"] if an.get("value") is None else f"{_md(an['value'])}{unit}"
+            L.append(f"| {_md(it_(an['item_tag']))}{sep}{field_name(an['field'], lang)} | {val} | {an['card_id']} | {when(an['ts'])} | {src} |")
     else:
-        L.append("None needed.")
+        L.append(s["none_needed"])
     L.append("")
-    L.append("## What-if review")
-    L.append("")
+    L += [f"## {s['whatif_h']}", ""]
     if d["whatif"]:
         for w in d["whatif"]:
-            L.append(f"- {w['id']} {w['what_if']}: {w['verdict']} - {_md(w['reason'])}")
+            L.append(f"- {w['id']} {w['what_if']}: {vl[w['verdict']]}, {_md(_reason(w, lang))}")
     else:
-        L.append("Not required for this change (no process conditions change).")
+        L.append(s["whatif_none"])
     L.append("")
-    L.append("## Control loops for retuning review")
+    L += [f"## {s['loops_h']}", "", ", ".join(f"{x['label']} ({x['subtype']})" for x in d["loops"]) or s["loops_none"], ""]
+    L += [f"## {s['oos_h']}", "", OUT_OF_SCOPE_AR if ar else OUT_OF_SCOPE]
+    surge = SURGE.get(d["kind"])
+    if surge and (d["kind"] != "close_valve" or d.get("actuated")):
+        L.append(surge[1] if ar else surge[0])
     L.append("")
-    L.append(", ".join(f"{x['label']} ({x['subtype']})" for x in d["loops"]) or "None in the affected area.")
+    L += [f"## {s['pssr_h']}", ""]
+    L += [s["pssr_none"]] if dec == "rejected" else [f"- [ ] {it}" for it in d["pssr"]]
     L.append("")
-    L.append("## Out of scope")
+    L += [f"## {s['record']}", ""]
+    L.append(f"- {s['base']}: `{d['base_graph']}`")
+    if d.get("version"):
+        L.append(f"- {s['version']}: `{d['version']}`")
+    if d.get("report_path"):
+        L.append(f"- {s['stored']}: `{d['report_path']}`")
     L.append("")
-    L.append(OUT_OF_SCOPE)
-    if d["kind"] == "resize_line":
-        L.append("A smaller line raises velocity: a surge / water hammer study is recommended if valves on this line close quickly.")
-    if d["kind"] == "close_valve":
-        L.append("Closing an actuated valve can cause water hammer: check its stroke time in a surge study.")
-    L.append("")
-    L.append("## Pre-startup safety review (PSSR)")
-    L.append("")
-    for it in d["pssr"]:
-        L.append(f"- [ ] {it}")
-    L.append("")
-    L.append("## Disclaimer")
-    L.append("")
-    L.append(DISCLAIMER)
-    L.append("")
+    L += [f"## {s['disc_h']}", "", DISCLAIMER_AR if ar else DISCLAIMER, ""]
     return "\n".join(L)

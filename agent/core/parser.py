@@ -141,6 +141,8 @@ def parse(text: str, gi: GraphIndex) -> Parsed:
         return Parsed("stored", cr=_cr(raw[:m.end()]), answers=parse_stored(raw[m.end():]), lang=lang)
     if re.match(r"^\s*(load )?demo data(?!\w)|^\s*(حمل|حمّل|تحميل)\s+بيانات\s+(العرض|التجربة)", low):
         return Parsed("demo", cr=_cr(t), lang=lang)
+    if re.match(r"^\s*valves open confirmed\b|^\s*(أؤكد أن الصمامات مفتوحة|الصمامات مفتوحة)", low):
+        return Parsed("assume_ok", cr=_cr(t), lang=lang)
     if re.match(r"^\s*(confirm(ed)?|yes,? confirm)\b|^\s*(أؤكد|اؤكد|تأكيد|أكد|اكد)", low):
         return Parsed("confirm", cr=_cr(t), lang=lang)
     if re.match(r"^\s*approve\b|^\s*(اعتماد|اعتمد|أعتمد|موافقة)", low):

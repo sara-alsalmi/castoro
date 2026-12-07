@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Box3, BoxGeometry, Color, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
+import { Box3, BoxGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Quaternion, Vector3 } from "three";
 import type { TwinLayout } from "./layout";
 import type { LoadedLib } from "./assets";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
@@ -10,6 +10,7 @@ import { attachOutline } from "./outline";
 import { serviceIndex } from "./service";
 import { reviewIndex } from "../ui/model";
 import { itemLevels, reviewRows } from "../ui/confidence";
+import { registerTwin, type SwapObj } from "./swap";
 
 const RED = new Color(0.62, 0.035, 0.03);
 const VISUAL_TURNS = 5;          // real handwheels need ~30 turns; show 5 so the motion stays readable
@@ -141,50 +142,132 @@ export function connectedRun(graph: Graph, id: string): { edges: Set<string>; no
 
 /** Selected: accent outline (constant px) + dashed x-ray where hidden + subtle emissive glow.
  *  Connected pipes to the next equipment: softer outline. Hover: thin neutral outline. */
-export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string; confLow: string; confMid: string }) {
+export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string; confNeed: string; current: string; change: string; dim: string }) {
   const selected = useApp((s) => s.selected);
   const hovered = useApp((s) => s.hovered);
+  const reviewing = useApp((s) => s.reviewOpen);
+  const current = useApp((s) => (s.reviewOpen ? s.reviewCurrent : null));
   const matchOf = (s: { kind: string; id: string } | null) => (i: number) => {
     if (!s) return false;
     const p = layout.placements[i];
     return s.kind === "node" ? p.nodeId === s.id : p.edgeId === s.id && !p.nodeId;
   };
-  const sel = useMemo(() => layout.placements.map((_, i) => i).filter(matchOf(selected)), [selected, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keyAt = (i: number) => {
+    const p = layout.placements[i];
+    return p.nodeId ? `node:${p.nodeId}` : p.edgeId ? `edge:${p.edgeId}` : null;
+  };
+  // Review mode: no selection accent, glow or connected-run outline; the card's part gets a brown outline
+  const sel = useMemo(() => (reviewing ? [] : layout.placements.map((_, i) => i).filter(matchOf(selected))), [selected, layout, reviewing]); // eslint-disable-line react-hooks/exhaustive-deps
   const near = useMemo(() => {
-    if (selected?.kind !== "node") return [];
+    if (reviewing || selected?.kind !== "node") return [];
     const run = connectedRun(graph, selected.id);
     return layout.placements.map((p, i) => ((p.edgeId && run.edges.has(p.edgeId) && !p.nodeId) || (p.nodeId && run.nodes.has(p.nodeId)) ? i : -1)).filter((i) => i >= 0);
-  }, [selected, layout, graph]);
+  }, [selected, layout, graph, reviewing]);
   const hov = useMemo(() => (hovered && selected && hovered.id === selected.id ? [] : layout.placements.map((_, i) => i).filter(matchOf(hovered))), [hovered, selected, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cur = useMemo(() => (current ? layout.placements.map((_, i) => i).filter((i) => keyAt(i) === current) : []), [current, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // items a person should check (see reviewReasons): thin amber outline, under the selection's
+  // items a person should check (see reviewReasons): thin outline, under the selection's
   const review = useMemo(() => {
     const ids = reviewIndex(graph);
     return layout.placements.map((p, i) => (p.nodeId && ids.has(p.nodeId) && p.nodeId !== selected?.id ? i : -1)).filter((i) => i >= 0);
   }, [graph, layout, selected]);
   useEffect(() => attachOutline(review.flatMap((i) => twin.meshes[i]), { color: colors.review, px: 1.5 }, 4, 16), [review, twin, colors.review]);
 
-  // drawing-reading confidence (Confidence toggle): red below needs_review_below, amber up to review_below;
-  // values confirmed or fixed by the engineer are never outlined
+  // drawing-reading confidence (Confidence toggle): one thin blue outline on every part still to confirm;
+  // values confirmed or fixed by the engineer are never outlined. No levels, colours or numbers here.
   const showConf = useApp((s) => s.confidence);
   const th = useApp((s) => s.thresholds);
-  const conf = useMemo(() => {
-    const low: number[] = [], mid: number[] = [];
-    if (!showConf) return { low, mid };
+  const need = useMemo(() => {
+    if (!showConf) return [];
     const lv = itemLevels(reviewRows(graph, th));
-    layout.placements.forEach((p, i) => {
-      const k = p.nodeId ? `node:${p.nodeId}` : p.edgeId ? `edge:${p.edgeId}` : null;
-      const c = k ? lv.get(k) : undefined;
-      if (c === undefined || (p.nodeId && p.nodeId === selected?.id)) return;
-      (c < th.needs_review_below ? low : mid).push(i);
+    return layout.placements.map((_, i) => i).filter((i) => {
+      const k = keyAt(i);
+      return !!k && lv.has(k) && k !== current && !(!reviewing && selected && k === `${selected.kind}:${selected.id}`);
     });
-    return { low, mid };
-  }, [graph, layout, th, showConf, selected]);
-  useEffect(() => attachOutline(conf.mid.flatMap((i) => twin.meshes[i]), { color: colors.confMid, px: 2 }, 4, 32), [conf, twin, colors.confMid]);
-  useEffect(() => attachOutline(conf.low.flatMap((i) => twin.meshes[i]), { color: colors.confLow, px: 2.5 }, 4, 64), [conf, twin, colors.confLow]);
+  }, [graph, layout, th, showConf, selected, current, reviewing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => attachOutline(need.flatMap((i) => twin.meshes[i]), { color: colors.confNeed, px: 1.5 }, 4, 32), [need, twin, colors.confNeed]);
+  useEffect(() => attachOutline(cur.flatMap((i) => twin.meshes[i]), { color: colors.current, px: 2.5 }, 7, 64), [cur, twin, colors.current]);
   useEffect(() => attachOutline(near.flatMap((i) => twin.meshes[i]), { color: colors.near, px: 2 }, 5, 1), [near, twin, colors.near]);
   useEffect(() => attachOutline(hov.flatMap((i) => twin.meshes[i]), { color: colors.hover, px: 1.5 }, 6, 2), [hov, twin, colors.hover]);
   useEffect(() => attachOutline(sel.flatMap((i) => twin.meshes[i]), { color: colors.accent, px: 2.5, xray: true, dash: 3 }, 8, 4), [sel, twin, colors.accent]);
+
+  // open change request (Castor): the changed items get an outline, everything outside the affected area is dimmed
+  const crArea = useApp((s) => s.crArea);
+  const crIdx = useMemo(() => {
+    if (!crArea || reviewing) return null;
+    const nodes = new Set(crArea.nodes), edges = new Set(crArea.edges);
+    const cn = new Set(crArea.changedNodes), ce = new Set(crArea.changedEdges);
+    const inArea: number[] = [], changed: number[] = [];
+    layout.placements.forEach((p, i) => {
+      if (p.nodeId ? nodes.has(p.nodeId) : p.edgeId ? edges.has(p.edgeId) : false) inArea.push(i);
+      if (p.nodeId ? cn.has(p.nodeId) : p.edgeId ? ce.has(p.edgeId) : false) changed.push(i);
+    });
+    return { inArea, changed };
+  }, [crArea, layout, reviewing]);
+  useEffect(() => attachOutline((crIdx?.changed ?? []).filter((i) => !sel.includes(i)).flatMap((i) => twin.meshes[i]),
+    { color: colors.change, px: 2.5 }, 7, 8), [crIdx, sel, twin, colors.change]);
+  useEffect(() => {
+    if (!crIdx) return;
+    const dimC = new Color(colors.dim);
+    const keep = new Set([...crIdx.inArea, ...crIdx.changed]);
+    const seen = new Set<MeshStandardMaterial>();
+    const touched: { m: MeshStandardMaterial; c: Color }[] = [];
+    // materials are shared between parts: clone the ones outside the area once, so dimming never reaches inside
+    const swapped: { mesh: Mesh; mat: MeshStandardMaterial }[] = [];
+    const inside = new Set<MeshStandardMaterial>();
+    keep.forEach((i) => twin.meshes[i].forEach((m) => inside.add(m.material as MeshStandardMaterial)));
+    twin.meshes.forEach((ms, i) => {
+      if (keep.has(i)) return;
+      for (const m of ms) {
+        let mat = m.material as MeshStandardMaterial;
+        if (Array.isArray(mat) || !mat.color) continue;
+        if (inside.has(mat)) { swapped.push({ mesh: m, mat }); mat = mat.clone(); m.material = mat; }
+        if (seen.has(mat)) continue;
+        seen.add(mat);
+        touched.push({ m: mat, c: mat.color.clone() });
+        mat.color.lerp(dimC, 0.6);
+      }
+    });
+    return () => {
+      touched.forEach(({ m, c }) => m.color.copy(c));
+      swapped.forEach(({ mesh, mat }) => { (mesh.material as MeshStandardMaterial).dispose(); mesh.material = mat; });
+    };
+  }, [crIdx, twin, colors.dim]);
+
+  // Review mode: everything but the card's part a little darker
+  useEffect(() => {
+    if (!reviewing) return;
+    const keep = new Set(cur);
+    const seen = new Set<MeshStandardMaterial>();
+    const touched: { m: MeshStandardMaterial; c: Color }[] = [];
+    twin.meshes.forEach((ms, i) => {
+      if (keep.has(i)) return;
+      for (const m of ms) {
+        const mat = m.material as MeshStandardMaterial;
+        if (Array.isArray(mat) || !mat.color || seen.has(mat)) continue;
+        seen.add(mat);
+        touched.push({ m: mat, c: mat.color.clone() });
+        mat.color.multiplyScalar(0.8);
+      }
+    });
+    return () => touched.forEach(({ m, c }) => m.color.copy(c));
+  }, [reviewing, cur, twin]);
+
+  // node placements for the "Read as" swap animation (centre in each object's own frame)
+  useEffect(() => {
+    const map = new Map<string, SwapObj[]>();
+    const inv = new Matrix4(), box = new Box3(), c = new Vector3();
+    layout.placements.forEach((p, i) => {
+      if (!p.nodeId) return;
+      const o = twin.objects[i];
+      o.updateMatrixWorld(true);
+      box.setFromObject(o).getCenter(c);
+      const base = o.matrix.clone();
+      const local = c.clone().applyMatrix4(inv.copy(base).invert());
+      map.set(p.nodeId, [...(map.get(p.nodeId) ?? []), { o, base, c: local }]);
+    });
+    registerTwin(map);
+  }, [twin, layout]);
 
   // subtle emissive glow on the selected item's own materials
   useEffect(() => {

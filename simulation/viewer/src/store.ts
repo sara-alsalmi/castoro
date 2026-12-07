@@ -2,12 +2,15 @@ import { create } from "zustand";
 import type { Graph } from "./data/types";
 import type { SheetEntry } from "./data/loadGraph";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "./ui/confidence";
+import { appLang, LANG_KEY, type Lang } from "./ui/lang";
 
 export type Theme = "dark" | "light";
 export interface Sel { kind: "node" | "edge"; id: string }
 
 export interface AppState {
   theme: Theme;
+  /** interface language of Castor and Review (top bar switch) */
+  lang: Lang;
   treeOpen: boolean;
   drawingOpen: boolean;
   infoOpen: boolean;
@@ -19,6 +22,8 @@ export interface AppState {
   selected: Sel | null;
   hovered: Sel | null;
   isolated: string | null;          // node id isolated with its neighbours
+  /** open change request in Castor: its affected area and changed items (3D highlight) */
+  crArea: { cr: string; nodes: string[]; edges: string[]; changedNodes: string[]; changedEdges: string[] } | null;
   labels: boolean;
   valve: Record<string, "open" | "closed">;
   pump: Record<string, "running" | "stopped">;
@@ -29,11 +34,15 @@ export interface AppState {
   flyOnSelect: boolean;
   /** drawing of the sheet on screen (P&ID crops in Review mode) */
   drawing: SheetEntry["drawing"] | null;
-  /** red / amber outlines on items read with low confidence */
+  /** thin blue outlines on parts read with low confidence (Confidence toggle) */
   confidence: boolean;
   reviewOpen: boolean;
   /** Review mode limited to these items ("node:id" / "edge:id"), e.g. the ones Castor listed; null = all */
   reviewOnly: string[] | null;
+  /** part on the Review card ("node:id" / "edge:id"): solid brown outline in 3D */
+  reviewCurrent: string | null;
+  /** "Read as" choice previewed in 3D before Confirm (not saved) */
+  reviewPreview: { nodeId: string; subtype: string } | null;
   thresholds: Thresholds;
   set: (p: Partial<AppState>) => void;
   select: (s: Sel | null) => void;
@@ -50,6 +59,7 @@ const savedTheme = (localStorage.getItem("takween.theme") as Theme | null) ?? "d
 
 export const useApp = create<AppState>((set, get) => ({
   theme: savedTheme,
+  lang: appLang(),
   treeOpen: false,
   drawingOpen: false,
   infoOpen: false,
@@ -61,6 +71,7 @@ export const useApp = create<AppState>((set, get) => ({
   selected: null,
   hovered: null,
   isolated: null,
+  crArea: null,
   labels: false,
   valve: {},
   pump: {},
@@ -73,9 +84,12 @@ export const useApp = create<AppState>((set, get) => ({
   confidence: true,
   reviewOpen: false,
   reviewOnly: null,
+  reviewCurrent: null,
+  reviewPreview: null,
   thresholds: DEFAULT_THRESHOLDS,
   set: (p) => {
     if (p.theme) localStorage.setItem("takween.theme", p.theme);
+    if (p.lang) localStorage.setItem(LANG_KEY, p.lang);
     set(p);
   },
   select: (s) => set({ selected: s, focusTick: s && get().flyOnSelect ? get().focusTick + 1 : get().focusTick }),
@@ -89,7 +103,7 @@ export const useApp = create<AppState>((set, get) => ({
     const s = get();
     // Esc peels one layer at a time: overlays, then the selection, then back to the saved view
     if (s.drawingOpen || s.infoOpen) return set({ drawingOpen: false, infoOpen: false });
-    if (s.reviewOpen) return set({ reviewOpen: false, reviewOnly: null });
+    if (s.reviewOpen) return set({ reviewOpen: false, reviewOnly: null, reviewCurrent: null, reviewPreview: null });
     if (s.selected || s.isolated) return set({ selected: null, isolated: null });
     if (s.canGoBack) return set({ backTick: s.backTick + 1 });
     set({ resetTick: s.resetTick + 1 });

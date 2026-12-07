@@ -80,5 +80,6 @@ def summary_items(gi: GraphIndex, area: dict) -> list[dict]:
     for n in area["nodes"]:
         if gi.node_type(n) == "junction":
             continue
-        rows.append({"id": n, "label": gi.label(n), "type": gi.node_type(n), "subtype": gi.subtype(n)})
+        service = ((gi.nodes[n].get("props") or {}).get("service") or {}).get("value")
+        rows.append({"id": n, "label": gi.label(n), "type": gi.node_type(n), "subtype": gi.subtype(n), "service": service})
     return rows

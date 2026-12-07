@@ -18,23 +18,62 @@ Design: `docs/agent_design.md`. Code: `agent/`. Outputs: `outputs/agent/` (git-i
 | M8 | `agent/server.py` (local HTTP on 127.0.0.1:8765, one agent per sheet, global CR numbering; health, example requests built from the sheet's graph, chat with `lang`, reset, card display labels in English and Arabic); viewer: `npm run dev` starts the server (Vite proxy `/api/agent`), bilingual Castor panel (EN / ع, right-to-left in Arabic), card as a form (rows, unit suffix, groups, details on demand, segmented choices, browser validation, collapse when complete), CR action buttons, docked panel on wide screens | `test_m8_server.py` (both languages) |
 | M7 | `agent/speech`: SpeechInput, NoSpeech, FakeTranscriber, WhisperLocal (optional faster-whisper, no download); normaliser (Arabic/English numbers, units, spelled tags); voice turn: record until Enter, show transcript, fix fuzzy tags, send / edit / cancel; raw and confirmed text logged as separate events; CLI `--voice` | `test_m7_speech_cli.py` |
 | M9 (Part A) | quick check (at most 3 fields) then deep checks on deterministic triggers (`agent/data/triggers.yaml`: pump operating point, NPSH, deadhead, flange rating, thermal relief, tank level, instrument range); close valve uses a graph path search; NOT RUN with a reason (never PASS, does not block approval, "Checks not run" in the report); plant data store (`outputs/agent/plant_data/<plant>.json`, survives a rejected CR, `S1 = value`); off-page connectors listed; short replies with Details, diff after a correction, no internal ids; demo data labelled everywhere | `test_m9_quick_deep.py` (18 tests), updated `test_m3`, `test_m4`, `test_m5`, `test_m8` |
+| M10 | Claude mode end to end: number guard on Claude's own text (`agent/core/guard.py`), metering (`agent/core/metering.py`), API failure -> one line + offline answer, prompt caching, history trim; short replies (one line per value with Change, assumptions with one click, one line per check, Details for formulas and sources); missing new size asked in a card; browser voice (hold or tap the mic, server Whisper or browser speech recognition, never sent by itself); calm Review mode (one card, one part at a time, 3D swap preview) | `test_m10_claude_short.py` (17 tests), `test_m8` (transcribe, normalize), `test_m7` (Arabic compound numbers) |
 | M9 (Part B) | drawing confidence: fixture graph, `alternatives` in the graph schema, confidence gate before confirm, `POST /api/agent/review` (correct / fix / undo, log, new graph version), `GET /api/agent/graph`; viewer: red / amber outlines, Confidence toggle, review bar, Review mode, Castor "Review now" | `test_m9` (fixture, gate, review, connection ends), `test_m8` (fixture served by exact id only, review endpoint, chat on fixture) |
 
 Test run (repo root, no key): see "Last test run" below.
 
-## Last test run (2026-12-07)
+## Last test run (2026-12-07, M10)
 
-- `python -m pytest`: 141 passed, 1 skipped (the live API test)
-- `npx tsc -b --noEmit` and `npx vite build` in `simulation/viewer`: clean, no errors (Vite warns only about the bundle size, 1.77 MB)
-- Browser (built-in, `npm run dev`), fixture `?fixture=confidence`: outlines at the right levels (red below
-  0.5, amber 0.5 to 0.8, none for the two high items), bar "11 items need review", Review list grouped and
-  sorted, fly-to and P&ID crop, one-click fix (MOV 2111 type to motor operated), tag confirmed with Enter
-  (11 -> 10), Undo restores the value and the log, connection end fix; Confidence toggle off/on (key C); dark
-  and light themes; Castor gate: confirmation lists the items, Confirm held, Review now opens the filtered
-  list, after review Confirm gives the quick card. No console errors on a fresh load.
-- Castor in English and Arabic on sheet 7 (right-to-left, NOT RUN = "لم يشغّل", Arabic card labels and demo
-  chip). Every test CR was rejected (CR-012 to CR-015); fixture review versions, its review log and the test
-  plant store were deleted afterwards.
+- `python -m pytest` (repo root): 173 passed; `python -m pytest -m api` (live key): 1 passed.
+- `npx tsc --noEmit -p .` and `npm run build` in `simulation/viewer`: clean (Vite warns only about bundle size).
+- Health: `GET /api/agent/health` -> `"mode": "claude"`, model `claude-sonnet-5-5`.
+- Browser, sheet 7 with Claude: English resize (CR-019), Arabic resize (CR-020), close MOV 2111 (CR-021):
+  short confirmation, values one per line with Change, checks one line each; vague "make the pumps safer"
+  gets one short question and no CR; "what is the weather" gets "I can only help with changes on this P&ID.";
+  "Reduce the discharge line of ACW-PU-211A" (no size) shows the size card, choosing 4 in opened CR-022.
+- Voice (dev flag `?fakeMic=1` + `takween-agent-fake-stt` server): recording state, Stop, text normalised
+  into the box ("... from 6 in to 4 in"), not sent until Send, mic icon on the sent message, card CR-023;
+  Esc cancels a recording; read-aloud toggle off by default, kept in localStorage.
+- Review (`?fixture=confidence`, light and dark): neutral bar "8 parts to confirm", thin blue outlines,
+  one card with P&ID crop, "Read as" swap (vertical -> horizontal tank, camera kept), Confirm (Enter),
+  "Saved. Undo" then the next part after 4 s, Undo, Skip (N), All list, Esc closes and restores Properties
+  and the P&ID minimap; Castor "Review now" on CR-024 opens "8 parts in this change to confirm".
+- Every test CR was rejected (CR-016 to CR-024). Every review fix made in testing was undone, plus four
+  older fixture fixes from an earlier session (11:51) that were still active; the review log keeps all rows.
+- Screenshots: `outputs/agent/ui/` (`claude_*`, `voice_*`, `review_*`).
+
+## Claude run, 2026-12-07
+
+From `outputs/agent/logs/metering.jsonl` (one row per engineer message; token counts and times only, no
+message text, no key, no headers). Cost is approximate: Claude Sonnet 5.5 at $2 / MTok input, $10 / MTok
+output, $0.10 / MTok cache reads (claude-api skill, `shared/models.md`), cache writes at 1.25 x input =
+$2.50 / MTok (5-minute cache, `shared/cost-optimization.md`); check against the Anthropic pricing page
+before quoting. "reply shown": `deterministic` = the tool's own text, `claude` = Claude's text (passed the
+number guard), `guarded` = Claude's text hidden because it had a number not in any source.
+
+| time | CR | lang | calls | input | output | cache read | cache write | first reply ms | total ms | reply shown | approx. cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 21:28 | CR-017 | en | 2 | 2839 | 263 | 5202 | 0 | 1785 | 3748 | deterministic | $0.0088 |
+| 21:31 | CR-018 | en | 2 | 2839 | 259 | 5202 | 0 | 1926 | 3910 | deterministic | $0.0088 |
+| 21:32 | CR-019 | en | 2 | 3942 | 234 | 5202 | 0 | 2026 | 3515 | deterministic | $0.0107 |
+| 21:34 | CR-020 | ar | 2 | 13267 | 295 | 5202 | 0 | 1814 | 3719 | deterministic | $0.0300 |
+| 21:35 | CR-021 | ar | 2 | 21017 | 139 | 5202 | 0 | 2486 | 4015 | deterministic | $0.0439 |
+| 21:36 | - | en | 1 | 11642 | 49 | 2601 | 0 | 1162 | 1162 | guarded | $0.0240 |
+| 21:36 | - | en | 1 | 11730 | 16 | 2601 | 0 | 4583 | 4584 | claude | $0.0239 |
+| 21:40 | - | en | 1 | 4 | 43 | 2601 | 108 | 1410 | 1411 | claude | $0.0010 |
+| 21:40 | - | en | 1 | 4 | 125 | 2709 | 94 | 1843 | 1843 | claude | $0.0018 |
+| 21:41 | - | en | 1 | 4 | 85 | 2601 | 120 | 2336 | 2346 | deterministic | $0.0014 |
+| 21:41 | CR-022 | en | 2 | 6 | 216 | 5585 | 4836 | 2032 | 4190 | deterministic | $0.0148 |
+| 21:42 | CR-023 | en | 2 | 6 | 301 | 15261 | 5241 | 5117 | 6867 | deterministic | $0.0177 |
+| 21:56 | CR-024 | en | 2 | 6 | 225 | 2718 | 5418 | 2180 | 4860 | deterministic | $0.0161 |
+
+13 requests, approx. $0.203 in total, $0.0156 per request on average.
+
+The first five rows ran before prompt caching of the conversation and history trimming were added (input
+grows with the conversation: 2.8k -> 21k tokens); after them, input is a few tokens per call and the rest
+is read from cache. The "guarded" row is the vague-request case before the fix (Claude named tags that the
+guard did not yet count as sources); after the fix the same request shows Claude's one-line question.
 
 ## Sheet 7 resize: fields asked
 
@@ -144,6 +183,14 @@ not in the engineer's latest message.
 
 ## Enabling speech
 
+In the browser (Castor): hold the mic to talk or tap to start/stop; Esc cancels. The recording goes to
+`POST /api/agent/transcribe` (local Whisper, when installed as below); without it the browser's own speech
+recognition is used where available. The text is normalised (numbers, units, tags), unknown tags are
+highlighted, and nothing is sent until the engineer presses Send. Replies can be read aloud (speaker
+button, off by default). Dev test: `?fakeMic=1` with the `takween-agent-fake-stt` launch config.
+
+CLI:
+
 1. `pip install -r agent/requirements-speech.txt` (faster-whisper, sounddevice, numpy).
 2. Fetch a model once (nothing is downloaded at run time; `local_files_only=True`), e.g. in Python:
    `from faster_whisper import WhisperModel; WhisperModel("small")` (needs internet once).
@@ -172,7 +219,7 @@ not in the engineer's latest message.
 ## Next milestone
 
 None planned in this build. Candidates: load approved versions into the 3D view; use the viewer selection
-as context ("close this valve"); voice in the browser; more change kinds
+as context ("close this valve"); Review card in Arabic; more change kinds
 (add/remove a branch, new instrument); per-item checks for identified equipment; a report in Arabic.
 
 ## Open questions (safest option taken, please confirm)

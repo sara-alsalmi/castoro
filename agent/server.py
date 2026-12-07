@@ -10,7 +10,9 @@ simulation/data/graphs/<sheet_id>.json; all sheets share the output folder (CR n
   GET  /api/agent/suggest?sheet_id=...&lang=en|ar  -> {"suggestions": [str, ...]} (example requests built
                           from that sheet, in that language)
   POST /api/agent/chat    {"sheet_id": "<graph file stem>", "message": "...", "lang": "en" | "ar", "context": {...}}
-                          -> {"text", "cr_id", "state", "card", "fields", "mode"}
+                          -> {"text", "cr_id", "state", "card", "fields", "mode", "area", "graph_updated"};
+                          "area" = graph ids of the open CR's affected area and changed items (3D highlight),
+                          "graph_updated" = an approval wrote a new graph version (the twin reloads it)
                           "lang" sets the reply language for that turn; "card" is the CR's current card (also when
                           the reply itself shows none, e.g. once it is complete); "fields" gives the card's display labels
                           (short and long, English and Arabic) per field id. Display only: answers and commands
@@ -31,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import logging
 import re
 import threading
@@ -81,7 +84,7 @@ class AgentService:
     """Holds one Orchestrator per sheet. Calls are serialised (one lock): the agent is single-user."""
 
     def __init__(self, out_dir: Path, settings: Settings, offline: bool, graphs_dir: Path = GRAPHS_DIR,
-                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR):
+                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR, fake_stt: Optional[str] = None):
         self.out_dir = Path(out_dir)
         self.fixtures_dir = Path(fixtures_dir)
         self.settings = settings
@@ -90,6 +93,9 @@ class AgentService:
         self.lock = threading.Lock()
         self.sessions: dict[str, Orchestrator] = {}
         self.llm = None
+        from .speech.service import make_transcriber
+
+        self.stt = make_transcriber(settings, fake_stt)
         if not offline and settings.has_key:
             from .llm.anthropic_client import AnthropicClient, LLMUnavailable
 
@@ -104,7 +110,22 @@ class AgentService:
 
     def health(self) -> dict[str, Any]:
         return {"ok": True, "mode": self.mode, "model": self.settings.model if self.llm else None,
-                "thresholds": thresholds()}
+                "thresholds": thresholds(), "stt": self.stt.name}
+
+    def transcribe(self, sheet_id: str, audio: bytes, content_type: str, lang: Optional[str]) -> dict[str, Any]:
+        from .speech.service import prepare
+
+        raw = self.stt.transcribe(audio, content_type, lang)
+        with self.lock:
+            gi = self.session(sheet_id).base_gi
+        return {**prepare(raw, gi), "backend": self.stt.name}
+
+    def normalize(self, sheet_id: str, text: str) -> dict[str, Any]:
+        from .speech.service import prepare
+
+        with self.lock:
+            gi = self.session(sheet_id).base_gi
+        return prepare(text, gi)
 
     def graph_path(self, sheet_id: str) -> Optional[Path]:
         if not SHEET_ID.match(sheet_id or ""):
@@ -176,12 +197,21 @@ class AgentService:
                     "stage": (card or {}).get("stage") or (cr.stage if cr else None),
                     "low_confidence": data.get("low_confidence", []),
                     "values_used": data.get("values_used", []),
-                    "demo_available": o.demo is not None}
+                    "demo_available": o.demo is not None, "extra": r.extra or {}, "llm": data.get("llm"),
+                    "area": area_ids(cr) if cr and r.state not in ("APPROVED", "REJECTED") else None,
+                    "graph_updated": r.state == "APPROVED"}
 
     def graph(self, sheet_id: str) -> dict[str, Any]:
         with self.lock:
             g, version = self.session(sheet_id).latest_graph()
         return {"graph": g, "version": version, "thresholds": thresholds()}
+
+    def report(self, cr_id: str) -> Optional[str]:
+        """Markdown screening report of one change request, or None (id validated: no path from the client)."""
+        if not re.fullmatch(r"CR-\d{1,6}", cr_id):
+            return None
+        p = self.out_dir / "reports" / f"{cr_id}.md"
+        return p.read_text(encoding="utf-8") if p.is_file() else None
 
     def review(self, sheet_id: str, fixes: list[dict]) -> dict[str, Any]:
         with self.lock:
@@ -190,6 +220,16 @@ class AgentService:
     def reset(self, sheet_id: str) -> None:
         with self.lock:
             self.sessions.pop(sheet_id, None)
+
+
+def area_ids(cr: Any) -> Optional[dict[str, list[str]]]:
+    """Graph ids of an open change request for the 3D twin: the affected area and the changed items (seeds)."""
+    a = getattr(cr, "area", None)
+    plan = getattr(cr, "plan", None)
+    if not a or plan is None:
+        return None
+    return {"nodes": list(a.get("nodes", [])), "edges": list(a.get("edges", [])),
+            "changed_nodes": list(getattr(plan, "seeds", []) or []), "changed_edges": list(getattr(plan, "seed_edges", []) or [])}
 
 
 def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
@@ -230,6 +270,13 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                     self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
                 else:
                     self._send(HTTPStatus.OK, {"suggestions": service.suggestions(sheet, lang if lang in LANGS else "en")})
+            elif route == "/api/agent/report":
+                cr = parse_qs(query).get("cr", [""])[0]
+                text = service.report(cr)
+                if text is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": "no report"})
+                else:
+                    self._send(HTTPStatus.OK, {"cr": cr, "text": text})
             elif route == "/api/agent/graph":
                 sheet = parse_qs(query).get("sheet_id", [""])[0]
                 if service.graph_path(sheet) is None:
@@ -240,8 +287,11 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
         def do_POST(self) -> None:  # noqa: N802
-            route = self.path.split("?")[0]
-            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review"):
+            route, _, query = self.path.partition("?")
+            if route == "/api/agent/transcribe":
+                self._transcribe(parse_qs(query))
+                return
+            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize"):
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
                 return
             body = self._body()
@@ -251,6 +301,13 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
             sheet = str(body.get("sheet_id") or "")
             if service.graph_path(sheet) is None:
                 self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                return
+            if route == "/api/agent/normalize":
+                text = body.get("text")
+                if not isinstance(text, str) or len(text) > MAX_MESSAGE:
+                    self._send(HTTPStatus.BAD_REQUEST, {"error": "text must be a string"})
+                else:
+                    self._send(HTTPStatus.OK, service.normalize(sheet, text))
                 return
             if route == "/api/agent/reset":
                 service.reset(sheet)
@@ -282,11 +339,47 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                 log.exception("chat failed")
                 self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "the agent failed on this message; see the server log"})
 
+        def _transcribe(self, q: dict[str, list[str]]) -> None:
+            """Raw audio body (audio/webm, audio/ogg or audio/wav); ?sheet_id=..&lang=.. ."""
+            from .speech.base import SpeechUnavailable
+            from .speech.service import MAX_AUDIO, looks_like_audio
+
+            sheet = q.get("sheet_id", [""])[0]
+            lang = q.get("lang", [""])[0]
+            if service.graph_path(sheet) is None:
+                self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                return
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > MAX_AUDIO:
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "expected a short recording"})
+                return
+            audio = self.rfile.read(n)
+            ctype = self.headers.get("Content-Type") or ""
+            if not looks_like_audio(audio, ctype):
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "not an audio recording"})
+                return
+            if service.stt.name == "none":
+                self._send(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "no server speech backend", "backend": "none"})
+                return
+            try:
+                self._send(HTTPStatus.OK, service.transcribe(sheet, audio, ctype, lang if lang in LANGS else None))
+            except SpeechUnavailable as exc:
+                self._send(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc), "backend": service.stt.name})
+            except Exception:
+                log.exception("transcription failed")
+                self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "transcription failed; see the server log"})
+
     return Handler
 
 
+class _Server(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR lets a second server bind the same port silently (two agents answering at
+    # random): there, a busy port must fail instead.
+    allow_reuse_address = os.name != "nt"
+
+
 def make_server(service: AgentService, host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), make_handler(service))
+    return _Server((host, port), make_handler(service))
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -301,11 +394,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--out", help="output folder (default outputs/agent)")
     ap.add_argument("--engineer", default="engineer", help="name recorded in the logs")
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("--fake-stt", metavar="TEXT", help="development/tests only: transcribe every recording as TEXT")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
+    # metering lines (model, tokens, times; never text, keys or headers) are always in the server log
+    logging.getLogger("agent.meter").setLevel(logging.INFO)
+    for noisy in ("httpx", "httpcore", "anthropic"):           # these could log request details: keep quiet
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     service = AgentService(Path(args.out) if args.out else REPO / "outputs" / "agent", load_settings(),
-                           args.offline, engineer=args.engineer)
+                           args.offline, engineer=args.engineer, fake_stt=args.fake_stt)
     srv = make_server(service, port=args.port)
     print(f"TAKWEEN MOC agent server on http://127.0.0.1:{args.port} - {service.mode}"
           + (f" ({service.settings.model})" if service.llm else "") + f". Outputs: {service.out_dir}", flush=True)

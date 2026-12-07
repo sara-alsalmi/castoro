@@ -12,6 +12,7 @@ import { LabelLayer } from "./three/labels";
 import { Castor } from "./ui/Castor";
 import { ReviewBar, ReviewPanel } from "./ui/ReviewPanel";
 import { agentHealth } from "./agent/agent";
+import { swapOut } from "./three/swap";
 import type { Graph } from "./data/types";
 
 /** Dev-only test fixtures served by the agent (agent/tests/fixtures), never listed in the sheet picker. */
@@ -80,7 +81,7 @@ export function App() {
   const loadSeq = useRef(0);
   const load = useCallback(async (src: GraphSource) => {
     const seq = ++loadSeq.current;
-    useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, hovered: null, valve: {}, pump: {},
+    useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, crArea: null, hovered: null, valve: {}, pump: {},
       graph: null, uploadName: src.kind === "upload" ? src.file.name : null, reviewOpen: false, reviewOnly: null });
     setTwin(null);
     try {
@@ -102,17 +103,33 @@ export function App() {
 
   // the graph was replaced in place (Review-mode fix or undo): rebuild the twin, keep the old one on screen
   // until the new one is ready, and keep the camera where it is
+  // Review mode "Read as" preview: the same graph with the chosen type, never saved until Confirm
+  const viewGraph = useMemo(() => {
+    const g = s.graph, p = s.reviewPreview;
+    if (!g || !p) return g;
+    return { ...g, nodes: g.nodes.map((n) => (n.id === p.nodeId ? { ...n, subtype: { ...(n.subtype ?? { source: "engineer" }), value: p.subtype } } : n)) } as Graph;
+  }, [s.graph, s.reviewPreview]);
+  const lastPreview = useRef<string | null>(null);
   useEffect(() => {
-    const g = s.graph;
+    const g = viewGraph;
     if (!g || !twin || twin.g === g || s.status !== "ready") return;
     let live = true;
-    void buildTwin(g).then((t) => {
-      if (!live || useApp.getState().graph !== g) return;
+    // a changed preview swaps the part with a short fade; saving (Confirm) or Undo rebuilds without one
+    const p = s.reviewPreview;
+    const pk = p ? `${p.nodeId}:${p.subtype}` : null;
+    const swapId = pk !== lastPreview.current ? (p?.nodeId ?? lastPreview.current?.split(":")[0] ?? null) : null;
+    const saved = !p && s.graph === g;
+    lastPreview.current = pk;
+    void Promise.all([buildTwin(g), swapId && !saved ? swapOut(swapId) : Promise.resolve()]).then(([t]) => {
+      if (!live || (useApp.getState().graph !== g && viewGraphNow() !== g)) return;
       keepCamera.add(t.layout);
       setTwin({ t, g });
     });
     return () => { live = false; };
-  }, [s.graph]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [viewGraph]); // eslint-disable-line react-hooks/exhaustive-deps
+  const viewGraphRef = useRef(viewGraph);
+  viewGraphRef.current = viewGraph;
+  const viewGraphNow = () => viewGraphRef.current;
 
   // confidence thresholds from the agent (agent/data/triggers.yaml)
   useEffect(() => { void agentHealth().then((h) => { if (h?.thresholds) useApp.getState().set({ thresholds: h.thresholds }); }); }, []);
@@ -207,6 +224,10 @@ export function App() {
             )}
           </div>
           <span className="vsep" />
+          <button type="button" className="lang-btn" onClick={() => s.set({ lang: s.lang === "ar" ? "en" : "ar" })}
+            title={s.lang === "ar" ? "Switch to English" : "التبديل إلى العربية"} lang={s.lang === "ar" ? "en" : "ar"}>
+            {s.lang === "ar" ? "English" : "عربي"}
+          </button>
           <IconButton icon={s.theme === "dark" ? "sun" : "moon"} label={s.theme === "dark" ? "Light theme" : "Dark theme"} kbd="T" onClick={() => s.set({ theme: s.theme === "dark" ? "light" : "dark" })} />
         </div>
       </header>
@@ -239,7 +260,7 @@ export function App() {
         <Inspector />
         <Castor />
 
-        {s.graph && entry?.drawing && (
+        {s.graph && entry?.drawing && !s.reviewOpen && (
           <div className="minimap">
             <div className="mm-h"><span>P&amp;ID</span><small>{entry.drawing.sheet_id}</small>
               <button className="icon-btn sm" onClick={() => s.set({ drawingOpen: true })} title="Enlarge"><Icon name="expand" size={14} /></button>

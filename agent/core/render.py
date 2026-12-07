@@ -27,18 +27,28 @@ T: dict[str, dict[str, str]] = {
         "corrected": "{cr} - diff rebuilt from your correction.",
         "results_head": "{cr} - screening results",
         "whatif_head": "What-if review",
-        "next_approve": "Next: 'approve {cr}' writes the new graph version, 'reject {cr}' discards the sandbox.",
-        "next_blocked_fail": "Approval is blocked: {n} check(s) FAIL. Reply 'reject {cr}' or submit a corrected change request.",
+        "next_approve": "Next: 'approve {cr}' saves the change as a new graph version, 'reject {cr}' drops it.",
+        "checked_needs": "{n} checks still need data, so {cr} cannot be approved yet. You can reject it, or open it again when you have the values.",
+        "checked_needs_one": "1 check still needs data, so {cr} cannot be approved yet. You can reject it, or open it again when you have the value.",
+        "unknown_kept": "Noted: {n} values left as unknown. Their checks stay as needing data.",
+        "unknown_kept_one": "Noted: 1 value left as unknown. Its check stays as needing data.",
+        "next_blocked_fail": "Approval is blocked: {n} checks FAIL. Reply 'reject {cr}' or submit a corrected change request.",
+        "next_blocked_fail_one": "Approval is blocked: 1 check FAILS. Reply 'reject {cr}' or submit a corrected change request.",
         "next_card": "Next: fill the data request card below (reply 'F01 = value', one per line). Checks marked NEEDS DATA run when it is complete.",
         "card_head": "{card} - data request ({n} fields, all required; hints are typical values for reference only, never used)",
-        "card_errors": "{n} answer(s) were not accepted ({ids}); see the reasons on the card.",
-        "answers_ok": "{cr} - {n} answer(s) recorded.",
-        "card_left": "{n} field(s) still open on {card}.",
+        "card_errors": "{n} values not accepted ({ids}); the reasons are on the card.",
+        "card_errors_one": "1 value not accepted ({ids}); the reason is on the card.",
+        "answers_ok": "Got it, {n} values saved.",
+        "answers_ok_one": "Got it, 1 value saved.",
+        "answers_ok_zero": "No value saved.",
+        "card_left": "{n} more to fill on {card}.",
+        "card_left_one": "1 more to fill on {card}.",
         "approved": "{cr} approved by {who}. New graph version: {path}. Report: {report}.",
         "approve_conflict": "{cr} was not approved: its change no longer applies to the latest approved graph ({base}). Reject it and open a new CR.",
-        "rejected": "{cr} rejected by {who}; sandbox discarded. Report: {report}.",
+        "rejected": "{cr} rejected by {who}; the change was not applied. Report: {report}.",
         "approve_blocked_state": "{cr} cannot be approved in state {state}.",
-        "approve_blocked_needs": "{cr} cannot be approved: {n} check(s) still NEEDS DATA.",
+        "approve_blocked_needs": "{cr} cannot be approved yet: {n} checks still need data.",
+        "approve_blocked_needs_one": "{cr} cannot be approved yet: 1 check still needs data.",
         "report_rejected": "{cr}: the report failed number verification ({bad}); nothing was approved. The error is logged.",
         "no_cr": "No open change request. Describe a change, for example: Reduce the discharge line of <pump tag> from 6 in to 4 in.",
         "not_understood": "I could not read a change request from that. Supported: resize a pump discharge/suction line, close or open a valve, like-for-like replacement. Example: Reduce the discharge line of <pump tag> from 6 in to 4 in.",
@@ -51,24 +61,44 @@ T: dict[str, dict[str, str]] = {
         "not_a_valve": "{target} is a {type}, not a valve.",
         "unsupported_kind": "Change type '{kind}' is not supported yet.",
         "confirmed": "{cr} confirmed by {who}.",
-        "state": "{cr}: state {state}.",
+        "state": "{cr}: {state}.",
+        "status_open_fields": "Values still to enter on the card: {n}.",
+        "status_report": "Report: {report}.",
         "confirm_head_short": "{cr} - please confirm",
         "area_short": "Affected area: {n} items, shown in 3D.",
-        "conf_first": "Read with low confidence in this area ({n}): review them first (Review now); the checks wait until each is confirmed or fixed.",
-        "conf_gate": "{cr}: the checks wait. {n} item(s) in the affected area were read with low confidence and are not confirmed yet. Open Review now, confirm or fix them, then confirm again.",
+        "conf_first": "{n} parts in this change to confirm first (Review now).",
+        "conf_gate": "{cr}: the checks wait until {n} parts in this change are confirmed (Review now).",
+        "conf_list": "Parts read with low confidence (confirm in Review):",
+        "values_needed": "{n} values needed for the {check}.",
+        "values_needed_1": "1 value needed for the {check}.",
+        "valves_confirmed": "{n} valves open by assumption confirmed open by the engineer.",
+        "card_unknown_ids": "{ids} is not on {card} (fields {have}); not accepted.",
+        "llm_failed_no_network": "Claude is not reachable (no network); answered offline.",
+        "llm_failed_timeout": "Claude did not answer in time; answered offline.",
+        "llm_failed_rate_limit": "Claude is rate-limited right now; answered offline.",
+        "llm_failed_bad_key": "Claude refused the API key; answered offline.",
+        "llm_failed_server_error": "Claude had a server error; answered offline.",
+        "llm_failed_api_error": "The Claude request failed; answered offline.",
+        "details_formula": "formula",
+        "details_inputs": "inputs",
+        "details_refs": "references",
+        "details_missing": "waiting for",
         "values_used": "Values that will be used (change with 'S1 = value'):",
         "confirm_next_short": "Next: 'confirm {cr}', or 'correction: ...'.",
         "corrected_short": "{cr} - corrected: {what}.",
         "graph_lost": "Graph search: closing {valve} leaves {pumps} without a discharge path.",
         "graph_kept": "Graph search: every pump keeps a discharge path when {valve} closes.",
         "continues": "Continues on another sheet, not analysed: {sheets}.",
-        "next_card_quick": "Next: quick check data ({n} field(s)) in the card below.",
-        "next_card_deep": "Next: the quick check found a risk; the card below asks {n} field(s) for the deep checks.",
+        "next_card_quick": "The card below asks {n} values for the quick check.",
+        "next_card_quick_one": "The card below asks 1 value for the quick check.",
+        "next_card_deep": "The quick check found a risk; the card below asks {n} values for the deep checks.",
+        "next_card_deep_one": "The quick check found a risk; the card below asks 1 value for the deep checks.",
         "demo_hint": "Sheet 7 demo: 'load demo data' fills the card with illustrative values.",
         "demo_none": "No demo data for this sheet.",
         "demo_no_card": "No open data request card to fill.",
-        "demo_loaded": "Demo data loaded: {n} illustrative value(s), marked as such in the card, the results and the report. They are not stored as plant data.",
-        "stored_changed": "{n} stored value(s) changed (source engineer).",
+        "demo_loaded": "Demo data loaded: {n} illustrative values, marked as such in the card, the results and the report. They are not stored as plant data.",
+        "stored_changed": "Done, {n} stored values changed (source engineer).",
+        "stored_changed_one": "Done, 1 stored value changed (source engineer).",
         "stored_errors": "Not changed:",
         "stored_after_confirm": "{cr}: stored values can be changed before 'confirm' only.",
         "items_head": "Items in the affected area",
@@ -97,16 +127,34 @@ T: dict[str, dict[str, str]] = {
         "corrected": "{cr} - تمت إعادة بناء التغيير حسب تصحيحك.",
         "results_head": "{cr} - نتائج الفحص المبدئي",
         "whatif_head": "مراجعة ماذا لو",
-        "next_approve": "التالي: 'approve {cr}' أو 'اعتماد {cr}' يكتب نسخة جديدة من المخطط، و'reject {cr}' أو 'رفض {cr}' يلغي النسخة التجريبية.",
+        "next_approve": "التالي: 'اعتماد {cr}' يحفظ التغيير كنسخة جديدة من المخطط، و'رفض {cr}' يلغيه.",
+        "checked_needs": "ما زال {n} فحص ينقصه بيانات، لذلك لا يمكن اعتماد {cr} الآن. يمكنك رفضه، أو فتحه من جديد عندما تتوفر القيم.",
+        "checked_needs_one": "ما زال فحص واحد ينقصه بيانات، لذلك لا يمكن اعتماد {cr} الآن. يمكنك رفضه، أو فتحه من جديد عندما تتوفر القيمة.",
+        "checked_needs_two": "ما زال فحصان ينقصهما بيانات، لذلك لا يمكن اعتماد {cr} الآن. يمكنك رفضه، أو فتحه من جديد عندما تتوفر القيم.",
+        "checked_needs_few": "ما زالت {n} فحوص تنقصها بيانات، لذلك لا يمكن اعتماد {cr} الآن. يمكنك رفضه، أو فتحه من جديد عندما تتوفر القيم.",
+        "unknown_kept": "تم، تُركت {n} قيمة غير معروفة، والفحوص التي تحتاجها تبقى ناقصة البيانات.",
+        "unknown_kept_one": "تم، تُركت قيمة واحدة غير معروفة، والفحص الذي يحتاجها يبقى ناقص البيانات.",
+        "unknown_kept_two": "تم، تُركت قيمتان غير معروفتين، والفحوص التي تحتاجهما تبقى ناقصة البيانات.",
+        "unknown_kept_few": "تم، تُركت {n} قيم غير معروفة، والفحوص التي تحتاجها تبقى ناقصة البيانات.",
         "next_blocked_fail": "الاعتماد غير ممكن: {n} فحص بنتيجة FAIL. اكتب 'رفض {cr}' أو قدم طلب تغيير مصحح.",
         "next_card": "التالي: املأ بطاقة طلب البيانات أدناه (اكتب 'F01 = القيمة'، سطر لكل حقل). الفحوصات NEEDS DATA تعمل بعد اكتمالها.",
         "card_head": "{card} - طلب بيانات ({n} حقول، كلها مطلوبة؛ القيم النموذجية للاطلاع فقط ولا تستخدم في الحساب)",
-        "card_errors": "لم تقبل {n} إجابة ({ids})؛ الأسباب مذكورة في البطاقة.",
-        "answers_ok": "{cr} - تم تسجيل {n} إجابة.",
-        "card_left": "ما زال {n} حقل مفتوحاً في {card}.",
+        "card_errors": "لم تُقبل {n} قيمة ({ids})؛ الأسباب في البطاقة.",
+        "card_errors_one": "لم تُقبل قيمة واحدة ({ids})؛ السبب في البطاقة.",
+        "card_errors_two": "لم تُقبل قيمتان ({ids})؛ الأسباب في البطاقة.",
+        "card_errors_few": "لم تُقبل {n} قيم ({ids})؛ الأسباب في البطاقة.",
+        "answers_ok": "تمام، حفظتُ {n} قيمة.",
+        "answers_ok_one": "تمام، حفظتُ قيمة واحدة.",
+        "answers_ok_two": "تمام، حفظتُ قيمتين.",
+        "answers_ok_few": "تمام، حفظتُ {n} قيم.",
+        "answers_ok_zero": "لم أحفظ أي قيمة.",
+        "card_left": "بقي {n} حقلاً في {card}.",
+        "card_left_one": "بقي حقل واحد في {card}.",
+        "card_left_two": "بقي حقلان في {card}.",
+        "card_left_few": "بقيت {n} حقول في {card}.",
         "approved": "تم اعتماد {cr} بواسطة {who}. نسخة المخطط الجديدة: {path}. التقرير: {report}.",
         "approve_conflict": "لم يتم اعتماد {cr}: التعديل لم يعد ينطبق على آخر نسخة معتمدة ({base}). ارفضه وافتح طلب تغيير جديد.",
-        "rejected": "تم رفض {cr} بواسطة {who}؛ وألغيت النسخة التجريبية. التقرير: {report}.",
+        "rejected": "رفض {who} الطلب {cr}، ولم يُطبَّق التغيير. التقرير: {report}.",
         "approve_blocked_state": "لا يمكن اعتماد {cr} في الحالة {state}.",
         "approve_blocked_needs": "لا يمكن اعتماد {cr}: ما زال {n} فحص بحاجة إلى بيانات NEEDS DATA.",
         "report_rejected": "{cr}: فشل التحقق من أرقام التقرير ({bad})؛ لم يتم الاعتماد. تم تسجيل الخطأ.",
@@ -121,24 +169,52 @@ T: dict[str, dict[str, str]] = {
         "not_a_valve": "{target} هو {type} وليس صماماً.",
         "unsupported_kind": "نوع التغيير '{kind}' غير مدعوم بعد.",
         "confirmed": "تم تأكيد {cr} بواسطة {who}.",
-        "state": "{cr}: الحالة {state}.",
+        "state": "{cr}: {state}.",
+        "status_open_fields": "قيم باقية في البطاقة: {n}.",
+        "status_report": "التقرير: {report}.",
         "confirm_head_short": "{cr} - يرجى التأكيد",
         "area_short": "المنطقة المتأثرة: {n} عنصراً، معروضة في العرض ثلاثي الأبعاد.",
-        "conf_first": "عناصر قرئت بثقة منخفضة في هذه المنطقة ({n}): راجعها أولاً (راجع الآن)؛ تنتظر الفحوصات حتى يتم تأكيد أو تصحيح كل منها.",
-        "conf_gate": "{cr}: الفحوصات بانتظار المراجعة. {n} عنصر في المنطقة المتأثرة قرئ بثقة منخفضة ولم يؤكد بعد. افتح المراجعة، أكد أو صحح، ثم أكد الطلب مرة أخرى.",
+        "conf_first": "{n} أجزاء في هذا التغيير تحتاج تأكيداً أولاً (راجع الآن).",
+        "conf_gate": "{cr}: تنتظر الفحوصات تأكيد {n} أجزاء في هذا التغيير (راجع الآن).",
+        "conf_list": "أجزاء قرئت بثقة منخفضة (تؤكد في المراجعة):",
+        "values_needed": "{n} قيم مطلوبة لـ{check}.",
+        "values_needed_1": "قيمة واحدة مطلوبة لـ{check}.",
+        "values_needed_two": "قيمتان مطلوبتان لـ{check}.",
+        "values_needed_other": "{n} قيمة مطلوبة لـ{check}.",
+        "valves_confirmed": "أكد المهندس أن {n} صمامات مفترضة الفتح مفتوحة.",
+        "card_unknown_ids": "{ids} ليس في {card} (الحقول {have})؛ لم يقبل.",
+        "llm_failed_no_network": "تعذر الوصول إلى Claude (لا شبكة)؛ تمت الإجابة دون اتصال.",
+        "llm_failed_timeout": "لم يرد Claude في الوقت المحدد؛ تمت الإجابة دون اتصال.",
+        "llm_failed_rate_limit": "تم تجاوز حد الطلبات لـClaude الآن؛ تمت الإجابة دون اتصال.",
+        "llm_failed_bad_key": "رفض Claude مفتاح الواجهة؛ تمت الإجابة دون اتصال.",
+        "llm_failed_server_error": "حدث خطأ في خادم Claude؛ تمت الإجابة دون اتصال.",
+        "llm_failed_api_error": "فشل طلب Claude؛ تمت الإجابة دون اتصال.",
+        "details_formula": "المعادلة",
+        "details_inputs": "المدخلات",
+        "details_refs": "المراجع",
+        "details_missing": "بانتظار",
         "values_used": "القيم التي ستستخدم (للتغيير اكتب 'S1 = القيمة'):",
         "confirm_next_short": "التالي: 'confirm {cr}' أو 'أؤكد {cr}'، أو 'تصحيح: ...'.",
         "corrected_short": "{cr} - تم التصحيح: {what}.",
         "graph_lost": "بحث المخطط: إغلاق {valve} يترك {pumps} بلا مسار طرد.",
         "graph_kept": "بحث المخطط: كل المضخات تحتفظ بمسار طرد عند إغلاق {valve}.",
         "continues": "يستمر في مخطط آخر، لم يحلل: {sheets}.",
-        "next_card_quick": "التالي: بيانات الفحص السريع ({n} حقل) في البطاقة أدناه.",
-        "next_card_deep": "التالي: وجد الفحص السريع خطراً؛ البطاقة أدناه تطلب {n} حقل للفحوصات المعمقة.",
+        "next_card_quick": "البطاقة أدناه تطلب {n} قيمة للفحص السريع.",
+        "next_card_quick_one": "البطاقة أدناه تطلب قيمة واحدة للفحص السريع.",
+        "next_card_quick_two": "البطاقة أدناه تطلب قيمتين للفحص السريع.",
+        "next_card_quick_few": "البطاقة أدناه تطلب {n} قيم للفحص السريع.",
+        "next_card_deep": "وجد الفحص السريع خطراً؛ البطاقة أدناه تطلب {n} قيمة للفحوصات المعمّقة.",
+        "next_card_deep_one": "وجد الفحص السريع خطراً؛ البطاقة أدناه تطلب قيمة واحدة للفحوصات المعمّقة.",
+        "next_card_deep_two": "وجد الفحص السريع خطراً؛ البطاقة أدناه تطلب قيمتين للفحوصات المعمّقة.",
+        "next_card_deep_few": "وجد الفحص السريع خطراً؛ البطاقة أدناه تطلب {n} قيم للفحوصات المعمّقة.",
         "demo_hint": "عرض المخطط 7: 'load demo data' أو 'حمّل بيانات العرض' يملأ البطاقة بقيم توضيحية.",
         "demo_none": "لا توجد بيانات عرض لهذا المخطط.",
         "demo_no_card": "لا توجد بطاقة طلب بيانات مفتوحة.",
         "demo_loaded": "تم تحميل بيانات العرض: {n} قيمة توضيحية، معلمة كذلك في البطاقة والنتائج والتقرير، ولا تحفظ كبيانات للمصنع.",
-        "stored_changed": "تم تغيير {n} قيمة محفوظة (المصدر: المهندس).",
+        "stored_changed": "تم، غيّرتُ {n} قيمة محفوظة (المصدر: المهندس).",
+        "stored_changed_one": "تم، غيّرتُ قيمة محفوظة واحدة (المصدر: المهندس).",
+        "stored_changed_two": "تم، غيّرتُ قيمتين محفوظتين (المصدر: المهندس).",
+        "stored_changed_few": "تم، غيّرتُ {n} قيم محفوظة (المصدر: المهندس).",
         "stored_errors": "لم يتغير:",
         "stored_after_confirm": "{cr}: يمكن تغيير القيم المحفوظة قبل التأكيد فقط.",
         "items_head": "العناصر في المنطقة المتأثرة",
@@ -150,11 +226,43 @@ T: dict[str, dict[str, str]] = {
 }
 
 
+def _plural(lang: str, n: int) -> str:
+    """Plural form of a count: English one / other; Arabic one, two, few (3-10), other (11+)."""
+    if n == 0:
+        return "zero"
+    if n == 1:
+        return "one"
+    if lang == "ar":
+        return "two" if n == 2 else "few" if 3 <= n % 100 <= 10 else "other"
+    return "other"
+
+
 def t(lang: str, key: str, **kw: Any) -> str:
-    return T.get(lang, T["en"]).get(key, T["en"][key]).format(**kw)
+    table = T.get(lang, T["en"])
+    if kw.get("who") == "engineer":            # the default name reads as a role, not a user id
+        kw = {**kw, "who": "المهندس" if lang == "ar" else "the engineer"}
+    n = kw.get("n")
+    if isinstance(n, int) and not isinstance(n, bool):
+        form = _plural(lang, n)
+        if f"{key}_{form}" in table:
+            return table[f"{key}_{form}"].format(**kw)
+    return table.get(key, T["en"][key]).format(**kw)
+
+
+STATE_WORDS = {
+    "en": {"AWAITING_CONFIRMATION": "waiting for your confirmation", "AWAITING_DATA": "waiting for data on the card",
+           "CHECKED": "checked, waiting for your decision", "APPROVED": "approved", "REJECTED": "rejected"},
+    "ar": {"AWAITING_CONFIRMATION": "بانتظار تأكيدك", "AWAITING_DATA": "بانتظار بيانات البطاقة",
+           "CHECKED": "تم الفحص، بانتظار قرارك", "APPROVED": "معتمد", "REJECTED": "مرفوض"},
+}
 
 
 def change_text(words: dict, cls: str, lang: str) -> str:
+    if lang == "ar":     # Arabic phrases for the agent's English item words (tags and sizes unchanged)
+        from .labels import words_ar
+        w = {k: (words_ar(v) if isinstance(v, str) and k not in ("action", "valve", "type", "stated_from") else
+                 [words_ar(x) for x in v] if isinstance(v, list) and k in ("inline",) else v) for k, v in words.items()}
+        words = w
     a = words["action"]
     out: list[str] = []
     if a == "resize_line":
@@ -164,7 +272,7 @@ def change_text(words: dict, cls: str, lang: str) -> str:
             out.append(t(lang, "from_mismatch", stated=words["stated_from"], frm=words["from"]))
         out.append(t(lang, "pipes", n=words["n_pipes"]))
         if words["inline"]:
-            out.append(t(lang, "inline", items=", ".join(words["inline"])))
+            out.append(t(lang, "inline", items=("، " if lang == "ar" else ", ").join(words["inline"])))
         if words["instruments"]:
             out.append(t(lang, "insts", items=", ".join(words["instruments"])))
     elif a in ("close_valve", "open_valve"):
@@ -190,10 +298,20 @@ def area_text(area: dict, lang: str) -> str:
     return "\n".join(out)
 
 
-def results_table(results: list[dict]) -> str:
+def human_reason(reason: str, lang: str = "en") -> str:
+    """'missing input: flow, length' -> 'waiting for: flow rate, line length' (card labels, no internal names)."""
+    import re as _re
+    m = _re.match(r"^missing input:\s*(.+)$", reason or "")
+    if not m:
+        return reason
+    from .labels import field_name as fn
+    return t(lang, "details_missing") + ": " + ("، " if lang == "ar" else ", ").join(fn(k.strip(), lang) for k in m.group(1).split(","))
+
+
+def results_table(results: list[dict], lang: str = "en") -> str:
     rows = ["| id | check | item | verdict | reason |", "|---|---|---|---|---|"]
     for r in results:
-        rows.append(f"| {r['id']} | {r['name']} | {r['item']} | {r['verdict']} | {r['reason'].replace('|', '/')} |")
+        rows.append(f"| {r['id']} | {r['name']} | {r['item']} | {r['verdict']} | {human_reason(r['reason'], lang).replace('|', '/')} |")
     return "\n".join(rows)
 
 
@@ -314,3 +432,29 @@ def items_list(gi: Any, area: dict, lang: str) -> str:
     if cont:
         rows.append(cont)
     return "\n".join(rows)
+
+
+def check_details(rows: list[dict], lang: str) -> str:
+    """Details per check: formula, inputs with value and source, references; missing inputs by their card label
+    (never an internal input name)."""
+    from .labels import field_name as fn
+    out: list[str] = []
+    for r in rows:
+        out.append(f"{r['id']} {r['name']} ({r['item']}): {r['verdict']} - {human_reason(r['reason'], lang)}")
+        if r.get("formula"):
+            out.append(f"  {t(lang, 'details_formula')}: {r['formula']}")
+        ins = []
+        for v in r.get("inputs") or []:
+            if isinstance(v, dict) and v.get("value") is not None:
+                u = v.get("unit") or ""
+                src = v.get("source") or ""
+                ins.append(f"{v.get('item', '')} {fn(str(v.get('field', '')), lang)} = {v['value']}"
+                           f"{' ' + u if u and u != '-' else ''}" + (f" ({src})" if src else ""))
+        if ins:
+            out.append(f"  {t(lang, 'details_inputs')}: " + "; ".join(ins))
+        if r.get("missing") and not str(r.get("reason", "")).startswith("missing input"):
+            out.append(f"  {t(lang, 'details_missing')}: " + ", ".join(fn(k, lang) for k in r["missing"]))
+        if r.get("references"):
+            refs = r["references"] if isinstance(r["references"], list) else [r["references"]]
+            out.append(f"  {t(lang, 'details_refs')}: " + "; ".join(str(x) for x in refs))
+    return "\n".join(out)

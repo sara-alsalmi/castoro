@@ -16,10 +16,13 @@ from typing import Any, Optional
 import jsonschema
 import yaml
 
-from ..llm.base import LLMClient
+from ..llm.base import LLMCallFailed, LLMClient
 from ..llm.tools_schema import SYSTEM_PROMPT, TOOLS
 from . import affected as aff
 from . import render
+from . import short
+from . import metering
+from .guard import invented_numbers
 from .card import answer_ops, build_card, now, open_fields, validate_answer, validate_card
 from .checks import NOT_RUN, Ctx, Values, evaluate, plan_quick, _Ids, source_text
 from .confidence import low_confidence
@@ -41,14 +44,23 @@ REPO = Path(__file__).resolve().parents[2]
 OPEN_STATES = {"AWAITING_CONFIRMATION", "AWAITING_DATA", "CHECKED"}
 DEMO_FILE = REPO / "agent" / "examples" / "demo_values.yaml"
 DEMO_METHOD = "demo data (illustrative)"
+ASME_SIZES = REPO / "simulation" / "data" / "asme_sizes.json"
+LLM_FAIL_KINDS = ("no_network", "timeout", "rate_limit", "bad_key", "server_error", "api_error")
 
 
-def is_demo_version(meta_path: Path) -> bool:
-    """Approved versions built on demo (illustrative) values are never used as a base."""
+def is_demo_version(meta_path: Path, _depth: int = 0) -> bool:
+    """Approved versions built on demo (illustrative) values are never used as a base, and neither is any
+    version applied on top of one (the demo change would carry over)."""
     if not meta_path.exists():
         return False
     m = json.loads(meta_path.read_text(encoding="utf-8"))
-    return bool(m.get("demo")) or "illustrative" in str(m.get("approved_by", ""))
+    if bool(m.get("demo")) or "illustrative" in str(m.get("approved_by", "")):
+        return True
+    base = str(m.get("applied_on") or "")
+    if "_v" in base and _depth < 50:                      # applied on an earlier version: check that one too
+        parent = meta_path.parent / Path(base.replace("\\", "/")).name
+        return is_demo_version(parent.with_suffix(".meta.json"), _depth + 1)
+    return False
 
 
 @dataclass
@@ -74,10 +86,25 @@ class CR:
     not_run: list[dict] = field(default_factory=list)
     stage: str = ""
     graph_search: str = ""
+    valves_open_confirmed: bool = False
+    unknown_fields: set = field(default_factory=set)              # (field, item ref) the engineer marked unknown
 
     @property
     def card(self) -> Optional[dict]:
         return self.cards[-1] if self.cards and self.cards[-1]["status"] == "open" else None
+
+
+# card answers that mean "I don't know this value" (the panel sends "unknown")
+UNKNOWN_WORDS = {"unknown", "?", "not known", "don't know", "dont know", "n/a", "غير معروف", "غير معروفة", "لا أعرف", "لا اعرف"}
+
+
+def _need_key(fld: str, ref: Any) -> tuple:
+    """Same key for a card field (item_ref dict) and a Need (ref tuple)."""
+    if isinstance(ref, dict):
+        ref = ("node", ref["id"]) if ref["kind"] == "node" else ("line", tuple(ref["edges"]))
+    elif ref[0] == "line":
+        ref = ("line", tuple(ref[1]))
+    return (fld, ref)
 
 
 @dataclass
@@ -88,6 +115,21 @@ class Reply:
     card: Optional[dict] = None
     data: dict = field(default_factory=dict)
     details: str = ""                           # long part (item list, bounds, loops): collapsed in the panel
+    extra: dict = field(default_factory=dict)   # structured short rows: checks, values, assumptions, ask
+
+    @property
+    def full(self) -> str:
+        """Text plus the structured rows as lines (CLI, logs, tests)."""
+        lines = [self.text]
+        if self.extra.get("values"):
+            lines += [short.value_line(r) for r in self.extra["values"]]
+        if self.extra.get("assumptions"):
+            lines += [f"- {a['text']} ('{a['action']}')" for a in self.extra["assumptions"]]
+        if self.extra.get("checks"):
+            lines += short.check_lines(self.extra["checks"])
+        if self.extra.get("hint"):
+            lines.append(self.extra["hint"])
+        return "\n".join(x for x in lines if x)
 
 
 class Orchestrator:
@@ -107,7 +149,8 @@ class Orchestrator:
         self.llm_messages: list[dict] = []
         self.pending_suggestion: Optional[ChangeIntent] = None
         self._last_engineer_text = ""
-        self._rendered: list[str] = []
+        self._det: Optional[Reply] = None          # deterministic reply produced by a tool in this Claude turn
+        self._tools_used: list[str] = []
         self._lang = "en"
         self.plant = PlantData.for_sheet(self.out, self.base_gi.sheet_id)
         demo = yaml.safe_load(DEMO_FILE.read_text(encoding="utf-8")) if DEMO_FILE.exists() else {}
@@ -123,6 +166,8 @@ class Orchestrator:
         if cr and p.kind != "change":
             cr.log.event("message", who, text=text)
             cr.lang = self._lang
+        if p.kind == "assume_ok":
+            return self.confirm_assumption(cr, who)
         if p.kind == "confirm":
             return self.confirm(cr, who, text)
         if p.kind == "approve":
@@ -145,7 +190,10 @@ class Orchestrator:
             it, self.pending_suggestion = self.pending_suggestion, None
             return self._reply_create(it, who, text)
         if self.llm is not None:
-            return self._llm_turn(text, who)
+            return self._llm_turn(text, who, p, cr)
+        return self._offline_turn(p, cr, who, text)
+
+    def _offline_turn(self, p: Parsed, cr: Optional[CR], who: str, text: str) -> Reply:
         if p.kind == "change" and p.intent:
             return self._reply_create(p.intent, who, text)
         if p.kind == "correction" and cr and p.intent:
@@ -237,12 +285,26 @@ class Orchestrator:
         card = cr.card
         by_id = {f["field_id"]: f for f in card["fields"]}
         accepted, refused = 0, 0
+        unknown: list[str] = []
+        skipped = 0
         msg_nums = set(re.findall(r"\d+(?:\.\d+)?", self._last_engineer_text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))))
         for a in answers:
             fld = by_id.get(a["field_id"])
             raw = str(a["value"])
             if fld is None:
                 refused += 1
+                unknown.append(str(a["field_id"]))
+                cr.log.event("answer_rejected", "agent", field_id=a["field_id"], raw=raw,
+                             reason=f"not a field of {card['card_id']}")
+                continue
+            if raw.strip().lower() in UNKNOWN_WORDS:
+                # the engineer does not know this value: never stored or used; its check stays NEEDS DATA
+                fld["answer"] = {"value": None, "unit": fld["unit"], "raw": raw, "at": now(), "source": "unknown (engineer)"}
+                fld["error"] = None
+                cr.unknown_fields.add(_need_key(fld["field"], fld["item_ref"]))
+                cr.log.event("answer_unknown", who or self.engineer, card_id=card["card_id"], field_id=fld["field_id"],
+                             item_tag=fld["item_tag"], field=fld["field"])
+                skipped += 1
                 continue
             if check_text and any(n not in msg_nums for n in re.findall(r"\d+(?:\.\d+)?", raw)):
                 fld["error"] = "value not found in the engineer's message"
@@ -283,7 +345,8 @@ class Orchestrator:
             accepted += 1
         validate_card(card)
         self._save_sandbox(cr)
-        out: dict[str, Any] = {"ok": True, "accepted": accepted, "refused": refused, "open": len(open_fields(card))}
+        out: dict[str, Any] = {"ok": True, "accepted": accepted, "refused": refused, "unknown": unknown,
+                               "skipped": skipped, "open": len(open_fields(card))}
         if not open_fields(card):
             card["status"] = "complete"
             cr.log.event("card", "agent", card_id=card["card_id"], status="complete")
@@ -321,14 +384,29 @@ class Orchestrator:
         low = self.low_confidence(cr)
         if low:
             cr.log.event("confidence_gate", "agent", items=low)
-            msg = render.t(cr.lang, "conf_gate", cr=cr.id, n=len(low)) + "\n" + \
-                "\n".join(f"- {render.conf_row(r)}" for r in low)
-            return Reply(msg, cr.id, cr.state, data={"low_confidence": low})
+            msg = render.t(cr.lang, "conf_gate", cr=cr.id, n=len({(r["kind"], r["id"]) for r in low}))
+            details = "\n".join(f"- {render.conf_row(r)}" for r in low)
+            return Reply(msg, cr.id, cr.state, data={"low_confidence": low}, details=details)
         cr.log.event("confirmation", who, text=text, diff_ops=len(cr.sandbox.ops), words=cr.plan.words,
                      values_used=cr.stored_list)
         res = self._run_pipeline(cr)
         head = render.t(cr.lang, "confirmed", cr=cr.id, who=who)
-        return Reply(head + "\n\n" + res["message"], cr.id, cr.state, cr.card, res, details=res.get("details", ""))
+        return Reply(head + "\n" + res["message"], cr.id, cr.state, cr.card, res, details=res.get("details", ""),
+                     extra=res["extra"])
+
+    def confirm_assumption(self, cr: Optional[CR], who: str) -> Reply:
+        """'valves open confirmed': the engineer states that the valves open by assumption are open."""
+        if cr is None:
+            return Reply(render.t(self._lang, "no_cr"))
+        if cr.state != "AWAITING_CONFIRMATION":
+            return Reply(render.t(cr.lang, "stored_after_confirm", cr=cr.id), cr.id, cr.state)
+        n = int(cr.area.get("assumed_open_valves") or 0)
+        cr.valves_open_confirmed = True
+        cr.log.event("assumption_confirmed", who, assumption="valves open by assumption are open", n=n)
+        out = self._confirmation_payload(cr)
+        head = render.t(cr.lang, "valves_confirmed", n=n)
+        body = out["message"].split("\n", 1)[1] if "\n" in out["message"] else out["message"]
+        return Reply(head + "\n" + body, cr.id, cr.state, data=out, details=out["details"], extra=out["extra"])
 
     def approve(self, cr: Optional[CR], who: str) -> Reply:
         if cr is None:
@@ -405,17 +483,28 @@ class Orchestrator:
         msg = [render.t(lang, "confirm_head_short", cr=cr.id),
                render.change_line(cr.plan.words, lang),
                render.t(lang, "area_short", n=cr.area["n_items"])]
+        w = cr.plan.words
+        if w.get("from_mismatch"):              # the stated size is not what the graph holds: say so up front
+            msg.insert(2, render.t(lang, "from_mismatch", stated=w["stated_from"], frm=w["from"]))
         if low:
-            msg += ["", render.t(lang, "conf_first", n=len(low))] + [f"- {render.conf_row(r)}" for r in low]
+            msg.append(render.t(lang, "conf_first", n=len({(r["kind"], r["id"]) for r in low})))
+        msg.append(render.t(lang, "confirm_next_short", cr=cr.id))
+        values = short.value_rows(cr.stored_list, lang)
+        parts = [render.change_text(cr.plan.words, cr.plan.classification, lang), "",
+                 render.area_text(cr.area, lang)]
+        if cr.valves_open_confirmed:
+            parts.append(render.t(lang, "valves_confirmed", n=cr.area.get("assumed_open_valves") or 0))
         if cr.stored_list:
-            msg += ["", render.t(lang, "values_used")] + [f"- {render.stored_row(x, lang)}" for x in cr.stored_list]
-        msg += ["", render.t(lang, "confirm_next_short", cr=cr.id)]
-        details = "\n".join([render.change_text(cr.plan.words, cr.plan.classification, lang), "",
-                              render.area_text(cr.area, lang), "", render.items_list(cr.sandbox.index, cr.area, lang)])
+            parts += ["", render.t(lang, "values_used")] + [f"- {render.stored_row(x, lang)}" for x in cr.stored_list]
+        if low:
+            parts += ["", render.t(lang, "conf_list")] + [f"- {render.conf_row(r)}" for r in low]
+        parts += ["", render.items_list(cr.sandbox.index, cr.area, lang)]
+        extra = {"values": values,
+                 "assumptions": short.assumption_rows(cr.area, cr.valves_open_confirmed, lang)}
         return {"ok": True, "cr_id": cr.id, "state": cr.state, "classification": cr.plan.classification,
                 "diff": cr.plan.ops, "words": cr.plan.words, "low_confidence": low, "values_used": cr.stored_list,
                 "area": {k: v for k, v in cr.area.items() if k not in ("nodes", "edges")}, "message": "\n".join(msg),
-                "details": details}
+                "details": "\n".join(parts), "extra": extra}
 
     def _resolver(self, cr: CR) -> Resolver:
         return Resolver(cr.sandbox.index, cr.base_index or self.base_gi, cr.plan, cr.intent, self.plant, cr.plant_answers)
@@ -459,6 +548,7 @@ class Orchestrator:
         self.plant.reload()
         ctx = self._ctx(cr)
         results, needs, stage = evaluate(ctx)
+        needs = [n for n in needs if _need_key(n.key, n.ref) not in cr.unknown_fields]   # not asked again
         cr.stage = stage
         for r in results:
             cr.log.event("tool_call", "agent", tool=r["tool"], check=r["id"], name=r["name"], item=r["item"],
@@ -471,32 +561,45 @@ class Orchestrator:
         cr.not_run = [r for r in shown if r["verdict"] == NOT_RUN]
         cr.log.event("verdict", "agent", verdicts={r["id"]: r["verdict"] for r in shown}, stage=stage)
         lang = cr.lang
-        parts = [render.t(lang, "results_head", cr=cr.id)]
+        # short reply: at most a few lines; one row per check (structured); everything else in Details
+        parts: list[str] = []
         cr.graph_search = render.graph_search(ctx, lang)
         if cr.graph_search:
             parts.append(cr.graph_search)
-        if cr.results:
-            parts.append(render.results_table(cr.results))
-        if cr.whatif:
-            parts += ["", render.t(lang, "whatif_head"), render.whatif_list(cr.whatif)]
-        cont = render.continues_text(cr.area, lang)
-        if cont:
-            parts += ["", cont]
+        card = None
         if needs:
             card = build_card(cr.id, len(cr.cards) + 1, needs, lang, stage)
             cr.cards.append(card)
             cr.state = "AWAITING_DATA"
             cr.log.event("card", "agent", card_id=card["card_id"], status="open", card=card)
-            parts += ["", render.t(lang, "next_card_quick" if stage == "quick" else "next_card_deep", n=len(needs))]
-            if self.demo is not None:
-                parts.append(render.t(lang, "demo_hint"))
+            if stage == "quick":
+                qn = short.QUICK_NAME.get(cr.intent.kind, ("check", "الفحص"))
+                parts.append(render.t(lang, "values_needed_1" if len(needs) == 1 else "values_needed", n=len(needs),
+                                      check=qn[1] if lang == "ar" else qn[0]))
+            else:
+                parts.append(short.deep_reason(results, len(needs), lang)
+                             or render.t(lang, "next_card_deep", n=len(needs)))
         else:
             cr.state = "CHECKED"
             fails = [r for r in cr.results if r["verdict"] == "FAIL"]
-            parts += ["", render.t(lang, "next_blocked_fail", cr=cr.id, n=len(fails)) if fails
-                      else render.t(lang, "next_approve", cr=cr.id)]
+            pending = [r for r in cr.results if r["verdict"] == "NEEDS DATA"]
+            parts.append(render.t(lang, "next_blocked_fail", cr=cr.id, n=len(fails)) if fails
+                         else render.t(lang, "checked_needs", cr=cr.id, n=len(pending)) if pending
+                         else render.t(lang, "next_approve", cr=cr.id))
+        shown_rows = cr.results + cr.whatif
+        # Details: full table, formulas, inputs and sources, what-if, other sheets, item list
+        det = [render.t(lang, "results_head", cr=cr.id)]
+        if shown_rows:
+            det.append(render.results_table(shown_rows, lang))
+            det += ["", render.check_details(shown_rows, lang)]
+        cont = render.continues_text(cr.area, lang)
+        if cont:
+            det += ["", cont]
+        det += ["", render.items_list(cr.sandbox.index, cr.area, lang)]
+        hint = render.t(lang, "demo_hint") if card is not None and self.demo is not None else ""
+        extra = {"checks": short.check_rows(shown_rows, lang, card, bool(cr.unknown_fields)), "hint": hint}
         return {"state": cr.state, "results": cr.results, "what_if": cr.whatif, "card": cr.card, "stage": stage,
-                "message": "\n".join(parts), "details": render.items_list(cr.sandbox.index, cr.area, lang)}
+                "message": "\n".join(parts), "details": "\n".join(det), "extra": extra}
 
     def _write_report(self, cr: CR, decision: dict, version: Optional[Path]) -> tuple[bool, Path, list[str]]:
         gi = self.base_gi
@@ -504,16 +607,23 @@ class Orchestrator:
         d = {
             "cr_id": cr.id, "sheet": gi.sheet_id, "base_graph": cr.base_src or self._rel(self.graph_path),
             "classification": cr.plan.classification, "created": cr.created,
-            "change_text": render.change_text(cr.plan.words, cr.plan.classification, "en"),
+            "change_text": render.change_text(cr.plan.words, cr.plan.classification, cr.lang),
             "n_ops": len(cr.sandbox.ops), "area": cr.area, "items": items, "checks": cr.results, "whatif": cr.whatif,
             "answers": cr.answers, "decision": decision, "version": self._rel(version) if version else None,
             "kind": cr.intent.kind, "loops": cr.area.get("control_loops", []),
-            "pssr": pssr(cr.intent.kind, cr.results, cr.whatif, cr.area.get("control_loops", []), cr.id),
+            "pssr": pssr(cr.intent.kind, cr.results, cr.whatif, cr.area.get("control_loops", []), cr.id, cr.lang),
+            "lang": cr.lang, "report_path": self._rel(self.reports_dir / f"{cr.id}.md"),
+            # the surge note on closing a valve applies only to a valve with an actuator (fail position check ran)
+            "actuated": any(r["name"].startswith("Fail position") and r["verdict"] != "NOT RUN" for r in cr.results),
             "demo": cr.demo_used, "not_run": cr.not_run, "graph_search": cr.graph_search,
             "continues": cr.area.get("continues", []), "values_used": cr.stored_list,
+            "unknowns": [{"item_tag": f["item_tag"], "field": f["field"], "unit": f["unit"], "card_id": c["card_id"],
+                          "ts": f["answer"]["at"]} for c in cr.cards for f in c["fields"]
+                         if (f.get("answer") or {}).get("source") == "unknown (engineer)"],
         }
         text = build_report(d)
-        idents = [cr.id, "RFC 6902", gi.sheet_id, d["base_graph"], self._rel(self.graph_path), d["version"] or ""]
+        idents = [cr.id, "RFC 6902", "MOC", "P&ID", "PSSR", gi.sheet_id, d["base_graph"], self._rel(self.graph_path),
+                  d["version"] or "", d["report_path"]]
         idents += [gi.label(n) for n in gi.nodes] + list(gi.nodes) + list(gi.edges)
         idents += [c["card_id"] for c in cr.cards]
         idents += [e["line_no"]["value"] for e in self.base["edges"] if e["line_no"].get("value")]
@@ -587,7 +697,7 @@ class Orchestrator:
         head = render.t(cr.lang, "stored_changed", n=len(done)) + ("\n" + "\n".join(done) if done else "")
         if errs:
             head += "\n" + render.t(cr.lang, "stored_errors") + " " + "; ".join(errs)
-        return Reply(head + "\n\n" + out["message"], cr.id, cr.state, data=out, details=out["details"])
+        return Reply(head + "\n" + out["message"], cr.id, cr.state, data=out, details=out["details"], extra=out["extra"])
 
     def load_demo(self, cr: Optional[CR]) -> Reply:
         """Fill the open card with the illustrative demo values of this sheet (labelled everywhere)."""
@@ -607,8 +717,8 @@ class Orchestrator:
         lang = cr.lang
         head = render.t(lang, "demo_loaded", n=out["accepted"])
         if "pipeline" in out:
-            return Reply(head + "\n\n" + out["pipeline"]["message"], cr.id, cr.state, cr.card, out,
-                         details=out["pipeline"].get("details", ""))
+            return Reply(head + "\n" + out["pipeline"]["message"], cr.id, cr.state, cr.card, out,
+                         details=out["pipeline"].get("details", ""), extra=out["pipeline"]["extra"])
         return Reply(head + "\n" + render.t(lang, "card_left", n=out["open"], card=card["card_id"]), cr.id, cr.state,
                      card, out)
 
@@ -681,8 +791,19 @@ class Orchestrator:
     def _status_text(self, cr: Optional[CR]) -> str:
         if cr is None:
             return render.t(self._lang, "no_cr")
-        s = self.tool_get_status(cr.id)
-        return render.t(cr.lang, "state", cr=cr.id, state=cr.state) + "\n" + json.dumps(s, ensure_ascii=False)
+        lang = self._lang
+        states = render.STATE_WORDS[lang]
+        lines = [render.t(lang, "state", cr=cr.id, state=states.get(cr.state, cr.state.replace("_", " ").lower()))]
+        rows = cr.results + cr.whatif
+        if rows:
+            vl = short.VERDICT[lang]
+            lines += [f"- {short.check_name(r['name'], lang)}: {vl[r['verdict']]}" for r in rows]
+        if cr.card and open_fields(cr.card):
+            lines.append(render.t(lang, "status_open_fields", n=len(open_fields(cr.card))))
+        report = self.reports_dir / f"{cr.id}.md"
+        if cr.state in ("APPROVED", "REJECTED") and report.is_file():
+            lines.append(render.t(lang, "status_report", report=self._rel(report)))
+        return "\n".join(lines)
 
     # ---------------------------------------------------------------- reply helpers (offline)
     def _reply_create(self, it: ChangeIntent, who: str, text: str) -> Reply:
@@ -695,9 +816,26 @@ class Orchestrator:
             return Reply(render.t(self._lang, "not_understood"))
         out = self.tool_create_change_request(it.kind, it.target, it.side, it.from_nps, it.to_nps, it.same_attributes,
                                               text, who)
+        return self._create_reply(out, text)
+
+    def _create_reply(self, out: dict, text: str) -> Reply:
         if not out["ok"]:
-            return Reply(out["message"])
-        return Reply(out["message"], out["cr_id"], out["state"], data=out, details=out.get("details", ""))
+            return Reply(out["message"], extra=self._ask_extra(out.get("problem") or {}, text))
+        return Reply(out["message"], out["cr_id"], out["state"], data=out, details=out.get("details", ""),
+                     extra=out.get("extra", {}))
+
+    def _ask_extra(self, prob: dict, text: str) -> dict:
+        """A missing value in the request (the new size): ask for it in a small card, never assume it."""
+        if prob.get("key") != "need_new_size":
+            return {}
+        try:
+            sizes = json.loads(ASME_SIZES.read_text(encoding="utf-8"))["nps_list"]
+        except (OSError, KeyError, ValueError):
+            sizes = []
+        en = self._lang != "ar"
+        return {"ask": {"field": "to_nps", "label": "New size" if en else "القطر الجديد", "unit": "in",
+                        "choices": [str(x) for x in sizes], "source": "ASME B36.10M NPS list",
+                        "resend": text.strip(), "suffix": " to {v} in" if en else " إلى {v} إنش"}}
 
     def _reply_correct(self, cr: CR, it: ChangeIntent, who: str, text: str) -> Reply:
         if it.target.startswith("?"):
@@ -705,7 +843,8 @@ class Orchestrator:
         out = self.tool_correct_change_request(cr.id, who, kind=it.kind or None, target=it.target or None,
                                                side=it.side, from_nps=it.from_nps, to_nps=it.to_nps,
                                                same_attributes=it.same_attributes or None)
-        return Reply(out["message"], cr.id, cr.state, data=out, details=out.get("details", ""))
+        return Reply(out["message"], cr.id, cr.state, data=out, details=out.get("details", ""),
+                     extra=out.get("extra", {}) if out.get("ok", True) else {})
 
     def _reply_record(self, cr: Optional[CR], answers: list[dict], who: str, check_text: bool) -> Reply:
         if cr is None or cr.card is None:
@@ -713,15 +852,24 @@ class Orchestrator:
                          cr.id if cr else None, cr.state if cr else None)
         card = cr.card
         out = self.tool_record_engineer_answers(cr.id, answers, who, check_text=check_text)
+        return self._record_reply(cr, card, out)
+
+    def _record_reply(self, cr: CR, card: dict, out: dict) -> Reply:
         lang = cr.lang
+        heads = [render.t(lang, "answers_ok", cr=cr.id, n=out["accepted"])] if out["accepted"] or not out.get("skipped") else []
+        if out.get("skipped"):
+            heads.append(render.t(lang, "unknown_kept", n=out["skipped"]))
         if "pipeline" in out:
-            head = render.t(lang, "answers_ok", cr=cr.id, n=out["accepted"])
-            return Reply(head + "\n\n" + out["pipeline"]["message"], cr.id, cr.state, cr.card, out,
-                         details=out["pipeline"].get("details", ""))
-        parts = [render.t(lang, "answers_ok", cr=cr.id, n=out["accepted"])]
-        if out["refused"]:
-            bad = [f["field_id"] for f in card["fields"] if f.get("error")]
-            parts.append(render.t(lang, "card_errors", n=out["refused"], ids=", ".join(bad)))
+            return Reply("\n".join(heads + [out["pipeline"]["message"]]), cr.id, cr.state, cr.card, out,
+                         details=out["pipeline"].get("details", ""), extra=out["pipeline"]["extra"])
+        parts = heads
+        if out.get("unknown"):
+            ids = [f["field_id"] for f in card["fields"]]
+            parts.append(render.t(lang, "card_unknown_ids", ids=", ".join(out["unknown"]), card=card["card_id"],
+                                  have=f"{ids[0]}-{ids[-1]}" if len(ids) > 1 else ids[0]))
+        bad = [f["field_id"] for f in card["fields"] if f.get("error")]
+        if bad:
+            parts.append(render.t(lang, "card_errors", n=len(bad), ids=", ".join(bad)))
         parts.append(render.t(lang, "card_left", n=out["open"], card=card["card_id"]))
         return Reply("\n".join(parts), cr.id, cr.state, card, out)
 
@@ -744,12 +892,11 @@ class Orchestrator:
             elif name == "ask_missing_data":
                 out = self.tool_ask_missing_data(args["cr_id"])
             elif name == "record_engineer_answers":
-                out = self.tool_record_engineer_answers(args["cr_id"], args["answers"], who, check_text=True)
                 cr = self.crs.get(args["cr_id"])
-                if cr is not None and "pipeline" in out:
-                    self._rendered.append(out["pipeline"]["message"])
-                elif cr is not None and cr.card is not None:
-                    self._rendered.append(render.card_form(cr.card, cr.lang))
+                card = cr.card if cr is not None else None
+                out = self.tool_record_engineer_answers(args["cr_id"], args["answers"], who, check_text=True)
+                if cr is not None and card is not None and out.get("ok"):
+                    self._det = self._record_reply(cr, card, out)
             elif name == "run_checks":
                 out = self.tool_run_checks(args["cr_id"])
             elif name == "run_what_if":
@@ -758,34 +905,93 @@ class Orchestrator:
                 out = self.tool_get_status(args.get("cr_id"))
         except KeyError as exc:
             return {"error": f"unknown change request {exc}"}
-        if name in ("create_change_request", "correct_change_request") and out.get("message"):
-            self._rendered.append(out["message"])
+        if name == "create_change_request":
+            self._det = self._create_reply(out, self._last_engineer_text)
+        elif name == "correct_change_request":
+            cr = self.crs.get(args.get("cr_id", ""))
+            self._det = Reply(out["message"], cr.id if cr else None, cr.state if cr else None, data=out,
+                              details=out.get("details", ""), extra=out.get("extra", {}) if out.get("ok") else {})
+        self._tools_used.append(name)
         return out
 
-    def _llm_turn(self, text: str, who: str) -> Reply:
+    def _trim_history(self, keep: int = 40) -> None:
+        """Keep the Claude conversation bounded: drop the oldest turns, always starting at an engineer message
+        (never at a tool result, which needs its tool call before it)."""
+        if len(self.llm_messages) <= keep:
+            return
+        msgs = self.llm_messages[-keep:]
+        while msgs and not (msgs[0]["role"] == "user" and any(
+                isinstance(b, dict) and b.get("type") == "text" for b in msgs[0]["content"])):
+            msgs = msgs[1:]
+        self.llm_messages[:] = msgs
+
+    def _llm_turn(self, text: str, who: str, p: Parsed, cr: Optional[CR]) -> Reply:
+        """Claude routes the message to the tools and may phrase a short answer. The visible reply is the
+        deterministic one whenever a tool produced it; Claude's own text is shown only when every number in it
+        comes from a tool result or the engineer's message. API failure: one line, then the offline answer."""
         assert self.llm is not None
         st = self.tool_get_status()
         ctx = f"[context: sheet {self.base_gi.sheet_id}; latest CR: {json.dumps(st, ensure_ascii=False)}]"
+        self._trim_history()
+        n_before = len(self.llm_messages)
         self.llm_messages.append({"role": "user", "content": [{"type": "text", "text": text},
                                                                {"type": "text", "text": ctx}]})
-        self._rendered = []
+        self._det, self._tools_used = None, []
+        # numbers Claude may show: the engineer's messages, tool results (this turn and earlier), the drawing's
+        # tags. Never Claude's own earlier text.
+        sources = [text, ctx, " ".join(t for t, _ in self.base_gi.tags())]
+        for m in self.llm_messages:
+            if m["role"] == "user" and isinstance(m["content"], list):
+                sources += [str(b.get("text") or b.get("content") or "") for b in m["content"] if isinstance(b, dict)]
+        meter = metering.Meter(self.base_gi.sheet_id, self._lang, getattr(getattr(self.llm, "settings", None), "model", ""))
         final_text = ""
-        for _ in range(8):
-            turn = self.llm.respond(SYSTEM_PROMPT, self.llm_messages, TOOLS)
-            self.llm_messages.append({"role": "assistant", "content": turn.assistant_content or [{"type": "text", "text": turn.text or "."}]})
-            final_text = turn.text or final_text
-            if not turn.tool_calls:
-                break
-            results = []
-            for tc in turn.tool_calls:
-                out = self._execute_tool(tc.name, tc.input, who)
-                results.append({"type": "tool_result", "tool_use_id": tc.id,
-                                "content": json.dumps(out, ensure_ascii=False, default=str)[:20000],
-                                **({"is_error": True} if "error" in out else {})})
-            self.llm_messages.append({"role": "user", "content": results})
-        cr = self._cr(None)
-        if cr is not None:
-            cr.log.event("agent_message", "agent", text=final_text)
-        body = "\n\n".join([x for x in [final_text.strip()] + self._rendered if x])
-        return Reply(body or render.t(self._lang, "not_understood"), cr.id if cr else None, cr.state if cr else None,
-                     cr.card if cr else None)
+        try:
+            for _ in range(8):
+                turn = self.llm.respond(SYSTEM_PROMPT, self.llm_messages, TOOLS)
+                meter.add(turn.usage, turn.model)
+                self.llm_messages.append({"role": "assistant",
+                                          "content": turn.assistant_content or [{"type": "text", "text": turn.text or "."}]})
+                final_text = turn.text or final_text
+                if not turn.tool_calls:
+                    break
+                results = []
+                for tc in turn.tool_calls:
+                    out = self._execute_tool(tc.name, tc.input, who)
+                    dumped = json.dumps(out, ensure_ascii=False, default=str)
+                    sources.append(dumped)
+                    results.append({"type": "tool_result", "tool_use_id": tc.id, "content": dumped[:20000],
+                                    **({"is_error": True} if "error" in out else {})})
+                self.llm_messages.append({"role": "user", "content": results})
+        except LLMCallFailed as exc:
+            meter.error = exc.kind
+            del self.llm_messages[n_before:]              # keep the conversation valid for the next turn
+            note = render.t(self._lang, "llm_failed_" + (exc.kind if exc.kind in LLM_FAIL_KINDS else "api_error"))
+            r = self._det or self._offline_turn(p, cr, who, text)
+            r.text = note + "\n" + r.text
+            meter.record(self.logs_dir / "metering.jsonl", r.cr_id, self._tools_used, "offline")
+            return r
+        cur = self._cr(None)
+        if cur is not None and final_text:
+            cur.log.event("agent_message", "agent", text=final_text)
+        it = p.intent if p.kind == "change" else None
+        if self._det is None and it is not None and it.kind == "resize_line" and it.to_nps is None \
+                and it.target and not it.target.startswith("?"):
+            # a resize with no new size: the size card asks for it (Claude's question has no card)
+            self._det = self._offline_turn(p, cr, who, text)
+        if self._det is not None:
+            shown = "deterministic"
+            r = self._det
+        else:
+            bad = invented_numbers(final_text, sources)
+            lines = [x for x in final_text.strip().splitlines() if x.strip()]
+            if final_text.strip() and not bad and len(lines) <= 5:
+                shown = "claude"
+                r = Reply("\n".join(lines), cur.id if cur else None, cur.state if cur else None)
+            else:
+                shown = "guarded" if bad else "offline"
+                if bad:
+                    log.info("Claude text not shown: numbers not in tool results or message (%d)", len(bad))
+                r = self._offline_turn(p, cr, who, text)
+        meter.record(self.logs_dir / "metering.jsonl", r.cr_id, self._tools_used, shown)
+        r.data = {**r.data, "llm": {"shown": shown, "api_calls": meter.calls}}
+        return r

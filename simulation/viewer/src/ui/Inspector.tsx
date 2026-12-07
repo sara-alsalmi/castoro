@@ -4,6 +4,7 @@ import type { GEdge, GNode, Graph, Prop } from "../data/types";
 import { useMemo } from "react";
 import { connected, directConnections, human, subtypeLabel, nameIndex, nodeTitle, shownReviewReasons, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
+import { partTitle, pct, reviewParts, reviewRows } from "./confidence";
 
 export function Badge({ src }: { src?: string }) {
   if (!src) return null;
@@ -170,6 +171,8 @@ function EdgeInspector({ g, e, names }: { g: Graph; e: GEdge; names: Map<string,
 }
 
 export function SheetSummary({ g }: { g: Graph }) {
+  const th = useApp((s) => s.thresholds);
+  const parts = useMemo(() => reviewParts(reviewRows(g, th)), [g, th]);
   const counts = new Map<string, number>();
   for (const n of g.nodes) counts.set(n.type, (counts.get(n.type) ?? 0) + 1);
   return (
@@ -179,6 +182,12 @@ export function SheetSummary({ g }: { g: Graph }) {
         <Row k="Pipes">{g.edges.filter((e) => e.kind === "pipe").length}</Row>
         <Row k="Signal lines">{g.edges.filter((e) => e.kind === "signal").length}</Row>
       </div>
+      {parts.length > 0 && (
+        <div className="card">
+          <h4>Reading confidence <span className="cnt">{parts.length} to confirm</span></h4>
+          {parts.map((p) => <Row key={p.key} k={partTitle(g, p)}>{pct(p.confidence)}</Row>)}
+        </div>
+      )}
       <div className="card">
         <h4>Assumptions <span className="cnt">{g.assumptions.length}</span></h4>
         {g.assumptions.map((a) => <Row key={a.key} k={human(a.key)} src={a.source}>{fmt(a.value)}{a.unit ? ` ${a.unit}` : ""}</Row>)}
@@ -191,9 +200,10 @@ export function Inspector() {
   const graph = useApp((s) => s.graph);
   const selected = useApp((s) => s.selected);
   const select = useApp((s) => s.select);
+  const reviewing = useApp((s) => s.reviewOpen);          // Properties stay closed while the Review card is open
   const names = useMemo(() => (graph ? nameIndex(graph) : new Map<string, NameInfo>()), [graph]);
-  const node = selected?.kind === "node" ? graph?.nodes.find((n) => n.id === selected.id) : undefined;
-  const edge = selected?.kind === "edge" ? graph?.edges.find((e) => e.id === selected.id) : undefined;
+  const node = !reviewing && selected?.kind === "node" ? graph?.nodes.find((n) => n.id === selected.id) : undefined;
+  const edge = !reviewing && selected?.kind === "edge" ? graph?.edges.find((e) => e.id === selected.id) : undefined;
   return (
     <aside className={`props${node || edge ? " open" : ""}`} aria-hidden={!(node || edge)}>
       {graph && (node || edge) && (

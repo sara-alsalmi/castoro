@@ -211,3 +211,97 @@ def test_chat_on_fixture_lists_low_confidence_first(base):
     _, r = _post(f"{base}/chat", {"sheet_id": FIX, "message": "Close MOV 2111"})
     assert r["low_confidence"] and r["low_confidence"][0]["confidence"] <= r["low_confidence"][-1]["confidence"]
     assert r["demo_available"] is False
+
+
+# ---------------------------------------------------------------- voice: transcription endpoint (no network)
+
+SAMPLE = Path(__file__).parent / "fixtures" / "voice_sample.wav"
+
+
+@pytest.fixture()
+def voice_base(tmp_path: Path) -> Iterator[str]:
+    service = AgentService(tmp_path, load_settings(None, environ={}), offline=True, graphs_dir=GRAPHS,
+                           fake_stt="close mov twenty-one eleven")
+    srv = make_server(service, port=0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{srv.server_address[1]}/api/agent"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def _post_audio(url: str, data: bytes, ctype: str = "audio/wav") -> tuple[int, Any]:
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": ctype}, method="POST")
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_transcribe_sample_file_normalises_and_never_sends(voice_base):
+    code, h = _get(f"{voice_base}/health")
+    assert h["stt"] == "fake"
+    code, body = _post_audio(f"{voice_base}/transcribe?sheet_id={SHEET}&lang=en", SAMPLE.read_bytes())
+    assert code == 200, body
+    assert body["raw"] == "close mov twenty-one eleven" and body["text"] == "close MOV 2111"
+    assert body["unknown"] == [] and body["backend"] == "fake"
+    code, st = _post(f"{voice_base}/chat", {"sheet_id": SHEET, "message": "status"})
+    assert st["cr_id"] is None                                # transcription alone creates nothing
+
+
+def test_transcribe_rejects_non_audio_and_reports_no_backend(base, voice_base):
+    code, body = _post_audio(f"{voice_base}/transcribe?sheet_id={SHEET}", b"hello there", "audio/wav")
+    assert code == 400
+    code, body = _post_audio(f"{base}/transcribe?sheet_id={SHEET}", SAMPLE.read_bytes())
+    assert code == 503 and body["backend"] == "none"         # the viewer then uses browser speech recognition
+    code, h = _get(f"{base}/health")
+    assert h["stt"] == "none"
+
+
+def test_normalize_endpoint_flags_unknown_tags(base):
+    code, body = _post(f"{base}/normalize", {"sheet_id": SHEET, "text": "اغلق MOV ألفين ومية وإحدى عشر"})
+    assert code == 200 and body["text"] == "اغلق MOV 2111" and body["unknown"] == []
+    code, body = _post(f"{base}/normalize", {"sheet_id": SHEET, "text": "close MOV 2112"})
+    assert body["unknown"] == [{"token": "MOV 2112", "suggestions": ["MOV 2111"]}]
+
+
+def test_chat_returns_short_rows(base):
+    code, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "Reduce the discharge line of ACW-PU-211A from 6 in to 4 in"})
+    assert code == 200 and r["extra"]["values"] and r["extra"]["assumptions"]
+    _post(f"{base}/chat", {"sheet_id": SHEET, "message": "reject " + r["cr_id"]})
+
+
+@pytest.mark.parametrize("cr", ["../secrets", "CR-001.md", "CR-1/../x", "", "cr-001"])
+def test_report_endpoint_refuses_anything_but_a_cr_id(base, cr: str):
+    assert _get(f"{base}/report?cr={cr}")[0] == 404
+
+
+def test_report_endpoint_serves_the_rejected_cr_report(base):
+    _post(f"{base}/chat", {"sheet_id": SHEET, "message": "Close MOV 2111"})
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "reject CR-001"})
+    assert "rejected by the engineer" in r["text"]
+    code, body = _get(f"{base}/report?cr=CR-001")
+    assert code == 200 and body["cr"] == "CR-001" and body["text"].startswith("# CR-001")
+
+
+def test_chat_sends_the_change_area_for_the_3d_twin(base):
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "Close MOV 2111"})
+    a = r["area"]
+    assert a and a["changed_nodes"] and set(a["changed_nodes"]) <= set(a["nodes"]) and a["edges"]
+    assert r["graph_updated"] is False
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "reject CR-001"})
+    assert r["area"] is None and r["graph_updated"] is False
+
+
+def test_approval_tells_the_twin_to_load_the_new_version(base):
+    _, before = _get(f"{base}/graph?sheet_id={SHEET}")
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message":
+                 "Replace MOV 2111 like for like, same type, size, pressure class, materials and fail position"})
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": f"confirm {r['cr_id']}"})
+    assert r["state"] == "CHECKED", r["text"]
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": f"approve {r['cr_id']}"})
+    assert r["state"] == "APPROVED" and r["graph_updated"] is True and r["area"] is None
+    _, after = _get(f"{base}/graph?sheet_id={SHEET}")
+    assert after["version"] != before["version"]

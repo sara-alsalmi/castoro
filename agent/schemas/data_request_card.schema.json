@@ -262,9 +262,10 @@
                   "source": {
                     "enum": [
                       "engineer",
-                      "demo (illustrative)"
+                      "demo (illustrative)",
+                      "unknown (engineer)"
                     ],
-                    "description": "demo (illustrative) = filled by 'Load demo data'; never stored as plant data"
+                    "description": "demo (illustrative) = filled by 'Load demo data'; never stored as plant data. unknown (engineer) = the engineer does not know the value: value is null, never stored or used, the check stays NEEDS DATA"
                   }
                 }
               }

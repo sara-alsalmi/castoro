@@ -102,7 +102,7 @@ def run(args: argparse.Namespace, input_fn: Callable[[str], str] = input,
     if args.demo:
         for msg in demo_messages(Path(args.demo_file) if args.demo_file else DEMO_FILE):
             print_fn("\n> " + msg.replace("\n", "\n  "))
-            print_fn(o.handle(msg).text)
+            print_fn(o.handle(msg).full)
         return 0
 
     speech = None
@@ -131,7 +131,7 @@ def run(args: argparse.Namespace, input_fn: Callable[[str], str] = input,
                 vr = voice_turn(speech, o.base_gi, input_fn, print_fn, o._lang)
                 if vr is None:
                     continue
-                print_fn(o.handle_speech(vr.raw, vr.normalized, vr.confirmed, backend=speech.name).text)
+                print_fn(o.handle_speech(vr.raw, vr.normalized, vr.confirmed, backend=speech.name).full)
                 continue
             msg: Optional[str] = first
         else:
@@ -140,7 +140,7 @@ def run(args: argparse.Namespace, input_fn: Callable[[str], str] = input,
             break
         if not msg.strip():
             continue
-        print_fn(o.handle(msg).text)
+        print_fn(o.handle(msg).full)
     return 0
 
 

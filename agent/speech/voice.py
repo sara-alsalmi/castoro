@@ -55,8 +55,12 @@ def check_tags(text: str, gi: GraphIndex) -> tuple[str, list[TagIssue], list[tup
     """Return (text with exact-after-normalisation tags spelled as on the drawing, fuzzy issues, replacements)."""
     issues: list[TagIssue] = []
     replaced: list[tuple[str, str]] = []
+    text = re.sub(r"\b(\d{3,})\s([A-Z])\b", r"\1\2", text)     # e.g. spoken 'XX 123 A' -> 'XX 123A'
     for m in TAG_LIKE.finditer(text):
         words = m.group(0).split()
+        flag = list(words)
+        while len(flag) > 1 and not flag[0].isupper():     # 'close XYZ 9999' -> 'XYZ 9999'
+            flag = flag[1:]
         fuzzy: Optional[TagIssue] = None
         for i in range(len(words)):
             sub = " ".join(words[i:])
@@ -71,6 +75,8 @@ def check_tags(text: str, gi: GraphIndex) -> tuple[str, list[TagIssue], list[tup
                 fuzzy = TagIssue(sub, [t for t, _ in r.suggestions])
         if fuzzy is not None:
             issues.append(fuzzy)
+        elif flag[0].isupper() and not any(gi.find(" ".join(words[i:])).exact for i in range(len(words))):
+            issues.append(TagIssue(" ".join(flag), []))      # tag-like, not on the drawing: flagged, never guessed
     for old, new in replaced:
         text = text.replace(old, new, 1)
     return text, issues, replaced
@@ -88,6 +94,8 @@ def voice_turn(speech: SpeechInput, gi: GraphIndex, input_fn: Callable[[str], st
     text, issues, replaced = check_tags(normalized, gi)
     print_fn(p["heard"].format(raw=raw))
     for iss in issues:
+        if not iss.suggestions:
+            continue
         ans = input_fn(p["fix"].format(tok=iss.token, sugg=iss.suggestions[0])).strip().lower()
         if ans in ("y", "yes", "نعم"):
             text = text.replace(iss.token, iss.suggestions[0], 1)

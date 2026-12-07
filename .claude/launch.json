@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "simulation/viewer", "run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "takween-agent-fake-stt",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "agent.server", "--port", "8765", "--fake-stt", "reduce the discharge line of ACW PU 211 A from six inch to four inch"],
+      "port": 8765
     }
   ]
 }
