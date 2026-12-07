@@ -1,0 +1,70 @@
+# Deep-check triggers of the MOC agent (agent/core/triggers.py reads this file).
+#
+# A quick check runs for every change with the minimum data. A deep check runs only when its trigger
+# below fires; otherwise the result shows NOT RUN with the reason (never PASS). NOT RUN does not block
+# approval; NEEDS DATA and FAIL do. The LLM never decides a trigger.
+#
+# STATUS: thresholds to be reviewed with a process engineer before use on a real plant.
+
+pump_operating_point:
+  # Run the pump operating-point check after a line resize when the line friction loss at the design
+  # flow rises by more than this share of the old loss (new loss > old loss * (1 + pct/100)) ...
+  line_loss_increase_pct: 20
+  # ... or when the new line velocity exceeds the velocity limit below.
+
+velocity_limit:
+  # Limit used by the quick line check and by the pump trigger. A company limit stored in the plant data
+  # ("velocity_limit", entered by the engineer) always wins. Without it the agent uses the API RP 14E
+  # erosional velocity Ve = C / sqrt(rho) (Ve in ft/s, rho in lb/ft3), C for continuous service.
+  # Source: API RP 14E, 5th ed. (1991), section 2.5. Replace by the company line sizing criterion.
+  rule: api_rp_14e
+  c_factor: 100
+
+pressure_drop_limit:
+  # No default: the pressure drop per 100 m is compared only with a company limit stored in the plant
+  # data ("dp_limit"). Without it the quick check reports the old and new pressure drop and the change.
+  company_value_only: true
+
+npsh:
+  # Run NPSH only for a change on the suction side of a pump, or when the new pump flow is above the
+  # design flow by more than this share (0 = any increase).
+  new_flow_above_design_pct: 0
+
+deadhead:
+  # Run the minimum-flow / deadhead check for a pump that loses every discharge path (graph search over
+  # the sheet, closed valves and check-valve direction respected) and has no minimum-flow protection
+  # (engineer answer yes/no).
+  when_all_paths_lost_and_no_protection: true
+
+flange_rating:
+  # Run the flange rating check when a closed valve can expose the line to pump shut-off pressure, i.e.
+  # a pump feeding the valve loses every discharge path. Shut-off head = pump curve at zero flow if the
+  # curve starts at 0, else asked.
+  when_pump_can_deadhead_against_closed_valve: true
+
+thermal_relief:
+  # Run thermal relief only when the engineer says the closed section can stay liquid-full and blocked
+  # at both ends.
+  when_blocked_in_liquid_full: true
+
+tank_level:
+  # Run the tank level check only when the tank's inflow or outflow path goes through the changed item
+  # (removing the item changes which pumps or line ends the tank is connected to).
+  when_tank_path_through_changed_item: true
+
+instrument_range:
+  # Run range and set-point checks for instruments on the changed line only when the operating flow or
+  # the pump head (discharge pressure proxy) changes by more than this share.
+  operating_change_pct: 10
+  # Control valves and orifice plates on the changed line use the same trigger (flow change).
+
+fail_position:
+  # Fail position matters for valves with a fail-safe actuator (spring / air). Motor-operated valves
+  # stay in the last position on power loss and are not checked. Unknown valve types are asked.
+  actuated_subtypes: [control, solenoid, actuated]
+
+confidence:
+  # Drawing-reading confidence (Part B). Items in the affected area below review_below and not confirmed
+  # by the engineer block the checks until confirmed or fixed.
+  review_below: 0.8
+  needs_review_below: 0.5

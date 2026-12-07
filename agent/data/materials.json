@@ -1,0 +1,21 @@
+{
+  "source": "TAKWEEN screening table (agent/data/materials.json), qualitative, compiled from general corrosion guidance; screening only, to be confirmed by a materials engineer",
+  "table": {
+    "carbon steel": {
+      "treated cooling water": {"rating": "acceptable", "note": "usual service with corrosion inhibitor and corrosion allowance"},
+      "fresh water": {"rating": "acceptable", "note": "general corrosion; corrosion allowance required"},
+      "seawater": {"rating": "not recommended", "note": "high general and pitting corrosion without lining"},
+      "demineralised water": {"rating": "not recommended", "note": "aggressive to unlined carbon steel"}
+    },
+    "stainless steel 316": {
+      "treated cooling water": {"rating": "acceptable", "note": "check chloride content and temperature"},
+      "fresh water": {"rating": "acceptable", "note": "check chloride content"},
+      "seawater": {"rating": "not recommended", "note": "chloride pitting and crevice corrosion risk"},
+      "demineralised water": {"rating": "acceptable", "note": "usual material for demineralised water"}
+    },
+    "duplex stainless steel": {
+      "seawater": {"rating": "acceptable", "note": "super duplex usual for seawater; confirm grade and temperature"},
+      "treated cooling water": {"rating": "acceptable", "note": "usual service"}
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# "Load demo data" for sheet OPEN100/7 (open100_7 and its pump-bank section open100_7_pumps).
+#
+# ILLUSTRATIVE TEST VALUES, NOT PLANT DATA. They were typed in the role of the engineer for the demo
+# (same values as the earlier demo transcript). When loaded they are recorded with source "engineer"
+# and method "demo data (illustrative)"; the card, the results and the report mark them as
+# illustrative, the report header says demo data was used, and they are never written to the plant
+# data store. An approved version built on them is a demo version and is never used as a base.
+sheet: OPEN100/7
+by: demo engineer (illustrative values)
+
+# field: value          (applies to any item)
+# field@TAG: value      (only for the item with that tag; checked first)
+values:
+  fluid: water 20 degC
+  flow_rate: 80
+  length: 35
+  existing_nps: "6"
+  expected_flow: 80
+  pump_curve: "0:62, 80:56, 120:50, 160:41"
+  static_head: 30
+  min_continuous_flow: 25
+  required_flow: 70
+  npshr_curve: "20:2.0, 80:3.0, 160:5.5"
+  suction_surface_pressure: 0
+  atmospheric_pressure: 1.013
+  suction_static_head: 3
+  suction_loss: 0.8
+  npsh_margin: 1.0
+  range_lower: 0
+  range_upper: 10
+  setpoints: "PAL=2.0, PAH=8.5"
+  min_flow_protection: "no"
+  can_be_blocked_in: "yes"
+  heat_source: solar
+  relief_installed: "no"
+  shutoff_head: 62
+  max_suction_pressure: 0.3
+  flange_class: "150"
+  design_temperature: 50
+  material_group: "1.1"
+  fail_position: fail last
+  required_fail_position: fail last

@@ -1,0 +1,15 @@
+{
+  "standard": "ASME B16.5-2017 Table 2-1.1 (Group 1.1 materials, e.g. A105, A216 WCB): pressure-temperature ratings in bar g",
+  "to_verify": "Values recalled from the standard table; NOT yet checked against a copy of the standard (same status as simulation/data/asme_sizes.json to_verify entries). Verify before relying on a result.",
+  "groups": {
+    "1.1": {
+      "materials": ["A105", "A216 WCB", "A515 Gr 70", "A516 Gr 70", "A350 LF2"],
+      "temps_c": [-29, 38, 50, 100, 150, 200, 250, 300, 325, 350, 375, 400, 425, 450],
+      "classes": {
+        "150": [19.6, 19.6, 19.2, 17.7, 15.8, 13.8, 12.1, 10.2, 9.3, 8.4, 7.4, 6.5, 5.5, 4.6],
+        "300": [51.1, 51.1, 50.1, 46.6, 45.1, 43.8, 41.9, 39.8, 38.7, 37.6, 36.4, 34.7, 28.8, 23.0],
+        "600": [102.1, 102.1, 100.2, 93.2, 90.2, 87.6, 83.9, 79.6, 77.4, 75.1, 72.7, 69.4, 57.5, 46.0]
+      }
+    }
+  }
+}

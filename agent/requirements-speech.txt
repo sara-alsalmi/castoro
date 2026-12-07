@@ -1,0 +1,5 @@
+# Optional offline speech input (STT_BACKEND=whisper). Not needed for tests (they use FakeTranscriber).
+# Install: pip install -r agent/requirements-speech.txt ; the Whisper model is fetched separately (docs/agent_status.md).
+faster-whisper>=1.1,<2
+sounddevice>=0.5,<0.6
+numpy>=1.26,<3

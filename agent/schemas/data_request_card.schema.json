@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://takween.local/schema/data_request_card.schema.json",
+  "title": "TAKWEEN MOC agent - data request card",
+  "description": "One card per change-request round. Lists every value the selected checks need whose source is missing, 'assumption' or 'unknown'. The web UI renders it as a card in the chat; the CLI renders it as a numbered form. Hints are labelled 'typical, for reference' and are never used in a calculation.",
+  "type": "object",
+  "required": [
+    "card_id",
+    "cr_id",
+    "language",
+    "created",
+    "status",
+    "fields"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "card_id": {
+      "type": "string",
+      "pattern": "^CR-\\d{3,}-card-\\d+$"
+    },
+    "cr_id": {
+      "type": "string",
+      "pattern": "^CR-\\d{3,}$"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "ar"
+      ]
+    },
+    "created": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "complete"
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "field_id",
+          "item_tag",
+          "item_ref",
+          "field",
+          "label",
+          "unit",
+          "current",
+          "why",
+          "input_type",
+          "range",
+          "choices",
+          "format",
+          "hint",
+          "datasheet_upload",
+          "answer",
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "pattern": "^F\\d{2,}$"
+          },
+          "item_tag": {
+            "type": "string",
+            "description": "Tag or readable label of the item (e.g. ACW-PU-211A)."
+          },
+          "item_ref": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "node"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "edges"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "line"
+                  },
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "current": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit",
+              "source"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {},
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string"
+              }
+            }
+          },
+          "why": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Checks that need this value."
+          },
+          "input_type": {
+            "enum": [
+              "number",
+              "choice",
+              "text"
+            ]
+          },
+          "range": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "min": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "max": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "choices": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hint": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "text",
+                  "label",
+                  "source"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "const": "typical, for reference"
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "datasheet_upload": {
+            "type": "boolean"
+          },
+          "answer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "value",
+                  "unit",
+                  "raw",
+                  "at"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {},
+                  "unit": {
+                    "type": "string"
+                  },
+                  "raw": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "engineer",
+                      "demo (illustrative)"
+                    ],
+                    "description": "demo (illustrative) = filled by 'Load demo data'; never stored as plant data"
+                  }
+                }
+              }
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "stage": {
+      "enum": [
+        "quick",
+        "deep"
+      ],
+      "description": "quick = minimum data of the quick check; deep = data of the deep checks whose trigger fired"
+    }
+  }
+}

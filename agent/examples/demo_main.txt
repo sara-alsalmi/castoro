@@ -1,0 +1,18 @@
+# Main scenario demo for: python -m agent.cli --graph simulation/data/graphs/open100_7.json --offline --demo
+# Blocks are separated by a line with three hyphens. Each block is one message from the engineer.
+# "load demo data" fills the open card from agent/examples/demo_values.yaml: ILLUSTRATIVE TEST VALUES,
+# not plant data. They are marked as illustrative in the card, the results and the report, and are
+# never stored as plant data. The quick card is filled first; when a trigger fires, the deep card next.
+Reduce the discharge line of ACW-PU-211A from 6 in to 4 in
+---
+correction: 3 in
+---
+no, 4 in
+---
+confirm
+---
+load demo data
+---
+load demo data
+---
+approve

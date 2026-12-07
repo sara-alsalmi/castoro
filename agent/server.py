@@ -1,0 +1,322 @@
+"""Local HTTP bridge between the viewer's Castor chat panel and the MOC agent.
+
+  python -m agent.server                 (Claude if ANTHROPIC_API_KEY is set, else offline)
+  python -m agent.server --offline       (rule-based, no API calls)
+
+Listens on 127.0.0.1 only. One Orchestrator per sheet, created on first use from
+simulation/data/graphs/<sheet_id>.json; all sheets share the output folder (CR numbering is global).
+
+  GET  /api/agent/health  -> {"ok": true, "mode": "claude" | "offline", "model": str | null}
+  GET  /api/agent/suggest?sheet_id=...&lang=en|ar  -> {"suggestions": [str, ...]} (example requests built
+                          from that sheet, in that language)
+  POST /api/agent/chat    {"sheet_id": "<graph file stem>", "message": "...", "lang": "en" | "ar", "context": {...}}
+                          -> {"text", "cr_id", "state", "card", "fields", "mode"}
+                          "lang" sets the reply language for that turn; "card" is the CR's current card (also when
+                          the reply itself shows none, e.g. once it is complete); "fields" gives the card's display labels
+                          (short and long, English and Arabic) per field id. Display only: answers and commands
+                          are the same in both languages.
+                          Also "details" (long part, collapsed in the panel), "stage" (quick | deep), "low_confidence"
+                          (items of the area still to review), "values_used" (S1.. stored / reference values),
+                          "demo_available" (sheet has illustrative demo data).
+  POST /api/agent/reset   {"sheet_id": "open100_7"} -> forget the chat for that sheet (logs stay on disk)
+  GET  /api/agent/graph?sheet_id=...  -> {"graph", "version", "thresholds"}: the graph the agent works on (latest
+                          non-demo version under outputs/agent/graphs, review fixes included; else the original)
+  POST /api/agent/review  {"sheet_id", "fixes": [{"kind", "id", "field", "action": "correct"|"fix"|"undo", "value"}]}
+                          -> {"ok", "version", "entries", "graph", "low_count"}: drawing Review mode; each action is
+                          logged (who, when, old, new) and written as a new graph version, never over the original.
+
+Test fixtures (agent/tests/fixtures/fixture_*.json) are served for their exact id only; they are never listed.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import re
+import threading
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Optional
+from urllib.parse import parse_qs
+
+from .core.labels import CHOICES_AR, SHORT, VALVE_AR, item_ar
+from .core.orchestrator import REPO, Orchestrator
+from .settings import Settings, load_settings
+
+log = logging.getLogger("agent.server")
+
+GRAPHS_DIR = REPO / "simulation" / "data" / "graphs"
+FIXTURES_DIR = REPO / "agent" / "tests" / "fixtures"
+SHEET_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
+MAX_BODY = 64 * 1024
+MAX_MESSAGE = 8000
+LANGS = ("en", "ar")
+
+def thresholds() -> dict[str, float]:
+    from .core import triggers
+
+    c = triggers.config()["confidence"]
+    return {"review_below": float(c["review_below"]), "needs_review_below": float(c["needs_review_below"])}
+
+
+def field_labels(card: Optional[dict]) -> dict[str, dict[str, Any]]:
+    """Display labels per field id for the viewer's card form."""
+    from .core.requirements import FIELDS
+
+    out: dict[str, dict[str, Any]] = {}
+    for f in (card or {}).get("fields", []):
+        fd = FIELDS.get(f["field"])
+        short = SHORT.get(f["field"], (f["label"], f["label"]))
+        out[f["field_id"]] = {
+            "short_en": short[0], "short_ar": short[1],
+            "label_en": fd.label_en if fd else f["label"], "label_ar": fd.label_ar if fd else f["label"],
+            "item_en": f["item_tag"], "item_ar": item_ar(f["item_tag"]),
+            "choices_ar": {c: CHOICES_AR.get(c, c) for c in (f["choices"] or [])},
+        }
+    return out
+
+
+class AgentService:
+    """Holds one Orchestrator per sheet. Calls are serialised (one lock): the agent is single-user."""
+
+    def __init__(self, out_dir: Path, settings: Settings, offline: bool, graphs_dir: Path = GRAPHS_DIR,
+                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR):
+        self.out_dir = Path(out_dir)
+        self.fixtures_dir = Path(fixtures_dir)
+        self.settings = settings
+        self.graphs_dir = Path(graphs_dir)
+        self.engineer = engineer
+        self.lock = threading.Lock()
+        self.sessions: dict[str, Orchestrator] = {}
+        self.llm = None
+        if not offline and settings.has_key:
+            from .llm.anthropic_client import AnthropicClient, LLMUnavailable
+
+            try:
+                self.llm = AnthropicClient(settings)
+            except LLMUnavailable as exc:
+                log.warning("Claude not available (%s): offline mode", exc)
+
+    @property
+    def mode(self) -> str:
+        return "claude" if self.llm is not None else "offline"
+
+    def health(self) -> dict[str, Any]:
+        return {"ok": True, "mode": self.mode, "model": self.settings.model if self.llm else None,
+                "thresholds": thresholds()}
+
+    def graph_path(self, sheet_id: str) -> Optional[Path]:
+        if not SHEET_ID.match(sheet_id or ""):
+            return None
+        folder = self.fixtures_dir if sheet_id.startswith("fixture_") else self.graphs_dir
+        p = folder / f"{sheet_id}.json"
+        return p if p.is_file() else None
+
+    def session(self, sheet_id: str) -> Orchestrator:
+        o = self.sessions.get(sheet_id)
+        if o is None:
+            path = self.graph_path(sheet_id)
+            if path is None:
+                raise KeyError(sheet_id)
+            o = Orchestrator(path, self.out_dir, llm=self.llm, language=self.settings.language,
+                             engineer=self.engineer)
+            self.sessions[sheet_id] = o
+        return o
+
+    def suggestions(self, sheet_id: str, lang: str = "en") -> list[str]:
+        """Example requests for this sheet, built from its own graph (never hard-coded tags). An item is
+        named by its tag; without one by its type and id ('gate valve (<id>)')."""
+        ar = lang == "ar"
+        with self.lock:
+            gi = self.session(sheet_id).base_gi
+
+        def ref(nid: str) -> tuple[int, str]:
+            tag = gi.tag(nid)
+            if tag and len(gi.by_tag.get(re.sub(r"[\s\-_./]+", "", tag.upper()), [])) <= 2:
+                return 0, tag                       # tagged items first (a valve may share its tag with a bubble)
+            n = gi.nodes[nid]
+            sub = (n.get("subtype") or {}).get("value")
+            if n["type"] == "valve":
+                kind = VALVE_AR.get(sub, "صمام") if ar else (f"{sub} valve" if sub and sub not in ("other", "unknown") else "valve")
+            else:
+                kind = "مضخة" if ar else "pump"
+            return 1, f"{kind} ({nid})"
+
+        pumps = sorted(ref(nid) for nid, n in gi.nodes.items()
+                       if n["type"] == "pump" and gi.ports_with_role(nid, "discharge") and gi.process_edges(nid))
+        valves = sorted((((n.get("subtype") or {}).get("value") == "check",) + ref(nid))
+                        for nid, n in gi.nodes.items() if n["type"] == "valve" and gi.process_edges(nid))
+        out: list[str] = []
+        if pumps:
+            p = pumps[0][1]
+            out.append(f"قلل خط الطرد للمضخة {p} من 6 in إلى 4 in" if ar
+                       else f"Reduce the discharge line of {p} from 6 in to 4 in")
+        if valves:
+            v = valves[0][2]
+            out.append(f"أغلق {v}" if ar else f"Close {v}")
+            out.append(f"استبدل {v} بمثيل مطابق: نفس النوع والقطر والفئة والمواد ووضع الفشل" if ar
+                       else f"Replace {v} like for like, same type, size, pressure class, materials and fail position")
+        return out
+
+    def chat(self, sheet_id: str, message: str, lang: Optional[str] = None) -> dict[str, Any]:
+        with self.lock:
+            o = self.session(sheet_id)
+            # the panel's language sets the reply language of this turn; without one, the settings decide
+            o.language = lang if lang in LANGS else self.settings.language
+            r = o.handle(message)
+            card = r.card
+            if card is None and r.cr_id and r.cr_id in o.crs and r.state != "REJECTED":
+                cr = o.crs[r.cr_id]                 # the CR's latest card, so the panel can mark it complete
+                card = cr.card or (cr.cards[-1] if cr.cards else None)
+            cr = o.crs.get(r.cr_id) if r.cr_id else None
+            data = r.data or {}
+            return {"text": r.text, "cr_id": r.cr_id, "state": r.state, "card": card, "fields": field_labels(card),
+                    "mode": self.mode, "details": r.details or "",
+                    "stage": (card or {}).get("stage") or (cr.stage if cr else None),
+                    "low_confidence": data.get("low_confidence", []),
+                    "values_used": data.get("values_used", []),
+                    "demo_available": o.demo is not None}
+
+    def graph(self, sheet_id: str) -> dict[str, Any]:
+        with self.lock:
+            g, version = self.session(sheet_id).latest_graph()
+        return {"graph": g, "version": version, "thresholds": thresholds()}
+
+    def review(self, sheet_id: str, fixes: list[dict]) -> dict[str, Any]:
+        with self.lock:
+            return self.session(sheet_id).review(fixes, self.engineer)
+
+    def reset(self, sheet_id: str) -> None:
+        with self.lock:
+            self.sessions.pop(sheet_id, None)
+
+
+def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "TakweenAgent/1"
+
+        def log_message(self, fmt: str, *args: Any) -> None:  # route to logging, not stderr spam
+            log.info("%s - " + fmt, self.address_string(), *args)
+
+        def _send(self, status: int, body: dict[str, Any]) -> None:
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _body(self) -> Optional[dict[str, Any]]:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > MAX_BODY:
+                return None
+            try:
+                body = json.loads(self.rfile.read(n).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return None
+            return body if isinstance(body, dict) else None
+
+        def do_GET(self) -> None:  # noqa: N802
+            route, _, query = self.path.partition("?")
+            if route == "/api/agent/health":
+                self._send(HTTPStatus.OK, service.health())
+            elif route == "/api/agent/suggest":
+                q = parse_qs(query)
+                sheet = q.get("sheet_id", [""])[0]
+                lang = q.get("lang", ["en"])[0]
+                if service.graph_path(sheet) is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                else:
+                    self._send(HTTPStatus.OK, {"suggestions": service.suggestions(sheet, lang if lang in LANGS else "en")})
+            elif route == "/api/agent/graph":
+                sheet = parse_qs(query).get("sheet_id", [""])[0]
+                if service.graph_path(sheet) is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                else:
+                    self._send(HTTPStatus.OK, service.graph(sheet))
+            else:
+                self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+
+        def do_POST(self) -> None:  # noqa: N802
+            route = self.path.split("?")[0]
+            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review"):
+                self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                return
+            body = self._body()
+            if body is None:
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "expected a JSON object"})
+                return
+            sheet = str(body.get("sheet_id") or "")
+            if service.graph_path(sheet) is None:
+                self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                return
+            if route == "/api/agent/reset":
+                service.reset(sheet)
+                self._send(HTTPStatus.OK, {"ok": True})
+                return
+            if route == "/api/agent/review":
+                from .core.review import ReviewError
+
+                fixes = body.get("fixes")
+                if not isinstance(fixes, list) or not fixes or len(fixes) > 200 or not all(isinstance(f, dict) for f in fixes):
+                    self._send(HTTPStatus.BAD_REQUEST, {"error": "fixes must be a non-empty list"})
+                    return
+                try:
+                    self._send(HTTPStatus.OK, service.review(sheet, fixes))
+                except ReviewError as exc:
+                    self._send(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                except Exception:
+                    log.exception("review failed")
+                    self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "review failed; see the server log"})
+                return
+            msg = body.get("message")
+            if not isinstance(msg, str) or not msg.strip() or len(msg) > MAX_MESSAGE:
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "message must be non-empty text"})
+                return
+            try:
+                lang = body.get("lang")
+                self._send(HTTPStatus.OK, service.chat(sheet, msg, lang if lang in LANGS else None))
+            except Exception:  # keep the server up; details go to the log (never the key)
+                log.exception("chat failed")
+                self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "the agent failed on this message; see the server log"})
+
+    return Handler
+
+
+def make_server(service: AgentService, host: str = "127.0.0.1", port: int = 8765) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, port), make_handler(service))
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    for stream_name in ("stdout", "stderr"):
+        try:
+            getattr(__import__("sys"), stream_name).reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+    ap = argparse.ArgumentParser(prog="python -m agent.server", description="TAKWEEN MOC agent - local server for the viewer")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--offline", action="store_true", help="rule-based mode, no API calls")
+    ap.add_argument("--out", help="output folder (default outputs/agent)")
+    ap.add_argument("--engineer", default="engineer", help="name recorded in the logs")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
+                        format="%(levelname)s %(name)s: %(message)s")
+    service = AgentService(Path(args.out) if args.out else REPO / "outputs" / "agent", load_settings(),
+                           args.offline, engineer=args.engineer)
+    srv = make_server(service, port=args.port)
+    print(f"TAKWEEN MOC agent server on http://127.0.0.1:{args.port} - {service.mode}"
+          + (f" ({service.settings.model})" if service.llm else "") + f". Outputs: {service.out_dir}", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

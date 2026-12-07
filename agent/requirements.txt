@@ -1,0 +1,7 @@
+# MOC agent runtime and tests (Python 3.11). Install: pip install -r agent/requirements.txt
+anthropic==2.17.0
+python-dotenv==1.2.4
+jsonschema==4.26.0
+networkx==3.6.1
+PyYAML==6.0.2
+pytest==9.2.0

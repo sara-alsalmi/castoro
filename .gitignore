@@ -26,3 +26,9 @@ simulation/viewer/public/graphs/
 simulation/viewer/public/hdri/
 simulation/viewer/public/draco/
 simulation/viewer/public/drawings/
+
+# --- MOC agent: local secrets (never committed; see agent/.env.example)
+agent/.env
+
+# --- Viewer: TypeScript build cache (never committed)
+simulation/viewer/tsconfig.tsbuildinfo
