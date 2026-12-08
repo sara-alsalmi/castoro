@@ -484,12 +484,6 @@ section[id],[id].sec{scroll-margin-top:84px}
 .aview:has(.apin:hover) .acur,.aview:has(.acheck:hover) .acur{opacity:0}
 @media (max-width:760px){.acheck{display:none}.aopen{display:none}}
 .cta .btn-l{border:1px solid rgba(254,240,182,.35);color:var(--brand-ink)}.cta .btn-l:hover{background:rgba(254,240,182,.08)}
-.tblock{display:grid;grid-template-columns:1.3fr 2fr 1.2fr .6fr .7fr .8fr 1.2fr;border:1.5px solid var(--line2);border-radius:4px;margin:6px 0 34px}
-.tblock>div{padding:10px 14px;border-left:1px solid var(--line2)}.tblock>div:first-child{border-left:0}
-.tblock dt{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
-.tblock dd{font:500 13px "IBM Plex Mono",monospace;color:var(--text);white-space:nowrap}
-.tblock .logo-img.xs{height:20px;width:auto;display:block}
-@media (max-width:980px){.tblock{grid-template-columns:repeat(3,1fr)}.tblock>div{border-top:1px solid var(--line2)}.tblock>div:nth-child(3n+1){border-left:0}.tblock>div:nth-child(-n+3){border-top:0}}
 </style>
 </head>
 <body id="top">
@@ -551,7 +545,6 @@ section[id],[id].sec{scroll-margin-top:84px}
       <span><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><path d="M11 6h10v4"/></svg>API 610</span>
       <span><svg viewBox="0 0 32 20"><rect x="2" y="5" width="28" height="10" rx="5"/><path d="M8 10l3-3 3 6 3-6 3 6 3-3"/></svg>TEMA</span>
       <span><svg viewBox="0 0 24 24"><path d="M3 18h18M3 14v8M21 14v8M7 18v-2M11 18v-3M15 18v-2"/><path d="M6 4h12v6H6z"/></svg>NPS · DN</span>
-      <span><b class="ar">ع</b>Arabic · English</span>
     </div>
   </div>
 </section>
@@ -725,16 +718,8 @@ section[id],[id].sec{scroll-margin-top:84px}
   <div><img class="logo-img sm" src="assets/castoro.webp" alt="Castoro" /><p>From P&amp;ID to a living 3D twin, with an assistant that reviews every change.</p></div>
   <div><h4>Product</h4><a href="#parts">3D twin</a><a href="#library">Equipment library</a><a href="#sundok">Castor</a><a href="#app">The app</a></div>
   <div><h4>Get started</h4><a href="/">Try it live</a><a href="signup.html">Sign up</a><a href="login.html">Log in</a></div>
-  <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="#sundok">How a change is checked</a><a href="ar.html">العربية</a></div>
-</div><div class="wrap"><dl class="tblock">
-  <div class="tb-name"><dt>Project</dt><dd><img class="logo-img xs" src="assets/castoro.webp" alt="Castoro" /></dd></div>
-  <div><dt>Title</dt><dd>From P&amp;ID to a living 3D twin</dd></div>
-  <div><dt>Dwg no.</dt><dd>CST-WEB-001</dd></div>
-  <div><dt>Rev</dt><dd>A</dd></div>
-  <div><dt>Scale</dt><dd>NTS</dd></div>
-  <div><dt>Sheet</dt><dd>1 of 1</dd></div>
-  <div><dt>©</dt><dd>2026 Castoro</dd></div>
-</dl></div></footer>
+  <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="#sundok">How a change is checked</a></div>
+</div><div class="wrap fbot"><span>© 2026 Castoro. All rights reserved.</span><a href="ar.html">العربية</a></div></footer>
 
 <script>
 document.getElementById("tg").onclick=()=>{const r=document.documentElement,t=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=t;localStorage.setItem("cst-theme10",t)};
