@@ -37,8 +37,6 @@ export interface AgentReply {
   extra?: ReplyExtra;
   /** graph ids of the open change request (affected area, changed items): highlighted in 3D; null when closed */
   area?: CrArea | null;
-  /** approved or rejected in this reply: the twin plays the decision */
-  decision?: Decision | null;
   /** an approval wrote a new graph version: the twin loads it */
   graphUpdated?: boolean;
 }
@@ -99,22 +97,7 @@ export async function agentSuggestions(sheetId: string, lang: AgentLang = "en"):
   }
 }
 
-export interface CrArea { nodes: string[]; edges: string[]; changed_nodes: string[]; changed_edges: string[]; results?: AreaResult[] }
-/** One check of the open change request with the graph ids it reads (the twin colours them by verdict). */
-export type AreaResult = CheckRow & { nodes: string[]; edges: string[] };
-/** A decision on a change request: what changed (before -> after) and its report. */
-export interface Decision { cr: string; decision: "approved" | "rejected"; item: string; from: string; to: string; changed_nodes: string[]; changed_edges: string[]; demo?: boolean; report: string }
-
-/** The graph before and after one change request (Before / After switch), or null. */
-export async function agentCompare(sheetId: string, cr: string): Promise<{ before: unknown; after: unknown } | null> {
-  try {
-    const r = await fetch(`${API}/compare?sheet_id=${encodeURIComponent(sheetId)}&cr=${encodeURIComponent(cr)}`, { cache: "no-store" });
-    if (!r.ok) return null;
-    return (await r.json()) as { before: unknown; after: unknown };
-  } catch {
-    return null;
-  }
-}
+export interface CrArea { nodes: string[]; edges: string[]; changed_nodes: string[]; changed_edges: string[] }
 
 /** The graph the agent works on (latest saved version: approved changes and review fixes), or null if offline. */
 export async function agentGraph(sheetId: string): Promise<unknown | null> {
@@ -146,7 +129,7 @@ export async function askAgent(message: string, context: AgentContext, lang: Age
       details: (body.details as string) ?? "", stage: (body.stage as string | null) ?? null,
       lowConfidence: (body.low_confidence as LowConfidence[]) ?? [], valuesUsed: (body.values_used as StoredValue[]) ?? [],
       demoAvailable: !!body.demo_available, extra: (body.extra as ReplyExtra) ?? {},
-      area: (body.area as CrArea | null) ?? null, graphUpdated: !!body.graph_updated, decision: (body.decision as Decision | null) ?? null,
+      area: (body.area as CrArea | null) ?? null, graphUpdated: !!body.graph_updated,
     };
   } catch {
     return { text: OFFLINE_TEXT[lang], connected: false };

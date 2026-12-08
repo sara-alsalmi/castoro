@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGraph, loadSheetIndex, VisionNotConnectedError, type GraphSource, type SheetEntry } from "./data/loadGraph";
 import { useApp } from "./store";
 import { Inspector, SheetSummary } from "./ui/Inspector";
-import { TwinFeedback } from "./ui/TwinFeedback";
 import { DrawingView } from "./ui/DrawingView";
 import { ModelTree } from "./ui/ModelTree";
 import { Icon, IconButton } from "./ui/chrome";
@@ -83,7 +82,7 @@ export function App() {
   const loadSeq = useRef(0);
   const load = useCallback(async (src: GraphSource) => {
     const seq = ++loadSeq.current;
-    useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, crArea: null, compareCr: null, compare: null, decision: null, applied: null, hovered: null, valve: {}, pump: {},
+    useApp.getState().set({ status: "loading", message: null, selected: null, isolated: null, crArea: null, hovered: null, valve: {}, pump: {},
       graph: null, uploadName: src.kind === "upload" ? src.file.name : null, reviewOpen: false, reviewOnly: null });
     setTwin(null);
     try {
@@ -108,11 +107,9 @@ export function App() {
   // Review mode "Read as" preview: the same graph with the chosen type, never saved until Confirm
   const viewGraph = useMemo(() => {
     const g = s.graph, p = s.reviewPreview;
-    // Before / After switch of a change request: the twin shows that graph (Review mode wins)
-    if (g && !p && s.compare && s.compareCr === s.compare.cr) return s.compare[s.compareShow];
     if (!g || !p) return g;
     return { ...g, nodes: g.nodes.map((n) => (n.id === p.nodeId ? { ...n, subtype: { ...(n.subtype ?? { source: "engineer" }), value: p.subtype } } : n)) } as Graph;
-  }, [s.graph, s.reviewPreview, s.compare, s.compareCr, s.compareShow]);
+  }, [s.graph, s.reviewPreview]);
   const lastPreview = useRef<string | null>(null);
   useEffect(() => {
     const g = viewGraph;
@@ -263,7 +260,6 @@ export function App() {
         {s.graph && <ReviewPanel />}
         <Inspector />
         <Castor />
-        {s.graph && <TwinFeedback />}
 
         {s.graph && entry?.drawing && !s.reviewOpen && (
           <div className="minimap">

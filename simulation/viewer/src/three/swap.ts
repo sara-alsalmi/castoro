@@ -9,8 +9,8 @@ export const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion:
 
 export interface SwapObj { o: Object3D; base: Matrix4; c: Vector3 }
 
-const live = new Map<string, SwapObj[]>();       // node id (or "edge:" + edge id) -> its placements on screen
-const pendingIn = new Set<string>();
+const live = new Map<string, SwapObj[]>();       // node id -> its placements in the twin on screen
+let pendingIn: string | null = null;
 const OUT_MS = 160, IN_MS = 190;
 
 function apply(objs: SwapObj[], s: number, op: number) {
@@ -50,23 +50,18 @@ function play(objs: SwapObj[], dir: "in" | "out", ms: number): Promise<void> {
 export function registerTwin(map: Map<string, SwapObj[]>): void {
   live.clear();
   map.forEach((v, k) => live.set(k, v));
-  const objs = [...pendingIn].flatMap((k) => live.get(k) ?? []);
-  pendingIn.clear();
-  if (!objs.length) return;
-  apply(objs, 0.65, 0);
-  void play(objs, "in", IN_MS);
+  if (pendingIn && live.has(pendingIn)) {
+    const objs = live.get(pendingIn)!;
+    pendingIn = null;
+    apply(objs, 0.65, 0);
+    void play(objs, "in", IN_MS);
+  }
 }
 
 /** Fade the part out; the next twin that registers grows it back in. */
 export async function swapOut(nodeId: string): Promise<void> {
-  return swapOutMany([nodeId]);
-}
-
-/** Approval: the changed parts and pipes fade out together; the next twin grows them back in. */
-export async function swapOutMany(keys: string[], ms = OUT_MS): Promise<void> {
-  const have = keys.filter((k) => live.has(k));
-  const objs = have.flatMap((k) => live.get(k)!);
-  if (!objs.length || reducedMotion()) return;
-  await play(objs, "out", ms);
-  have.forEach((k) => pendingIn.add(k));
+  const objs = live.get(nodeId);
+  if (!objs || reducedMotion()) return;
+  await play(objs, "out", OUT_MS);
+  pendingIn = nodeId;
 }
