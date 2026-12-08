@@ -9,7 +9,7 @@ const TXT = {
     of: "of",
     sign: "Sign-off",
     role: "Role", name: "Name", signature: "Signature", date: "Date",
-    roles: ["Screening (Castor, automated)", "Reviewed by (process engineer)", "Approved by (MOC authority)"],
+    roles: ["Screening (Súndoq, automated)", "Reviewed by (process engineer)", "Approved by (MOC authority)"],
     auto: "automated screening, no signature",
   },
   ar: {
@@ -18,7 +18,7 @@ const TXT = {
     of: "من",
     sign: "التوقيعات",
     role: "الدور", name: "الاسم", signature: "التوقيع", date: "التاريخ",
-    roles: ["الفحص (كاستور، آلي)", "المراجعة (مهندس العمليات)", "الاعتماد (صاحب صلاحية التغيير)"],
+    roles: ["الفحص (سُندُق، آلي)", "المراجعة (مهندس العمليات)", "الاعتماد (صاحب صلاحية التغيير)"],
     auto: "فحص آلي، بلا توقيع",
   },
 };

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Castor - الأدوات وكيف يشتغل</title>
+<title>Súndoq - الأدوات وكيف يشتغل</title>
 <style>
 @page { size: A4; margin: 13mm 14mm 14mm; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -36,9 +36,9 @@ footer { margin-top: 8px; font-size: 7.6pt; color: #5b6470; border-top: 1px soli
 <body>
 
 <section class="page">
-<header><h1>كاستور - مكوّنات الوكيل وأدواته</h1><span>للفريق · صفحة 1 من 2 · ديسمبر 2026</span></header>
+<header><h1>سُندُق - مكوّنات الوكيل وأدواته</h1><span>للفريق · صفحة 1 من 2 · ديسمبر 2026</span></header>
 
-<h2>1. كاستور عبارة عن ثلاث طبقات</h2>
+<h2>1. سُندُق عبارة عن ثلاث طبقات</h2>
 <div class="flow">
   <div><b>1) Claude (الفهم واللغة)</b>يفهم كلام المهندس بالعربي أو الإنجليزي، ويختار الأداة المناسبة، ويصيغ الرد. <b style="display:inline">ما يحسب ولا يقرر.</b></div>
   <div class="arrow">←</div>
@@ -80,11 +80,11 @@ footer { margin-top: 8px; font-size: 7.6pt; color: #5b6470; border-top: 1px soli
 </section>
 
 <section class="page">
-<header><h1>كاستور - مثال كامل، والحمايات</h1><span>للفريق · صفحة 2 من 2</span></header>
+<header><h1>سُندُق - مثال كامل، والحمايات</h1><span>للفريق · صفحة 2 من 2</span></header>
 
 <h2>4. مثال: تصغير خط تصريف مضخة من 6 إلى 4 إنش</h2>
 <table>
-<tr><th>#</th><th>المهندس</th><th>اللي يصير داخل كاستور</th><th>اللي يطلع للمهندس</th></tr>
+<tr><th>#</th><th>المهندس</th><th>اللي يصير داخل سُندُق</th><th>اللي يطلع للمهندس</th></tr>
 <tr><td>1</td><td>"قلل خط تصريف ACW-PU-211A من 6 إلى 4 إنش"</td><td>Claude يفهم الطلب ويستدعي <code>create_change_request</code>، ثم <code>find_affected_area</code></td><td>"تأكد التغيير"، والمنطقة المتأثرة ملوّنة في 3D</td></tr>
 <tr><td>2</td><td>confirm</td><td>المنسّق يشغّل <code>run_checks</code>. لو ناقصه بيانات يطلع كرت (<code>ask_missing_data</code>)</td><td>كرت القيم الناقصة، أو النتيجة مباشرة</td></tr>
 <tr><td>3</td><td>يعبّي الكرت (أول مرة بس)</td><td><code>record_engineer_answers</code>، ثم الفحص يكمل</td><td>النتيجة مع سطر "أهم النتائج"</td></tr>
@@ -108,7 +108,7 @@ Line velocity 1.19 to 2.71 m/s (limit 3.86); pressure drop 0.0487 to 0.338 bar; 
 <li><b>السجل:</b> كل رسالة، وكل استدعاء أداة، وكل قرار، ينحفظ في ملف سجل لكل طلب. ووقت وتكلفة كل طلب لـ Claude ينحفظ بدون المفتاح.</li>
 </ul>
 
-<h2>6. وش يطلع من كاستور (المخرجات)</h2>
+<h2>6. وش يطلع من سُندُق (المخرجات)</h2>
 <table>
 <tr><th>المخرج</th><th>فيه</th></tr>
 <tr><td>رد الشات</td><td>سطر القرار، وسطر أهم النتائج (الأرقام قبل وبعد مع الحد)، والخطوة الجاية</td></tr>
@@ -117,7 +117,7 @@ Line velocity 1.19 to 2.71 m/s (limit 3.86); pressure drop 0.0487 to 0.338 bar; 
 <tr><td>التقرير (PDF)</td><td>القرار وأهم النتائج، والفحوصات، والمنطقة المتأثرة، وPSSR، والحدود، والتوقيعات. وفي آخره ملحق أ (القيم ومصادرها) وملحق ب (طريقة كل فحص)</td></tr>
 <tr><td>نسخة القراف</td><td><code>&lt;sheet&gt;_vN.json</code>، ومعها من اعتمدها ومتى، والتعديل نفسه (JSON Patch)</td></tr>
 </table>
-<footer>الأرقام في القسم 4 من تشغيل فعلي لكاستور بوضع Claude على شيت OPEN100/7، وبيانات المصنع أدخلها المهندس. الحدود في <code>triggers.yaml</code> لازم تتراجع مع مهندس عمليات قبل الاستخدام على مصنع حقيقي.</footer>
+<footer>الأرقام في القسم 4 من تشغيل فعلي لسُندُق بوضع Claude على شيت OPEN100/7، وبيانات المصنع أدخلها المهندس. الحدود في <code>triggers.yaml</code> لازم تتراجع مع مهندس عمليات قبل الاستخدام على مصنع حقيقي.</footer>
 </section>
 
 </body>

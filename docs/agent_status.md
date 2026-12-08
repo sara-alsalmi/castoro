@@ -1,6 +1,6 @@
 # MOC agent - status
 
-First complete version (M0-M7), plus M8: the agent behind the viewer's Castor chat panel. Nothing is committed; the engineer reviews and commits.
+First complete version (M0-M7), plus M8: the agent behind the viewer's Súndoq chat panel. Nothing is committed; the engineer reviews and commits.
 Design: `docs/agent_design.md`. Code: `agent/`. Outputs: `outputs/agent/` (git-ignored).
 
 ## Done
@@ -15,12 +15,12 @@ Design: `docs/agent_design.md`. Code: `agent/`. Outputs: `outputs/agent/` (git-i
 | M5 | like-for-like MOV 2111 fast path (no card); close MOV 2111 (fail position, deadhead for the feeding pumps, design pressure, thermal relief, tank level, what-if); Arabic scenario end to end; tag variants (space, hyphen, underscore, case, Arabic digits); near-miss tag asks "did you mean" | `test_m5_scenarios.py` |
 | M5b | smoke test over all 13 graphs (pump discharge resize, else valve close) up to the card; grep test: no tags, node ids or sheet names in agent code | `test_m5b_generality.py` |
 | M6 | `agent/settings.py` (environment first, then `agent/.env`; key never shown); `AnthropicClient` (official SDK, model from `ANTHROPIC_MODEL` only, server-side fallbacks tried once then plain Messages API, refusal and max_tokens handling) | `test_m6_llm.py` (fake SDK; one live test runs only with `ANTHROPIC_API_KEY`) |
-| M8 | `agent/server.py` (local HTTP on 127.0.0.1:8765, one agent per sheet, global CR numbering; health, example requests built from the sheet's graph, chat with `lang`, reset, card display labels in English and Arabic); viewer: `npm run dev` starts the server (Vite proxy `/api/agent`), bilingual Castor panel (EN / ع, right-to-left in Arabic), card as a form (rows, unit suffix, groups, details on demand, segmented choices, browser validation, collapse when complete), CR action buttons, docked panel on wide screens | `test_m8_server.py` (both languages) |
+| M8 | `agent/server.py` (local HTTP on 127.0.0.1:8765, one agent per sheet, global CR numbering; health, example requests built from the sheet's graph, chat with `lang`, reset, card display labels in English and Arabic); viewer: `npm run dev` starts the server (Vite proxy `/api/agent`), bilingual Súndoq panel (EN / ع, right-to-left in Arabic), card as a form (rows, unit suffix, groups, details on demand, segmented choices, browser validation, collapse when complete), CR action buttons, docked panel on wide screens | `test_m8_server.py` (both languages) |
 | M7 | `agent/speech`: SpeechInput, NoSpeech, FakeTranscriber, WhisperLocal (optional faster-whisper, no download); normaliser (Arabic/English numbers, units, spelled tags); voice turn: record until Enter, show transcript, fix fuzzy tags, send / edit / cancel; raw and confirmed text logged as separate events; CLI `--voice` | `test_m7_speech_cli.py` |
 | M9 (Part A) | quick check (at most 3 fields) then deep checks on deterministic triggers (`agent/data/triggers.yaml`: pump operating point, NPSH, deadhead, flange rating, thermal relief, tank level, instrument range); close valve uses a graph path search; NOT RUN with a reason (never PASS, does not block approval, "Checks not run" in the report); plant data store (`outputs/agent/plant_data/<plant>.json`, survives a rejected CR, `S1 = value`); off-page connectors listed; short replies with Details, diff after a correction, no internal ids; demo data labelled everywhere | `test_m9_quick_deep.py` (18 tests), updated `test_m3`, `test_m4`, `test_m5`, `test_m8` |
 | M10 | Claude mode end to end: number guard on Claude's own text (`agent/core/guard.py`), metering (`agent/core/metering.py`), API failure -> one line + offline answer, prompt caching, history trim; short replies (one line per value with Change, assumptions with one click, one line per check, Details for formulas and sources); missing new size asked in a card; browser voice (hold or tap the mic, server Whisper or browser speech recognition, never sent by itself); calm Review mode (one card, one part at a time, 3D swap preview) | `test_m10_claude_short.py` (17 tests), `test_m8` (transcribe, normalize), `test_m7` (Arabic compound numbers) |
-| M9 (Part B) | drawing confidence: fixture graph, `alternatives` in the graph schema, confidence gate before confirm, `POST /api/agent/review` (correct / fix / undo, log, new graph version), `GET /api/agent/graph`; viewer: red / amber outlines, Confidence toggle, review bar, Review mode, Castor "Review now" | `test_m9` (fixture, gate, review, connection ends), `test_m8` (fixture served by exact id only, review endpoint, chat on fixture) |
-| M16 | core screening by default (`agent/data/triggers.yaml` `scope.mode: core`): resize = line velocity and pressure drop + pump operating point; close valve = pump deadhead; open valve = line check (run-out shown as not calculated); like-for-like = no data. Other checks that apply are listed in the report under "Not covered by this screening" (never a result row). Plant data form once per sheet (`agent/core/plantform.py`, `GET/POST /api/agent/plant`, viewer "Plant data" in the Castor header): fluid, each pump's curve and duty values, its discharge line flow, length and elbows; a later change asks only what is empty. A demo approval says the twin is not updated; an old size stated by the engineer is shown as the engineer's | `test_m16_core_scope.py`; `test_m15` on the core flow; older modules run in full scope (`conftest._scope`) |
+| M9 (Part B) | drawing confidence: fixture graph, `alternatives` in the graph schema, confidence gate before confirm, `POST /api/agent/review` (correct / fix / undo, log, new graph version), `GET /api/agent/graph`; viewer: red / amber outlines, Confidence toggle, review bar, Review mode, Súndoq "Review now" | `test_m9` (fixture, gate, review, connection ends), `test_m8` (fixture served by exact id only, review endpoint, chat on fixture) |
+| M16 | core screening by default (`agent/data/triggers.yaml` `scope.mode: core`): resize = line velocity and pressure drop + pump operating point; close valve = pump deadhead; open valve = line check (run-out shown as not calculated); like-for-like = no data. Other checks that apply are listed in the report under "Not covered by this screening" (never a result row). Plant data form once per sheet (`agent/core/plantform.py`, `GET/POST /api/agent/plant`, viewer "Plant data" in the Súndoq header): fluid, each pump's curve and duty values, its discharge line flow, length and elbows; a later change asks only what is empty. A demo approval says the twin is not updated; an old size stated by the engineer is shown as the engineer's | `test_m16_core_scope.py`; `test_m15` on the core flow; older modules run in full scope (`conftest._scope`) |
 
 Test run (repo root, no key): see "Last test run" below.
 
@@ -32,7 +32,7 @@ rest back on (all tested).
 
 Future work (in the code, off by default, listed in the report when they apply): motor power, NPSH, instrument
 range and set points, control valve capacity, orifice plates, tank level, fail position, flange rating, thermal
-relief, check valves on parallel pumps. Outside Castor entirely: HAZOP / PHA, PSSR execution, multi-person
+relief, check valves on parallel pumps. Outside Súndoq entirely: HAZOP / PHA, PSSR execution, multi-person
 approval, temporary changes and close-out, analysis beyond off-page connectors, surge / water hammer.
 
 
@@ -51,7 +51,7 @@ approval, temporary changes and close-out, analysis beyond off-page connectors, 
 - Review (`?fixture=confidence`, light and dark): neutral bar "8 parts to confirm", thin blue outlines,
   one card with P&ID crop, "Read as" swap (vertical -> horizontal tank, camera kept), Confirm (Enter),
   "Saved. Undo" then the next part after 4 s, Undo, Skip (N), All list, Esc closes and restores Properties
-  and the P&ID minimap; Castor "Review now" on CR-024 opens "8 parts in this change to confirm".
+  and the P&ID minimap; Súndoq "Review now" on CR-024 opens "8 parts in this change to confirm".
 - Every test CR was rejected (CR-016 to CR-024). Every review fix made in testing was undone, plus four
   older fixture fixes from an earlier session (11:51) that were still active; the review log keeps all rows.
 - Screenshots: `outputs/agent/ui/` (`claude_*`, `voice_*`, `review_*`).
@@ -142,18 +142,18 @@ Example outputs (from the demo plus a piped chat session) are in `outputs/agent/
 - `graphs/open100_7_v1.json` (+ `.meta.json` with the patch), `open100_7_v2.json` (v1 + CR-002); both pass `validate_graph.py`
 - `sandbox/CR-00x.json`, `.patch.json`; `demo_transcript.txt`, `repl_transcript.txt`
 
-## On the website (Castor)
+## On the website (Súndoq)
 
 1. `npm --prefix simulation/viewer run dev` (or the `takween-viewer` launch config). It starts
    `python -m agent.server` from the repo `.venv` unless one already runs on port 8765.
    `TAKWEEN_AGENT=off` skips it, `TAKWEEN_AGENT=offline` forces offline mode.
    The server alone: `.venv\Scripts\python.exe -m agent.server [--offline] [-v]`.
-2. Open a sheet, click Castor. The header says `Claude (<model>)` or `offline (rule-based)`. On screens at
+2. Open a sheet, click Súndoq. The header says `Claude (<model>)` or `offline (rule-based)`. On screens at
    least 1180 px wide the panel docks to the right edge and the 3D view narrows, so the model stays visible.
 3. Type a change or click an example (built from the sheet: the tag, or type and id when an item has no
    tag, e.g. "Close gate valve (<id>)"); use the buttons under the chat (Confirm, Correction, Approve,
    Reject, Status). They send the same commands in both languages (`confirm CR-xxx`, ...).
-4. Language switch `EN / ع` in the Castor header (the rest of the viewer stays English):
+4. Language switch `EN / ع` in the Súndoq header (the rest of the viewer stays English):
    - default: the browser language; it switches to Arabic by itself when the engineer writes Arabic;
      the choice is kept in localStorage (`takween.castor.lang`);
    - every `/chat` and `/suggest` request carries `lang`, so replies, cards and example requests come back
@@ -196,7 +196,7 @@ not in the engineer's latest message.
 
 ## Enabling speech
 
-In the browser (Castor): hold the mic to talk or tap to start/stop; Esc cancels. The recording goes to
+In the browser (Súndoq): hold the mic to talk or tap to start/stop; Esc cancels. The recording goes to
 `POST /api/agent/transcribe` (local Whisper, when installed as below); without it the browser's own speech
 recognition is used where available. The text is normalised (numbers, units, tags), unknown tags are
 highlighted, and nothing is sent until the engineer presses Send. Replies can be read aloud (speaker

@@ -1,4 +1,4 @@
-"""M8: local HTTP server for the viewer's Castor panel (offline, real sockets on 127.0.0.1)."""
+"""M8: local HTTP server for the viewer's Súndoq panel (offline, real sockets on 127.0.0.1)."""
 from __future__ import annotations
 
 import json

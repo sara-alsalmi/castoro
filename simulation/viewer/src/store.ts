@@ -9,7 +9,7 @@ export interface Sel { kind: "node" | "edge"; id: string }
 
 export interface AppState {
   theme: Theme;
-  /** interface language of Castor and Review (top bar switch) */
+  /** interface language of Súndoq and Review (top bar switch) */
   lang: Lang;
   treeOpen: boolean;
   drawingOpen: boolean;
@@ -22,7 +22,7 @@ export interface AppState {
   selected: Sel | null;
   hovered: Sel | null;
   isolated: string | null;          // node id isolated with its neighbours
-  /** open change request in Castor: its affected area and changed items (3D highlight) */
+  /** open change request in Súndoq: its affected area and changed items (3D highlight) */
   crArea: { cr: string; nodes: string[]; edges: string[]; changedNodes: string[]; changedEdges: string[] } | null;
   labels: boolean;
   valve: Record<string, "open" | "closed">;
@@ -37,7 +37,7 @@ export interface AppState {
   /** thin blue outlines on parts read with low confidence (Confidence toggle) */
   confidence: boolean;
   reviewOpen: boolean;
-  /** Review mode limited to these items ("node:id" / "edge:id"), e.g. the ones Castor listed; null = all */
+  /** Review mode limited to these items ("node:id" / "edge:id"), e.g. the ones Súndoq listed; null = all */
   reviewOnly: string[] | null;
   /** part on the Review card ("node:id" / "edge:id"): solid brown outline in 3D */
   reviewCurrent: string | null;

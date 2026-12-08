@@ -1,5 +1,5 @@
 /**
- * Castor, the TAKWEEN AI agent: the single seam between the viewer and the MOC agent backend
+ * Súndoq, the TAKWEEN AI agent: the single seam between the viewer and the MOC agent backend
  * (agent/server.py, one agent per sheet). Everything the UI needs goes through here.
  */
 
@@ -54,7 +54,7 @@ export interface ReplyExtra { values?: ValueRow[]; assumptions?: AssumptionRow[]
 export interface LowConfidence { kind: "node" | "edge"; id: string; field: string; group: string; label: string; read: string; confidence: number }
 export interface StoredValue { sid: string; key: string; item: string; value: unknown; unit: string; source: string }
 
-/** Language of the Castor panel; the agent replies in it. */
+/** Language of the Súndoq panel; the agent replies in it. */
 export type AgentLang = "en" | "ar";
 
 export interface AgentHealth { ok: boolean; mode: "claude" | "offline"; model: string | null; thresholds?: { review_below: number; needs_review_below: number }; stt?: "whisper" | "fake" | "none" }

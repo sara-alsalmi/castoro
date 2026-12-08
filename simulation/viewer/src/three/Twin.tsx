@@ -191,7 +191,7 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
   useEffect(() => attachOutline(hov.flatMap((i) => twin.meshes[i]), { color: colors.hover, px: 1.5 }, 6, 2), [hov, twin, colors.hover]);
   useEffect(() => attachOutline(sel.flatMap((i) => twin.meshes[i]), { color: colors.accent, px: 2.5, xray: true, dash: 3 }, 8, 4), [sel, twin, colors.accent]);
 
-  // open change request (Castor): the changed items get an outline, everything outside the affected area is dimmed
+  // open change request (Súndoq): the changed items get an outline, everything outside the affected area is dimmed
   const crArea = useApp((s) => s.crArea);
   const crIdx = useMemo(() => {
     if (!crArea || reviewing) return null;

@@ -225,7 +225,7 @@ def test_out_of_scope_topics_get_one_sentence_naming_who_checks(tmp_path: Path, 
     assert r.text == scope.reply(key, "en") and r.text.count(".") >= 1 and "should check it" in r.text
     o.language = "ar"
     r = o.handle(ar)
-    assert r.text == scope.reply(key, "ar") and "خارج ما يفحصه كاستور" in r.text
+    assert r.text == scope.reply(key, "ar") and "خارج ما يفحصه سُندُق" in r.text
 
 
 def test_in_scope_messages_are_not_taken_as_out_of_scope():

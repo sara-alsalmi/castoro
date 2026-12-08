@@ -11,7 +11,7 @@ import type { Graph } from "../data/types";
 import { nameIndex } from "./model";
 import { partName } from "./inspText";
 
-/** Castor in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
+/** Súndoq in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
 export function CastorAvatar({ state, size, pose }: { state: AgentState; size: number; pose?: Pose }) {
   const active = pose ?? POSE_FOR_STATE[state];
   return (
@@ -111,7 +111,7 @@ function AskCard({ ask, lang, disabled, onSend }: { ask: AskRow; lang: Lang; dis
 const TALK_MS = 1600;     // talking pose after the reply arrives
 const SUCCESS_MS = 1100;  // short thumbs up, then idle
 
-/** Castor button (bottom-right of the stage) and its chat panel, talking to the MOC agent server (agent/agent.ts).
+/** Súndoq button (bottom-right of the stage) and its chat panel, talking to the MOC agent server (agent/agent.ts).
  *  The panel follows the app language; a message written in the other language is answered in that language. */
 export function Castor() {
   const [open, setOpen] = useState(false);
@@ -354,11 +354,11 @@ export function Castor() {
       />
 
       <aside className={`castor-panel${open ? " open" : ""}${rtl ? " rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} lang={lang}
-        aria-hidden={!open} inert={!open} aria-label="Castor chat">
+        aria-hidden={!open} inert={!open} aria-label="Súndoq chat">
         <header className="castor-head">
           <span className="castor-head-av"><CastorAvatar state={state} size={44} /></span>
           <div>
-            <b>{rtl ? "كاستور" : "Castor"}</b>
+            <b>{rtl ? "سُندُق" : "Súndoq"}</b>
             <small><Bidi text={status} rtl={rtl} /></small>
           </div>
           {sheetId && health && <button className="chip xs plant-btn" onClick={() => setPlantOpen(true)} title={t.plantBtnTitle}>{t.plantBtn}</button>}

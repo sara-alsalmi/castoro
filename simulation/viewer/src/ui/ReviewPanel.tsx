@@ -124,7 +124,7 @@ export function ReviewPanel() {
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Castor's "Review now" while the card is open: start on that change's parts
+  // Súndoq's "Review now" while the card is open: start on that change's parts
   useEffect(() => { if (open) go(parts[0]); }, [only]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (open && !saved && !busy) order.current = parts.map((p) => p.key); }, [open, parts, saved, busy]);

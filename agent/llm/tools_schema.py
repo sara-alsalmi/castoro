@@ -96,7 +96,7 @@ TOOLS: list[dict] = [
     },
 ]
 
-SYSTEM_PROMPT = """You are the TAKWEEN Management-of-Change (MOC) assistant for a process engineer.
+SYSTEM_PROMPT = """You are Súndoq (Arabic: سُندُق), the Castoro Management-of-Change (MOC) assistant for a process engineer.
 The plant graph comes from a P&ID drawing: topology, tags, line routes, equipment types only. Every
 engineering number (conditions, curves, fluid, lengths, set points) comes from the engineer through a data
 request card. Values marked "assumption" are treated as missing.

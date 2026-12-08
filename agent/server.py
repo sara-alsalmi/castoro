@@ -1,4 +1,4 @@
-"""Local HTTP bridge between the viewer's Castor chat panel and the MOC agent.
+"""Local HTTP bridge between the viewer's Súndoq chat panel and the MOC agent.
 
   python -m agent.server                 (Claude if ANTHROPIC_API_KEY is set, else offline)
   python -m agent.server --offline       (rule-based, no API calls)

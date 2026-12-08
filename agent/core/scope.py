@@ -1,6 +1,6 @@
-"""What Castor does not check, answered in one sentence that names who should check it (never guessed).
+"""What Súndoq does not check, answered in one sentence that names who should check it (never guessed).
 
-Castor covers steady-state, single-phase water hydraulics for line resize, valve close / open and like-for-like
+Súndoq covers steady-state, single-phase water hydraulics for line resize, valve close / open and like-for-like
 replacement. The topics below are recognised in English and Arabic before any check or LLM call.
 """
 from __future__ import annotations
@@ -42,8 +42,8 @@ TOPICS: list[tuple[str, str, str, str, str, str, str]] = [
               r"natural\s+gas|nitrogen|glycol)\b",
      r"زيت|نفط|ديزل|بنزين|أمونيا|كلور|حمض|صودا كاوية|غاز طبيعي|نيتروجين|جلايكول|بخار الماء",
      "Fluids other than water", "الموائع غير الماء",
-     "a process engineer with the fluid's properties (Castor uses water properties only)",
-     "مهندس عمليات بخصائص ذلك المائع (كاستور يستخدم خصائص الماء فقط)"),
+     "a process engineer with the fluid's properties (Súndoq uses water properties only)",
+     "مهندس عمليات بخصائص ذلك المائع (سُندُق يستخدم خصائص الماء فقط)"),
 ]
 
 _EN = {k: re.compile(en, re.IGNORECASE) for k, en, *_ in TOPICS}
@@ -59,15 +59,15 @@ def topic(text: str) -> Optional[str]:
 
 
 def reply(key: str, lang: str) -> str:
-    """The topic is outside Castor's checks and who should check it, then what Castor does check."""
+    """The topic is outside Súndoq's checks and who should check it, then what Súndoq does check."""
     row = next(t for t in TOPICS if t[0] == key)
     if lang == "ar":
-        return (f"{row[4]} خارج ما يفحصه كاستور (الهيدروليكا المستقرة للماء بطور واحد)، "
+        return (f"{row[4]} خارج ما يفحصه سُندُق (الهيدروليكا المستقرة للماء بطور واحد)، "
                 f"ويُراجَع لدى {row[6]}.\n" + NEXT["ar"])
-    return (f"{row[3]}: outside what Castor checks (steady-state, single-phase water hydraulics); "
+    return (f"{row[3]}: outside what Súndoq checks (steady-state, single-phase water hydraulics); "
             f"{row[5]} should check it.\n" + NEXT["en"])
 
 
-NEXT = {"en": "Next: Castor checks a line resize, closing or opening a valve, and a like-for-like replacement; "
+NEXT = {"en": "Next: Súndoq checks a line resize, closing or opening a valve, and a like-for-like replacement; "
               "describe one of those to start.",
-        "ar": "التالي: كاستور يفحص تغيير قطر الخط، وإغلاق الصمام أو فتحه، والاستبدال بمثيل مطابق؛ اكتب أحدها للبدء."}
+        "ar": "التالي: سُندُق يفحص تغيير قطر الخط، وإغلاق الصمام أو فتحه، والاستبدال بمثيل مطابق؛ اكتب أحدها للبدء."}

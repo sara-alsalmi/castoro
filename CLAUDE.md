@@ -1,7 +1,7 @@
-# TAKWEEN — MOC agent (Castor) + simulation viewer and site
+# TAKWEEN — MOC agent (Súndoq) + simulation viewer and site
 
 ## Scope of this repo
-- agent/: Castor, the Management of Change agent. Custom orchestrator (no LangGraph):
+- agent/: Súndoq, the Management of Change agent. Custom orchestrator (no LangGraph):
   parse the change, confirm, ask for missing data on cards, run quick then deep checks,
   approve or reject, save the approved graph version and a Markdown report.
 - simulation/: graph schema and converters, CAD/Blender assets, and the viewer + site

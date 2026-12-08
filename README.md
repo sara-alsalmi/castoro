@@ -1,13 +1,13 @@
 # TAKWEEN — MOC agent and simulation viewer
 
-Castor reviews a proposed change on a P&ID graph (Management of Change): it confirms the
+Súndoq reviews a proposed change on a P&ID graph (Management of Change): it confirms the
 change with the engineer, asks for the values the drawing does not hold, runs screening
 checks, and records the decision. The viewer shows the sheet, the 3D plant and the chat.
 
 ## Layout
 | Path | What |
 |---|---|
-| `agent/` | Castor: orchestrator, parser, checks, server, tests |
+| `agent/` | Súndoq: orchestrator, parser, checks, server, tests |
 | `simulation/schema/` | Graph JSON schema |
 | `simulation/convert/` | GraphML → graph JSON |
 | `simulation/cad/`, `simulation/blender/`, `simulation/assets/` | 3D asset pipeline |

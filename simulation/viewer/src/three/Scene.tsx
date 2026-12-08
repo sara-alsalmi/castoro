@@ -307,7 +307,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     cc.setFocalOffset((panel / 2) * worldPerPx, 0, 0, true);
   }, [focusTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // a new change request in Castor: fly once to the changed items, with some of their surroundings
+  // a new change request in Súndoq: fly once to the changed items, with some of their surroundings
   // ("Back to overview" returns to the view before)
   const crArea = useApp((s) => s.crArea);
   const flownCr = useRef<string | null>(null);

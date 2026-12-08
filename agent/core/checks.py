@@ -292,7 +292,7 @@ def spec_pump_operating_point(ctx: Ctx, cid: str, pump: str, trigger: str) -> Sp
         only = v.text(pref, "pump_carries_line_flow")
         if only == "no":
             return ToolResult("pump_operating_point", NEEDS_DATA,
-                              "other pumps share this line flow; Castor models one pump per line, so the operating "
+                              "other pumps share this line flow; Súndoq models one pump per line, so the operating "
                               "point needs a hydraulic network model", {}, ["hydraulic_model"],
                               "one pump on the line", [], "one pump delivers the line flow",
                               ["parallel or duty / standby pump operation is not modelled"])
@@ -714,7 +714,7 @@ def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
         ends = [x for x in ((ctx.plan.line.start, ctx.plan.line.end) if ctx.plan.line else ()) if gi.node_type(x) == "pump"]
         for p in dict.fromkeys(ends + lines.pumps_feeding(ctx.base, v)):
             out.append(Deep("Pump flow after opening (run-out)", gi.label(p),
-                            lambda c: (False, "flow sharing after opening is not calculated by Castor; check the pump "
+                            lambda c: (False, "flow sharing after opening is not calculated by Súndoq; check the pump "
                                        "flow against its curve with a hydraulic model (process engineer)"),
                             lambda cid: spec_like_for_like(ctx, cid)))
     out.append(Deep("Fail position stated and consistent with the change", gi.label(v), trg.fail_position,

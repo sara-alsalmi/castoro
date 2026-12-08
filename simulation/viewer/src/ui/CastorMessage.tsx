@@ -32,7 +32,7 @@ export type FieldLabels = Record<string, FieldLabel>;
 // ------------------------------------------------------------------ panel text (English / Arabic)
 
 const EN = {
-  greeting: "Hi, I'm Castor, the change review (MOC) agent. Ask about any part of this sheet, or describe a change and I'll check it.\nI assist the engineer; I don't certify a design.",
+  greeting: "Hi, I'm Súndoq, the change review (MOC) agent. Ask about any part of this sheet, or describe a change and I'll check it.\nI assist the engineer; I don't certify a design.",
   connecting: "Connecting…",
   offline: "Offline",
   claude: "Claude",
@@ -45,7 +45,7 @@ const EN = {
   close: "Close (Esc)",
   send: "Send",
   langSwitch: "Language",
-  thinkingAria: "Castor is thinking",
+  thinkingAria: "Súndoq is thinking",
   state: { AWAITING_CONFIRMATION: "awaiting confirmation", AWAITING_DATA: "awaiting data", CHECKED: "checked", APPROVED: "approved", REJECTED: "rejected" } as Record<string, string>,
   act: { confirm: "Confirm", correction: "Correction…", approve: "Approve", reject: "Reject", status: "Status" },
   correctionPrefill: "correction: ",
@@ -106,7 +106,7 @@ const EN = {
   plantBtn: "Plant data",
   plantBtnTitle: "Values the checks need, filled once for this sheet",
   plantTitle: "Plant data",
-  plantIntro: "Fill these once for this sheet. A change then asks only for what is still empty. Leave a field empty if you do not know it: Castor never assumes it.",
+  plantIntro: "Fill these once for this sheet. A change then asks only for what is still empty. Leave a field empty if you do not know it: Súndoq never assumes it.",
   plantWhole: "Whole plant",
   plantFilled: "{n} of {total} filled",
   plantSave: "Save",
@@ -136,7 +136,7 @@ const EN = {
 type Strings = typeof EN;
 
 const AR: Strings = {
-  greeting: "مرحبا، أنا كاستور، وكيل مراجعة التغييرات (MOC). اسألني عن أي قطعة في هذه اللوحة، أو صف تغييرا وسأفحصه.\nأنا أساعد المهندس، ولا أعتمد التصميم.",
+  greeting: "مرحبا، أنا سُندُق، وكيل مراجعة التغييرات (MOC). اسألني عن أي قطعة في هذه اللوحة، أو صف تغييرا وسأفحصه.\nأنا أساعد المهندس، ولا أعتمد التصميم.",
   connecting: "جار الاتصال…",
   offline: "بدون اتصال",
   claude: "Claude",
@@ -149,7 +149,7 @@ const AR: Strings = {
   close: "إغلاق (Esc)",
   send: "إرسال",
   langSwitch: "اللغة",
-  thinkingAria: "كاستور يفكر",
+  thinkingAria: "سُندُق يفكر",
   state: { AWAITING_CONFIRMATION: "بانتظار التأكيد", AWAITING_DATA: "بانتظار البيانات", CHECKED: "تم الفحص", APPROVED: "معتمد", REJECTED: "مرفوض" },
   act: { confirm: "تأكيد", correction: "تصحيح…", approve: "اعتماد", reject: "رفض", status: "الحالة" },
   correctionPrefill: "تصحيح: ",
@@ -210,7 +210,7 @@ const AR: Strings = {
   plantBtn: "بيانات المصنع",
   plantBtnTitle: "القيم التي تحتاجها الفحوص، تُعبّأ مرة واحدة لهذا المخطط",
   plantTitle: "بيانات المصنع",
-  plantIntro: "عبّئها مرة واحدة لهذا المخطط، وبعدها أي تغيير يسأل فقط عن الناقص. اترك الحقل فارغاً إذا لا تعرفه: كاستور لا يفترض أي قيمة.",
+  plantIntro: "عبّئها مرة واحدة لهذا المخطط، وبعدها أي تغيير يسأل فقط عن الناقص. اترك الحقل فارغاً إذا لا تعرفه: سُندُق لا يفترض أي قيمة.",
   plantWhole: "المصنع كاملاً",
   plantFilled: "{n} من {total} معبّأة",
   plantSave: "حفظ",
