@@ -84,7 +84,7 @@ CHOICES_AR: dict[str, str] = {
 }
 
 VALVE_AR = {"check": "صمام عدم رجوع", "gate": "صمام بوابة", "globe": "صمام غلوب", "ball": "صمام كروي",
-            "butterfly": "صمام فراشة", "control": "صمام تحكم"}
+            "butterfly": "صمام فراشة", "control": "صمام تحكم", "motor_operated": "صمام بمحرك"}
 
 
 SERVICE_AR = {"discharge non-return": "عدم رجوع الطرد", "suction isolation": "عزل السحب",

@@ -64,6 +64,12 @@ REASONS: list[tuple[str, str, str]] = [
      "هبوط الضغط {0} bar، ولا يوجد حد معتمد"),
     (rf"line loss increase {N} % > {N} % trigger", "line loss rose {0} % (limit {1} %)",
      "زاد فقد الخط {0} % (الحد {1} %)"),
+    (rf"line loss increase {N} % <= {N} % trigger and velocity {N} m/s <= {N} m/s",
+     "line loss rose {0} % (trigger {1} %), velocity {2} m/s within {3} m/s",
+     "زاد فقد الخط {0} % (حد التحفيز {1} %)، والسرعة {2} m/s ضمن {3} m/s"),
+    (rf"operating (flow and pump head|flow) change {N} % <= {N} % trigger",
+     "operating {0} change {1} %, within the {2} % trigger",
+     "تغيّر {0} {1} %، ضمن حد التحفيز {2} %"),
     (rf"new flow {N} m3/h below pump minimum continuous flow {N} m3/h", "new flow {0} m3/h below the pump minimum {1} m3/h",
      "التدفق الجديد {0} m3/h أقل من أدنى تدفق للمضخة {1} m3/h"),
     (rf"new flow {N} m3/h below required process flow {N} m3/h", "new flow {0} m3/h below the required {1} m3/h",
@@ -151,7 +157,8 @@ REASONS: list[tuple[str, str, str]] = [
     (rf"{N}(.*) outside range {N}-{N}.*", "{0}{1} outside range {2}-{3}", "{0}{1} خارج المدى {2}-{3}"),
 ]
 
-AR_WORDS = {"line": "الخط", "valve": "الصمام", "overflow": "الفيضان", "run dry": "التفريغ"}
+AR_WORDS = {"line": "الخط", "valve": "الصمام", "overflow": "الفيضان", "run dry": "التفريغ",
+            "flow and pump head": "تدفق التشغيل ورفع المضخة", "flow": "تدفق التشغيل"}
 
 
 def check_name(name: str, lang: str) -> str:
@@ -194,13 +201,59 @@ def check_rows(results: list[dict], lang: str, card: Optional[dict] = None, unkn
             n = sum(1 for f in card["fields"] if any(w.startswith(r["id"] + " ") for w in f.get("why", []))) or None
         out.append({"id": r["id"], "name": check_name(r["name"], lang), "item": r["item"], "verdict": r["verdict"],
                     "verdict_label": VERDICT.get(lang, VERDICT["en"])[r["verdict"]], "reason": reason(r, lang, n, unknown and card is None),
-                    "what_if": r.get("what_if")})
+                    "source": sources(r, lang), "what_if": r.get("what_if")})
     return out
+
+
+def sources(r: dict, lang: str, most: int = 3) -> str:
+    """Where the values of one check come from, short: 'demo, illustrative; counted on the P&ID; API RP 14E ...'.
+    Engineer and demo values first, then the drawing, then references."""
+    if r["verdict"] == "NOT RUN":
+        return ""
+    seen: list[str] = []
+    order = []
+    for inp in r.get("inputs", []):
+        raw = str(inp.get("source", ""))
+        txt, _ = short_source(raw, lang)
+        if not txt or txt in seen:
+            continue
+        seen.append(txt)
+        rank = 0 if raw.startswith(("engineer", "demo")) else 1 if raw.startswith("drawing") else 2
+        order.append((rank, len(order), txt))
+    picked = [t for _, _, t in sorted(order)[:most]]
+    more = len(order) - len(picked)
+    if more > 0:
+        picked.append(f"+{more} في التفاصيل" if lang == "ar" else f"+{more} in Details")
+    return "؛ ".join(picked) if lang == "ar" else "; ".join(picked)
+
+
+def verdict_line(cr_id: str, results: list[dict], lang: str, card: bool = False) -> str:
+    """The first sentence of a results reply: fails (named), still needs data, or passes."""
+    from .render import t
+    rows = [r for r in results if not r.get("what_if")]
+    fails = [r for r in rows if r["verdict"] == "FAIL"]
+    if fails:
+        sep = "، " if lang == "ar" else ", "
+        return t(lang, "verdict_fail", cr=cr_id, n=len(fails), names=sep.join(check_name(r["name"], lang) for r in fails))
+    needs = [r for r in rows if r["verdict"] == "NEEDS DATA"]
+    if needs:
+        return t(lang, "verdict_needs", cr=cr_id, n=len(needs))
+    if card:                                  # values asked before a check can even be listed
+        return t(lang, "verdict_wait", cr=cr_id)
+    ran = [r for r in rows if r["verdict"] == "PASS"]
+    if ran:
+        return t(lang, "verdict_pass", cr=cr_id, n=len(ran))
+    return t(lang, "verdict_none", cr=cr_id)
 
 
 def check_lines(rows: list[dict]) -> list[str]:
     """Text form of the rows (CLI and logs): '- C01 Line velocity ...: FAIL, velocity ...'."""
-    return [f"- {x['id']} {x['name']}: {x['verdict_label']}, {x['reason']}" for x in rows]
+    out = []
+    for x in rows:
+        sep = "، " if re.search(r"[؀-ۿ]", x["verdict_label"]) else ", "
+        src = f" ({x['source']})" if x.get("source") else ""
+        out.append(f"- {x['id']} {x['name']}: {x['verdict_label']}{sep}{x['reason']}{src}")
+    return out
 
 
 def deep_reason(results: list[dict], n_fields: int, lang: str) -> str:
@@ -272,7 +325,14 @@ def short_source(src: str, lang: str) -> tuple[str, bool]:
     m = re.search(r"(CR-\d+)", s)
     if s.startswith("engineer"):
         tag = m.group(1) if m else ""
+        if "stored" not in s:
+            return ("أدخلها المهندس" if lang == "ar" else "engineer"), False
         return ((f"محفوظة من المهندس {tag}" if lang == "ar" else f"stored, engineer {tag}").strip(), False)
+    m2 = re.match(r"computed by (C\d+\w*)", s)
+    if m2:
+        return (f"محسوبة في {m2.group(1)}" if lang == "ar" else f"computed by {m2.group(1)}"), False
+    if "IAPWS" in s:
+        return ("خصائص الماء IAPWS" if lang == "ar" else "IAPWS water properties"), False
     if "illustrative" in s or s.startswith("demo"):
         return ("عرض توضيحي" if lang == "ar" else "demo, illustrative"), False
     first = s.split(";")[0].split(" via ")[0]

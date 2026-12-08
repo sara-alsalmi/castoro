@@ -130,7 +130,15 @@ class Reply:
             lines += short.check_lines(self.extra["checks"])
         if self.extra.get("hint"):
             lines.append(self.extra["hint"])
+        if self.extra.get("next"):
+            lines.append(self.extra["next"])
         return "\n".join(x for x in lines if x)
+
+
+def after_verdict(message: str, *heads: str) -> str:
+    """Keep the verdict sentence first: '<verdict>\n<heads>\n<rest of the message>'."""
+    first, _, rest = message.partition("\n")
+    return "\n".join(x for x in (first, *heads, rest) if x)
 
 
 class Orchestrator:
@@ -278,8 +286,7 @@ class Orchestrator:
         self._apply_plan(cr)
         out = self._confirmation_payload(cr)
         changed = render.word_diff(old_words, plan.words, cr.lang)
-        out["message"] = render.t(cr.lang, "corrected_short", cr=cr.id, what=changed) + "\n" + \
-            render.t(cr.lang, "confirm_next_short", cr=cr.id)
+        out["message"] = render.t(cr.lang, "corrected_short", cr=cr.id, what=changed)
         return out
 
     def tool_find_affected_area(self, cr_id: str) -> dict:
@@ -448,7 +455,7 @@ class Orchestrator:
                      values_used=cr.stored_list)
         res = self._run_pipeline(cr)
         head = render.t(cr.lang, "confirmed", cr=cr.id, who=who)
-        return Reply(head + "\n" + res["message"], cr.id, cr.state, cr.card, res, details=res.get("details", ""),
+        return Reply(after_verdict(res["message"], head), cr.id, cr.state, cr.card, res, details=res.get("details", ""),
                      extra=res["extra"])
 
     def confirm_assumption(self, cr: Optional[CR], who: str) -> Reply:
@@ -545,7 +552,6 @@ class Orchestrator:
             msg.insert(2, render.t(lang, "from_mismatch", stated=w["stated_from"], frm=w["from"]))
         if low:
             msg.append(render.t(lang, "conf_first", n=len({(r["kind"], r["id"]) for r in low})))
-        msg.append(render.t(lang, "confirm_next_short", cr=cr.id))
         values = short.value_rows(cr.stored_list, lang)
         parts = [render.change_text(cr.plan.words, cr.plan.classification, lang), "",
                  render.area_text(cr.area, lang)]
@@ -557,7 +563,8 @@ class Orchestrator:
             parts += ["", render.t(lang, "conf_list")] + [f"- {render.conf_row(r)}" for r in low]
         parts += ["", render.items_list(cr.sandbox.index, cr.area, lang)]
         extra = {"values": values,
-                 "assumptions": short.assumption_rows(cr.area, cr.valves_open_confirmed, lang)}
+                 "assumptions": short.assumption_rows(cr.area, cr.valves_open_confirmed, lang),
+                 "next": render.t(lang, "confirm_next_short", cr=cr.id)}
         return {"ok": True, "cr_id": cr.id, "state": cr.state, "classification": cr.plan.classification,
                 "diff": cr.plan.ops, "words": cr.plan.words, "low_confidence": low, "values_used": cr.stored_list,
                 "area": {k: v for k, v in cr.area.items() if k not in ("nodes", "edges")}, "message": "\n".join(msg),
@@ -619,7 +626,8 @@ class Orchestrator:
         cr.log.event("verdict", "agent", verdicts={r["id"]: r["verdict"] for r in shown}, stage=stage)
         lang = cr.lang
         # short reply: at most a few lines; one row per check (structured); everything else in Details
-        parts: list[str] = []
+        parts: list[str] = [short.verdict_line(cr.id, shown, lang, bool(needs))]
+        nxt = ""
         cr.graph_search = render.graph_search(ctx, lang)
         if cr.graph_search:
             parts.append(cr.graph_search)
@@ -631,18 +639,18 @@ class Orchestrator:
             cr.log.event("card", "agent", card_id=card["card_id"], status="open", card=card)
             if stage == "quick":
                 qn = short.QUICK_NAME.get(cr.intent.kind, ("check", "الفحص"))
-                parts.append(render.t(lang, "values_needed_1" if len(needs) == 1 else "values_needed", n=len(needs),
-                                      check=qn[1] if lang == "ar" else qn[0]))
+                nxt = render.t(lang, "values_needed_1" if len(needs) == 1 else "values_needed", n=len(needs),
+                               check=qn[1] if lang == "ar" else qn[0])
             else:
-                parts.append(short.deep_reason(results, len(needs), lang)
-                             or render.t(lang, "next_card_deep", n=len(needs)))
+                nxt = (short.deep_reason(results, len(needs), lang)
+                       or render.t(lang, "next_card_deep", n=len(needs)))
         else:
             cr.state = "CHECKED"
             fails = [r for r in cr.results if r["verdict"] == "FAIL"]
             pending = [r for r in cr.results if r["verdict"] == "NEEDS DATA"]
-            parts.append(render.t(lang, "next_blocked_fail", cr=cr.id, n=len(fails)) if fails
-                         else render.t(lang, "checked_needs", cr=cr.id, n=len(pending)) if pending
-                         else render.t(lang, "next_approve", cr=cr.id))
+            nxt = (render.t(lang, "next_blocked_fail", cr=cr.id, n=len(fails)) if fails
+                   else render.t(lang, "checked_needs", cr=cr.id, n=len(pending)) if pending
+                   else render.t(lang, "next_approve", cr=cr.id))
         shown_rows = cr.results + cr.whatif
         # Details: full table, formulas, inputs and sources, what-if, other sheets, item list
         det = [render.t(lang, "results_head", cr=cr.id)]
@@ -654,7 +662,8 @@ class Orchestrator:
             det += ["", cont]
         det += ["", render.items_list(cr.sandbox.index, cr.area, lang)]
         hint = render.t(lang, "demo_hint") if card is not None and self.demo is not None else ""
-        extra = {"checks": short.check_rows(shown_rows, lang, card, bool(cr.unknown_fields)), "hint": hint}
+        extra = {"checks": short.check_rows(shown_rows, lang, card, bool(cr.unknown_fields)), "hint": hint,
+                 "next": nxt}
         return {"state": cr.state, "results": cr.results, "what_if": cr.whatif, "card": cr.card, "stage": stage,
                 "message": "\n".join(parts), "details": "\n".join(det), "extra": extra}
 
@@ -778,7 +787,7 @@ class Orchestrator:
         lang = cr.lang
         head = render.t(lang, "demo_loaded", n=out["accepted"])
         if "pipeline" in out:
-            return Reply(head + "\n" + out["pipeline"]["message"], cr.id, cr.state, cr.card, out,
+            return Reply(after_verdict(out["pipeline"]["message"], head), cr.id, cr.state, cr.card, out,
                          details=out["pipeline"].get("details", ""), extra=out["pipeline"]["extra"])
         return Reply(head + "\n" + render.t(lang, "card_left", n=out["open"], card=card["card_id"]), cr.id, cr.state,
                      card, out)
@@ -874,10 +883,38 @@ class Orchestrator:
             return Reply(render.t(self._lang, "tag_suggest", target=text, suggestions=", ".join(sugg)) +
                          ("\nReply 'yes' to use " if self._lang == "en" else "\nاكتب 'نعم' لاستخدام ") + sugg[0] + ".")
         if not it.target:
+            tag = re.search(r"\b[A-Z]{1,6}[- ]?[A-Z]{0,4}-?\d{2,5}[A-Z]?\b", text)
+            if tag:
+                return Reply(render.t(self._lang, "tag_missing", tag=tag.group(0),
+                                      example=self._example(it.kind, tag.group(0))))
             return Reply(render.t(self._lang, "not_understood"))
         out = self.tool_create_change_request(it.kind, it.target, it.side, it.from_nps, it.to_nps, it.same_attributes,
                                               text, who)
         return self._create_reply(out, text)
+
+    def _example(self, kind: str, typed: str = "") -> str:
+        """A request of the same kind with a real tag of this drawing (the closest to the typed one if any)."""
+        ar = self._lang == "ar"
+        gi = self.base_gi
+
+        def first_tag(typ: str) -> Optional[str]:
+            near = [n for _, n in gi.find(typed, [typ]).suggestions if gi.node_type(n) == typ] if typed else []
+            real = [n for t, n in gi.tags() if gi.node_type(n) == typ and "XXX" not in t.upper()]
+            prefix = re.match(r"[A-Za-z]+", typed or "")
+            same = [n for n in real if prefix and (gi.tag(n) or "").upper().startswith(prefix.group(0).upper())]
+            pool = near or same or real
+            return gi.tag(pool[0]) if pool else None
+        if kind in ("close_valve", "open_valve", "replace_like_for_like"):
+            tag = first_tag("valve")
+            if tag:
+                verb = {"close_valve": ("Close", "أغلق"), "open_valve": ("Open", "افتح"),
+                        "replace_like_for_like": ("Replace like for like", "استبدل بمثيل مطابق")}[kind]
+                return f"{verb[1] if ar else verb[0]} {tag}"
+        tag = first_tag("pump")
+        if tag:
+            return (f"قلل خط الطرد للمضخة {tag} من 6 in إلى 4 in" if ar
+                    else f"Reduce the discharge line of {tag} from 6 in to 4 in")
+        return "-"
 
     def _create_reply(self, out: dict, text: str) -> Reply:
         if not out["ok"]:
@@ -921,7 +958,7 @@ class Orchestrator:
         if out.get("skipped"):
             heads.append(render.t(lang, "unknown_kept", n=out["skipped"]))
         if "pipeline" in out:
-            return Reply("\n".join(heads + [out["pipeline"]["message"]]), cr.id, cr.state, cr.card, out,
+            return Reply(after_verdict(out["pipeline"]["message"], *heads), cr.id, cr.state, cr.card, out,
                          details=out["pipeline"].get("details", ""), extra=out["pipeline"]["extra"])
         parts = heads
         if out.get("unknown"):

@@ -134,7 +134,7 @@ def test_cli_voice_mode(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(sb, "make_speech", lambda s: FakeTranscriber(["close mov twenty-one eleven"]))
     out: list[str] = []
     cli.run(_args(tmp_path, voice=True), input_fn=_inputs("", "", "", "quit"), print_fn=out.append)
-    assert any("CR-001 - please confirm" in x for x in out)
+    assert any("CR-001: not checked yet." in x for x in out)
     ev = (tmp_path / "logs" / "CR-001.jsonl").read_text(encoding="utf-8")
     assert "speech_raw" in ev and "speech_confirmed" in ev
 

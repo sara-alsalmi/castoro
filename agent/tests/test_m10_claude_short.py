@@ -68,7 +68,7 @@ def test_deterministic_reply_wins_over_claude_text(tmp_path: Path):
         {"text": "Here is the change: inside diameter goes from 154 to 99 mm."}])
     o = Orchestrator(G7, tmp_path, llm=llm)
     r = o.handle(RESIZE)
-    assert r.cr_id == "CR-001" and r.text.startswith("CR-001 - please confirm") and "99" not in r.full
+    assert r.cr_id == "CR-001" and r.text.startswith("CR-001: not checked yet.") and "99" not in r.full
     assert r.extra["values"] and r.data["llm"]["shown"] == "deterministic"
 
 
@@ -89,7 +89,7 @@ def test_api_failure_says_so_and_continues_offline(tmp_path: Path):
     r = o.handle(RESIZE)
     first, rest = r.text.split("\n", 1)
     assert first == "Claude is not reachable (no network); answered offline."
-    assert r.cr_id == "CR-001" and rest.startswith("CR-001 - please confirm")
+    assert r.cr_id == "CR-001" and rest.startswith("CR-001: not checked yet.")
     assert o.llm_messages == []                                         # conversation left valid
     r = o.handle("confirm CR-001")                                     # deterministic in every mode
     assert r.state == "AWAITING_DATA"
@@ -122,11 +122,12 @@ def test_after_confirm_one_line_and_card_without_internal_names(tmp_path: Path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     r = o.handle("confirm CR-001")
-    assert r.text.splitlines()[-1] == "4 values needed for the line check."
+    assert r.text.splitlines()[0] == "CR-001 is not decided yet: 1 check needs data."
+    assert r.extra["next"] == "4 values needed for the line check." and r.full.endswith(r.extra["next"])
     assert "NEEDS DATA |" not in r.text and not INTERNAL.search(r.full) and not INTERNAL.search(r.details)
     assert r.card and len(r.card["fields"]) == 4
     r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
-    assert r.text.splitlines()[-1].startswith("Line loss rose ") and r.text.endswith("so I need 5 values to check the pump operating point.")
+    assert r.extra["next"].startswith("Line loss rose ") and r.extra["next"].endswith("so I need 5 values to check the pump operating point.")
     rows = {c["id"]: c for c in r.extra["checks"]}
     assert rows["C01"]["verdict"] == "PASS" and rows["C01"]["reason"].startswith("velocity ")
     assert "formula" not in r.full and "Swamee" in r.details                 # formulas and sources in Details
@@ -140,9 +141,9 @@ def test_unknown_answer_is_never_used_and_not_asked_again(tmp_path: Path):
     r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
     assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 5
     r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown\nF05 = unknown")
-    assert r.text.startswith("Noted: 5 values left as unknown.")
+    assert r.text.startswith("CR-001 is not decided yet: 1 check needs data.\nNoted: 5 values left as unknown.")
     assert r.card is None and r.state == "CHECKED"                       # the same values are not asked again
-    assert "cannot be approved yet" in r.text
+    assert "cannot be approved yet" in r.extra["next"]
     rows = {c["id"]: c for c in r.extra["checks"]}
     assert rows["C02"]["verdict"] == "NEEDS DATA"                         # the pump check stays without data
     assert "cannot be approved" in o.handle("approve CR-001").text        # approval still blocked
@@ -156,7 +157,7 @@ def test_arabic_check_names_and_verdicts(tmp_path: Path):
     r = o.handle(RESIZE_AR)
     assert r.cr_id == "CR-001"
     r = o.handle("أؤكد CR-001")
-    assert re.search("(قيم|قيمتان|قيمة) مطلوب", r.text)
+    assert re.search("(قيم|قيمتان|قيمة) مطلوب", r.extra["next"])
     row = r.extra["checks"][0]
     assert row["name"] == "فحص سرعة الخط وفقد الضغط" or re.search(r"[؀-ۿ]", row["name"])
     assert row["verdict_label"] == "تنقصه بيانات" and re.search(r"[؀-ۿ]", row["reason"])

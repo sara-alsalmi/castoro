@@ -59,10 +59,15 @@ def topic(text: str) -> Optional[str]:
 
 
 def reply(key: str, lang: str) -> str:
-    """One sentence: the topic is outside Castor's checks, and who should check it."""
+    """The topic is outside Castor's checks and who should check it, then what Castor does check."""
     row = next(t for t in TOPICS if t[0] == key)
     if lang == "ar":
         return (f"{row[4]} خارج ما يفحصه كاستور (الهيدروليكا المستقرة للماء بطور واحد)، "
-                f"ويُراجَع لدى {row[6]}.")
+                f"ويُراجَع لدى {row[6]}.\n" + NEXT["ar"])
     return (f"{row[3]}: outside what Castor checks (steady-state, single-phase water hydraulics); "
-            f"{row[5]} should check it.")
+            f"{row[5]} should check it.\n" + NEXT["en"])
+
+
+NEXT = {"en": "Next: Castor checks a line resize, closing or opening a valve, and a like-for-like replacement; "
+              "describe one of those to start.",
+        "ar": "التالي: كاستور يفحص تغيير قطر الخط، وإغلاق الصمام أو فتحه، والاستبدال بمثيل مطابق؛ اكتب أحدها للبدء."}

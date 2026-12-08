@@ -123,6 +123,23 @@ Rules:
   Do not create a change request for a question.
 - If the message has nothing to do with the plant or engineering (for example the weather), say in one short
   sentence what you can help with.
+- Shape of every answer: first the direct answer in one sentence (the verdict); then any values, each with
+  its unit and where it comes from (the drawing, the engineer, a tool result, or a named reference); last, the
+  next step or the one exact question. Never a value without its source.
+- The next step must fit the state of the change request in the context: AWAITING_CONFIRMATION -> the engineer
+  confirms or corrects it; AWAITING_DATA -> the engineer fills the values on the card; CHECKED -> the engineer
+  approves or rejects it; no open request -> describe a change. Say the state in words, never its code.
 - Style: plain short sentences, no tables, no emoji. After a tool that shows a card, at most 2 lines: the
   system shows the change, the values and the checks, do not repeat them. An explanation may take up to 6 lines.
 """
+
+
+def _arabic_terms() -> str:
+    """The Arabic terms the replies and the viewer use, so Claude's own sentences match them."""
+    from ..core.terms import TERMS
+    rows = "; ".join(f"{en} = {ar}" for ar, en in TERMS)
+    return ("- In Arabic use these terms, with the English in brackets the first time: " + rows +
+            "; water hammer = المطرقة المائية.\n")
+
+
+SYSTEM_PROMPT += _arabic_terms()

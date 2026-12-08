@@ -468,6 +468,7 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
                         <span className="cr-name"><Bidi text={c.name} rtl={m.lang === "ar"} /></span>
                         <span className={`verdict ${VERDICT_CLASS[c.verdict] ?? "nr"}`}>{c.verdict_label}</span>
                         <small className="cr-why"><Bidi text={deg(c.reason)} rtl={m.lang === "ar"} /></small>
+                        {c.source && <small className="cr-src"><Bidi text={c.source} rtl={m.lang === "ar"} /></small>}
                       </li>
                     );
                     const ran = checks.filter((c) => c.verdict !== "NOT RUN");
@@ -484,6 +485,9 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
                       </>
                     );
                   })()}
+                  {m.extra?.next && !NEXT_LINE.test(m.extra.next) && (
+                    <p className="castor-next"><Bidi text={deg(m.extra.next)} rtl={m.lang === "ar"} /></p>
+                  )}
                   {!!m.low?.length && (
                     <button className="chip review-now" title={STR[m.lang].reviewNowTitle}
                       onClick={() => useApp.getState().set({ reviewOpen: true, treeOpen: false, reviewOnly: [...new Set(m.low!.map((x) => `${x.kind}:${x.id}`))] })}>

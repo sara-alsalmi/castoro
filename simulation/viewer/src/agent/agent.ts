@@ -46,10 +46,10 @@ export interface ValueRow { sids: string[]; label: string; from: string | null; 
 /** An assumption the engineer can change with one click. */
 export interface AssumptionRow { key: string; text: string; action: string; action_label: string }
 /** One check, one line: name, verdict, short reason. */
-export interface CheckRow { id: string; name: string; item: string; verdict: string; verdict_label: string; reason: string; what_if: string | null }
+export interface CheckRow { id: string; name: string; item: string; verdict: string; verdict_label: string; reason: string; source?: string; what_if: string | null }
 /** A value missing from the request (the new size): asked in a small card, never assumed. */
 export interface AskRow { field: string; label: string; unit: string; choices: string[]; source: string; resend: string; suffix: string }
-export interface ReplyExtra { values?: ValueRow[]; assumptions?: AssumptionRow[]; checks?: CheckRow[]; ask?: AskRow; hint?: string }
+export interface ReplyExtra { values?: ValueRow[]; assumptions?: AssumptionRow[]; checks?: CheckRow[]; ask?: AskRow; hint?: string; next?: string }
 
 export interface LowConfidence { kind: "node" | "edge"; id: string; field: string; group: string; label: string; read: string; confidence: number }
 export interface StoredValue { sid: string; key: string; item: string; value: unknown; unit: string; source: string }
