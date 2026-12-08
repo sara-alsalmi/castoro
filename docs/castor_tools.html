@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Castor - الأدوات وكيف يشتغل</title>
+<style>
+@page { size: A4; margin: 13mm 14mm 14mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.3pt/1.5 "Readex Pro", "Segoe UI", Tahoma, sans-serif; color: #1d232a; }
+.page { width: 182mm; margin: 0 auto; }
+.page + .page { break-before: page; }
+@media screen { body { background: #e9e6e1; padding: 14px 0; } .page { background: #fff; padding: 13mm 14mm; width: 210mm; min-height: 297mm; margin-bottom: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.12); } }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1d232a; padding-bottom: 5px; margin-bottom: 9px; }
+header h1 { font-size: 15pt; margin: 0; }
+header span { font-size: 8pt; color: #5b6470; }
+h2 { font-size: 10.5pt; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #b9bfc7; }
+p { margin: 3px 0; }
+ul, ol { margin: 3px 0; padding-inline-start: 17px; }
+li { margin: 1.5px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 4px 0; }
+th, td { border: 1px solid #b9bfc7; padding: 3px 6px; text-align: start; vertical-align: top; }
+th { background: #eef0f2; font-weight: 600; }
+code, .en { font-family: "Segoe UI", Arial, sans-serif; direction: ltr; unicode-bidi: isolate; }
+code { font: 8pt Consolas, monospace; }
+.flow { display: flex; gap: 6px; align-items: stretch; margin: 6px 0 4px; direction: rtl; }
+.flow div { flex: 1; border: 1px solid #1d232a; padding: 5px 7px; font-size: 8.4pt; }
+.flow b { display: block; font-size: 9pt; }
+.flow .arrow { flex: none; border: 0; align-self: center; padding: 0; font-size: 12pt; }
+.box { border: 1px solid #1d232a; padding: 5px 9px; margin: 6px 0; }
+.note { border-color: #9a6200; background: #fff8ec; }
+.ok { color: #1b7a3d; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; }
+.chat { border-inline-start: 3px solid #1d232a; padding: 3px 9px; background: #f6f7f8; margin: 4px 0; font-size: 8.6pt; direction: ltr; text-align: left; font-family: "Segoe UI", Arial, sans-serif; }
+footer { margin-top: 8px; font-size: 7.6pt; color: #5b6470; border-top: 1px solid #b9bfc7; padding-top: 4px; }
+</style>
+</head>
+<body>
+
+<section class="page">
+<header><h1>كاستور - مكوّنات الوكيل وأدواته</h1><span>للفريق · صفحة 1 من 2 · ديسمبر 2026</span></header>
+
+<h2>1. كاستور عبارة عن ثلاث طبقات</h2>
+<div class="flow">
+  <div><b>1) Claude (الفهم واللغة)</b>يفهم كلام المهندس بالعربي أو الإنجليزي، ويختار الأداة المناسبة، ويصيغ الرد. <b style="display:inline">ما يحسب ولا يقرر.</b></div>
+  <div class="arrow">←</div>
+  <div><b>2) المنسّق (Orchestrator)</b>يمسك حالة كل طلب تغيير، ويطبّق القواعد: متى يسأل، ومتى يفحص، ومتى يسمح بالاعتماد.</div>
+  <div class="arrow">←</div>
+  <div><b>3) الأدوات الحسابية</b>معادلات هندسية بالكود، ولكل معادلة مرجع. هي اللي تطلع كل رقم.</div>
+</div>
+<p>إذا ما فيه مفتاح Claude، الطبقة الأولى تشتغل بقواعد بسيطة (وضع offline). الطبقتين الثانية والثالثة ما تتغير، فالحسابات والقرارات نفسها.</p>
+
+<h2>2. الأدوات اللي يقدر Claude يستدعيها (9 أدوات)</h2>
+<table>
+<tr><th>الأداة</th><th>وش تسوي</th></tr>
+<tr><td><code>create_change_request</code></td><td>تفتح طلب تغيير من كلام المهندس: النوع، والقطعة، والمقاس القديم والجديد. وترفض إذا التعديل موجود أصلاً.</td></tr>
+<tr><td><code>correct_change_request</code></td><td>تصحح طلب ما انأكد للحين، مثلاً لو المهندس غيّر المقاس أو القطعة.</td></tr>
+<tr><td><code>find_affected_area</code></td><td>تحدد الجزء المتأثر من المصنع على القراف، وتوقف عند الصمامات المقفلة والخزانات ونهايات الخطوط. ويتلوّن في 3D.</td></tr>
+<tr><td><code>ask_missing_data</code></td><td>تطلع كرت فيه القيم الناقصة اللي تحتاجها الفحوصات.</td></tr>
+<tr><td><code>record_engineer_answers</code></td><td>تحفظ إجابات المهندس، وبيانات المصنع تنحفظ مرة وحدة للشيت.</td></tr>
+<tr><td><code>run_checks</code></td><td>تشغّل الفحوصات الحسابية وترجع PASS أو FAIL أو NEEDS DATA أو NOT RUN، مع السبب والمصدر.</td></tr>
+<tr><td><code>run_what_if</code></td><td>مراجعة "ماذا لو": صمام يتقفل، أو مضخة تطيح، أو مضخة احتياطية تشتغل.</td></tr>
+<tr><td><code>describe_item</code></td><td>تجاوب عن أي قطعة في المخطط (النوع، الوسم، الحالة، المقاس، وش متصل فيها)، بدون ما تفتح طلب.</td></tr>
+<tr><td><code>get_status</code></td><td>حالة الطلب: وين وصل، ووش ناقصه، وكم فحص نجح.</td></tr>
+</table>
+
+<div class="box note"><b>قرارات المهندس بس، ومو أدوات:</b> التأكيد والاعتماد والرفض (<span class="en">confirm / approve / reject</span>). Claude ما يقدر يسويها، والنظام ياخذها من رسالة المهندس مباشرة.</div>
+
+<h2>3. الأدوات الحسابية (اللي تطلع الأرقام)</h2>
+<table>
+<tr><th>المجموعة</th><th>وش تحسب</th><th>مفعّلة الحين؟</th></tr>
+<tr><td>الأنابيب</td><td>السرعة، وفقد الضغط (Darcy-Weisbach، Swamee-Jain)، والتجهيزات (Crane K)، وحد السرعة (API RP 14E)</td><td class="ok">نعم</td></tr>
+<tr><td>المضخات</td><td>نقطة التشغيل (منحنى المضخة مع منحنى النظام)، والتدفق الأدنى، والـ dead-head</td><td class="ok">نعم</td></tr>
+<tr><td>خواص الماء</td><td>الكثافة وضغط البخار (IAPWS-IF97)، واللزوجة (IAPWS 2008)</td><td class="ok">نعم</td></tr>
+<tr><td>الوحدات</td><td>تحويل أي وحدة يدخلها المهندس للنظام الدولي (SI)</td><td class="ok">نعم</td></tr>
+<tr><td>مضخات (إضافي)</td><td>NPSH، وقدرة المحرك</td><td>لا (تظهر "خارج الفحص")</td></tr>
+<tr><td>الصمامات والأجهزة</td><td>Cv لصمام التحكم، والأوريفس، ومدى الأجهزة ونقاط الضبط، ووضع الفشل</td><td>لا</td></tr>
+<tr><td>الضغط والسلامة</td><td>تصنيف الفلانج (ASME B16.5)، وضغط التصميم، والـ thermal relief، وسعة صمام الأمان</td><td>لا</td></tr>
+<tr><td>خزانات وحرارة</td><td>منسوب الخزان، وسعة التهوية، والمبرد الهوائي</td><td>لا</td></tr>
+</table>
+<footer>الأدوات موجودة في <code>agent/llm/tools_schema.py</code> (أدوات Claude) و<code>agent/tools/</code> (الحسابات). المفعّل يتحدد في <code>agent/data/triggers.yaml</code> (<span class="en">scope: core</span>).</footer>
+</section>
+
+<section class="page">
+<header><h1>كاستور - مثال كامل، والحمايات</h1><span>للفريق · صفحة 2 من 2</span></header>
+
+<h2>4. مثال: تصغير خط تصريف مضخة من 6 إلى 4 إنش</h2>
+<table>
+<tr><th>#</th><th>المهندس</th><th>اللي يصير داخل كاستور</th><th>اللي يطلع للمهندس</th></tr>
+<tr><td>1</td><td>"قلل خط تصريف ACW-PU-211A من 6 إلى 4 إنش"</td><td>Claude يفهم الطلب ويستدعي <code>create_change_request</code>، ثم <code>find_affected_area</code></td><td>"تأكد التغيير"، والمنطقة المتأثرة ملوّنة في 3D</td></tr>
+<tr><td>2</td><td>confirm</td><td>المنسّق يشغّل <code>run_checks</code>. لو ناقصه بيانات يطلع كرت (<code>ask_missing_data</code>)</td><td>كرت القيم الناقصة، أو النتيجة مباشرة</td></tr>
+<tr><td>3</td><td>يعبّي الكرت (أول مرة بس)</td><td><code>record_engineer_answers</code>، ثم الفحص يكمل</td><td>النتيجة مع سطر "أهم النتائج"</td></tr>
+<tr><td>4</td><td>approve</td><td>نسخة جديدة من القراف، وتقرير يمر على مدقق الأرقام</td><td>رقم النسخة، والتقرير، و3D يتحدث</td></tr>
+</table>
+<p><b>اللي يشوفه المهندس بعد الفحص (من تجربة حقيقية):</b></p>
+<div class="chat">CR-001 passes the screening: the 2 checks that ran are acceptable.<br>
+Line velocity 1.19 to 2.71 m/s (limit 3.86); pressure drop 0.0487 to 0.338 bar; pump flow 80 to 76.21 m3/h (required 70).</div>
+<p>ونفس الشي لو صغّرناه لـ 3 إنش، يطلع <span class="bad">FAIL</span> والسبب واضح من السطر:</p>
+<div class="chat">Line velocity 2.71 to 4.66 m/s (limit 3.86); pressure drop 0.338 to 1.25 bar; pump flow 80 to 69.55 m3/h (required 70).</div>
+<p>يعني السرعة تعدّت الحد، والتدفق نزل تحت المطلوب. والاعتماد ينقفل لين يتعدّل الطلب.</p>
+
+<h2>5. الحمايات حول الأدوات</h2>
+<ul>
+<li><b>حارس الأرقام (guard):</b> قبل ما يطلع أي رد من Claude، يتشيك إن كل رقم فيه موجود في نتائج الأدوات أو في كلام المهندس. وإلا رد Claude ما يطلع، ويطلع بداله الرد الثابت من النظام.</li>
+<li><b>مدقق التقرير:</b> كل رقم في التقرير لازم يطابق قيمة في سجل الطلب، وإلا ما ينكتب التقرير.</li>
+<li><b>ما يخمّن:</b> القيمة الناقصة تنطلب في كرت، وما تنفترض.</li>
+<li><b>النسخة التجريبية (sandbox):</b> التعديل يتطبّق على نسخة، والأصل ما يتغير. وكل اعتماد يصير نسخة جديدة <code>_vN</code>.</li>
+<li><b>التعديل الموجود أصلاً ينرفض:</b> ما يفتح طلب ولا يسوي نسخة. والمقاس الحالي ياخذه من آخر نسخة معتمدة.</li>
+<li><b>خارج السكوب:</b> المطرقة المائية، والطور الثنائي، والإجهادات، وغيرها. يقول إنها خارج فحصه ويحدد مين يراجعها.</li>
+<li><b>السجل:</b> كل رسالة، وكل استدعاء أداة، وكل قرار، ينحفظ في ملف سجل لكل طلب. ووقت وتكلفة كل طلب لـ Claude ينحفظ بدون المفتاح.</li>
+</ul>
+
+<h2>6. وش يطلع من كاستور (المخرجات)</h2>
+<table>
+<tr><th>المخرج</th><th>فيه</th></tr>
+<tr><td>رد الشات</td><td>سطر القرار، وسطر أهم النتائج (الأرقام قبل وبعد مع الحد)، والخطوة الجاية</td></tr>
+<tr><td>التفاصيل (مطوية)</td><td>جدول الفحوصات، والمعادلات، والقيم ومصادرها، وقائمة القطع المتأثرة</td></tr>
+<tr><td>الكرت</td><td>القيم الناقصة مع الوحدات والحدود المقبولة</td></tr>
+<tr><td>التقرير (PDF)</td><td>القرار وأهم النتائج، والفحوصات، والمنطقة المتأثرة، وPSSR، والحدود، والتوقيعات. وفي آخره ملحق أ (القيم ومصادرها) وملحق ب (طريقة كل فحص)</td></tr>
+<tr><td>نسخة القراف</td><td><code>&lt;sheet&gt;_vN.json</code>، ومعها من اعتمدها ومتى، والتعديل نفسه (JSON Patch)</td></tr>
+</table>
+<footer>الأرقام في القسم 4 من تشغيل فعلي لكاستور بوضع Claude على شيت OPEN100/7، وبيانات المصنع أدخلها المهندس. الحدود في <code>triggers.yaml</code> لازم تتراجع مع مهندس عمليات قبل الاستخدام على مصنع حقيقي.</footer>
+</section>
+
+</body>
+</html>
