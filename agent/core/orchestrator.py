@@ -27,7 +27,7 @@ from .card import answer_ops, build_card, now, open_fields, validate_answer, val
 from .checks import NOT_RUN, Ctx, Values, evaluate, plan_quick, _Ids, source_text
 from .confidence import low_confidence
 from .graph_model import GraphIndex, load_graph, usable, TYPE_WORDS
-from .plantdata import PLANT_LEVEL, PlantData
+from .plantdata import CHANGE_ONLY, PLANT_LEVEL, PlantData
 from .requirements import FIELDS
 from .resolver import Resolver
 from . import triggers as trg
@@ -331,14 +331,14 @@ class Orchestrator:
                                "demo": demo})
             ref = ("node", fld["item_ref"]["id"]) if fld["item_ref"]["kind"] == "node" else \
                 ("line", tuple(fld["item_ref"]["edges"]))
-            if fld["field"] in PLANT_LEVEL:
+            if fld["field"] in PLANT_LEVEL or fld["field"] in CHANGE_ONLY:
                 prop = {"value": val, "source": "engineer", "method": method}
                 if fld["unit"] not in ("-", ""):
                     prop["unit"] = fld["unit"]
                 cr.plant_answers[fld["field"]] = prop
             if demo:
                 cr.demo_used = True
-            elif not FIELDS[fld["field"]].writes_subtype:
+            elif not FIELDS[fld["field"]].writes_subtype and fld["field"] not in CHANGE_ONLY:
                 self.plant.put(fld["field"], ref, fld["item_tag"], val, fld["unit"], by, cr.id)
                 cr.log.event("plant_data", "agent", action="stored", field=fld["field"], item=fld["item_tag"],
                              path=self._rel(self.plant.path))
@@ -733,7 +733,11 @@ class Orchestrator:
                 continue
             ref = ("node", row["ref"][1]) if row["ref"][0] == "node" else ("line", tuple(row["ref"][1]))
             old = row["value"]
-            self.plant.put(row["key"], ref, row["item"], val, unit, who, cr.id)
+            if row["key"] in CHANGE_ONLY:
+                cr.plant_answers[row["key"]] = {"value": val, "source": "engineer", "method": "entered for this change",
+                                                **({"unit": unit} if unit not in ("-", "") else {})}
+            else:
+                self.plant.put(row["key"], ref, row["item"], val, unit, who, cr.id)
             cr.log.event("stored_value_changed", who, field=row["key"], item=row["item"], old=old, value=val, unit=unit)
             done.append(f"{row['item']} {render.field_name(row['key'], cr.lang)}: {val} {'' if unit in ('-', '') else unit}".strip())
         out = self._confirmation_payload(cr)

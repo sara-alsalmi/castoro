@@ -267,3 +267,17 @@ def test_natural_count_lines_en_ar():
     for lang in ("en", "ar"):
         for key, d in render.T[lang].items():
             assert "(s)" not in d, (lang, key)
+
+
+def test_after_change_diameter_not_reused_by_a_later_change(tmp_path: Path):
+    """An inside diameter typed for one change must not replace the size-derived value of the next change."""
+    o = Orchestrator(G7, tmp_path)
+    o.handle(RESIZE)
+    o.plant.put("inside_diameter", ("line", tuple(o.crs["CR-001"].plan.line.edges)),
+                "discharge line of ACW-PU-211A", 50.0, "mm", "engineer", "CR-001")     # e.g. an older store
+    o.handle("reject CR-001")
+    o2 = Orchestrator(G7, tmp_path)
+    r = o2.handle(RESIZE)
+    d = next(v for v in r.extra["values"] if "Inside diameter" in v["label"])
+    assert "102.3" in __import__("agent.core.short", fromlist=["value_line"]).value_line(d)
+    o2.handle("reject " + r.cr_id)

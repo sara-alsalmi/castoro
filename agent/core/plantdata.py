@@ -17,6 +17,8 @@ from .logbook import utc_now
 
 # Fields stored once per plant; every other field is stored per item.
 PLANT_LEVEL = {"fluid", "pipe_material", "atmospheric_pressure", "velocity_limit", "dp_limit", "material_group"}
+# values that describe the change itself, not the plant: kept with their change request, never stored or reused
+CHANGE_ONLY = {"inside_diameter"}
 
 
 def plant_id(sheet_id: str) -> str:

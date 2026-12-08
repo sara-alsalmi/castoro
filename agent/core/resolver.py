@@ -23,7 +23,7 @@ from ..tools.water import fluid_properties
 from .card import parse_curve
 from .graph_model import GraphIndex, usable
 from .intent import ChangeIntent, Plan
-from .plantdata import PLANT_LEVEL, PlantData
+from .plantdata import CHANGE_ONLY, PLANT_LEVEL, PlantData
 from .requirements import ASME_SIZES
 from . import triggers as trg
 
@@ -76,7 +76,10 @@ class Resolver:
         return p if usable(p) else self(ref, key)
 
     def __call__(self, ref: tuple, key: str) -> Optional[dict]:
-        if key in PLANT_LEVEL:
+        if key in CHANGE_ONLY:
+            if key in self.cr_plant:
+                return self.cr_plant[key]
+        elif key in PLANT_LEVEL:
             if key in self.cr_plant:
                 return self.cr_plant[key]
             e = self.plant.get(key, None)
