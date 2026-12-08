@@ -295,7 +295,7 @@ export function AgentText({ text, lang }: { text: string; lang: Lang }) {
   const lines = text.split("\n");
   const out: ReactNode[] = [];
   const cell = (c: string, k: number): ReactNode => {
-    const v = c.trim();
+    const v = c.trim().replace(/^\*\*(.+)\*\*$/, "$1");     // a bold cell (the report's result column) shows as plain text or a chip
     if (VERDICT.test(v)) {
       return <td key={k}><span className={`verdict ${v === "PASS" ? "ok" : v === "FAIL" ? "bad" : v === "NOT RUN" ? "nr" : "nd"}`}>{t.verdict[v] ?? v}</span></td>;
     }
@@ -346,8 +346,9 @@ export function AgentText({ text, lang }: { text: string; lang: Lang }) {
 
 /** **bold** and `code` inside one line; the text between keeps its Arabic / Latin direction. */
 function Inline({ text, rtl }: { text: string; rtl: boolean }): ReactNode {
-  return <>{text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
+  return <>{text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <b key={i}><Bidi text={part.slice(2, -2)} rtl={rtl} /></b>
+      : part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <i key={i}><Bidi text={part.slice(1, -1)} rtl={rtl} /></i>
       : part.startsWith("`") && part.endsWith("`") && part.length > 2 ? <code key={i} dir="ltr">{part.slice(1, -1)}</code>
       : part ? <Bidi key={i} text={part} rtl={rtl} /> : null)}</>;
 }

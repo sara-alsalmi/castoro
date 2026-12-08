@@ -95,6 +95,8 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
     _f("max_suction_pressure", "Maximum pump suction pressure", "أقصى ضغط سحب للمضخة", "barg", min=-1, max=200),
     _f("recirculation_flow", "Flow through the minimum-flow recirculation line (from its orifice or valve datasheet)",
        "التدفق في خط إعادة التدوير للحد الأدنى (من بيانات لوح الفتحة أو الصمام)", "m3/h", min=0, max=1e5),
+    _f("pump_stopped_before_closing", "Will this pump be stopped before the valve closes (and stay stopped while it is closed)?",
+       "هل ستُوقف هذه المضخة قبل إغلاق الصمام (وتبقى متوقفة ما دام مغلقاً)؟", "-", input_type="choice", choices=YES_NO),
     _f("pump_carries_line_flow", "Is this pump the only pump delivering the flow of this line (no other pump in parallel)?",
        "هل هذه المضخة وحدها تضخ تدفق هذا الخط (بدون مضخة أخرى تعمل معها على التوازي)؟", "-", input_type="choice",
        choices=YES_NO),

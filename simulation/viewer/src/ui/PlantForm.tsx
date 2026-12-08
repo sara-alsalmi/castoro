@@ -44,6 +44,7 @@ export function PlantForm({ sheetId, lang, onClose }: { sheetId: string; lang: L
     setForm(r);
     setEdits(Object.fromEntries(changed.filter(([id]) => bad[id])));     // keep what was refused, to fix it
     setNote(fmt(t.plantSaved, { n: r.saved ?? 0 }) + (Object.keys(bad).length ? ` ${fmt(t.plantRefused, { n: Object.keys(bad).length })}` : ""));
+    if (!Object.keys(bad).length) setTimeout(onClose, 700);              // all accepted: show the note, then close
   };
 
   return (

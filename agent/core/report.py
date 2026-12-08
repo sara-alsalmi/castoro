@@ -93,14 +93,17 @@ S = {
         "continues": "Continues on another sheet, not analysed: {x}. Whatever lies beyond these connectors is "
                      "outside this screening.",
         "checks": "Checks", "th_checks": "| id | check | item | result | reason |",
-        "not_run_h": "### Checks not run",
-        "not_run_note": "A deep check runs only when its trigger fires. NOT RUN is not a pass; it does not block approval.",
-        "outside_h": "### Not covered by this screening",
+        "not_run_h": "Not run:",
+        "not_run_note": "Not run is not a pass; it does not block approval",
+        "outside_h": "Not covered by this screening (left to a process engineer; future work in Castor):",
         "outside_note": "Castor runs the core screening only. These checks apply to this change and are left to a process engineer (future work in Castor):",
-        "none": "None.", "values_h": "### Stored and reference values used",
+        "none": "None.", "values_h": "Values used and their source", "th_values": "| item | value | source |",
+        "h_decision": "Decision", "method_h": "How each check was done", "limits_h": "Limits of this screening",
+        "res_pass": "acceptable: every check that ran passed", "res_fail": "not acceptable: {x}",
+        "res_needs": "not decided: checks still wait for data",
         "sources_h": "### Sources of the numbers used", "no_inputs": "no numeric inputs",
         "criterion": "Criterion", "assumed": "Assumptions and simplifications",
-        "method": "method", "refs": "references",
+        "method": "method", "refs": "References",
         "answers_h": "Data supplied by the engineer", "th_answers": "| item | value | card | at | source |",
         "none_needed": "None needed.", "unknown": "unknown (not used)",
         "whatif_h": "What-if review", "whatif_none": "Not required for this change (no process conditions change).",
@@ -124,11 +127,14 @@ S = {
         "area": "المنطقة المتأثرة", "area_line": "العناصر: {n}، أنابيب العملية: {p}.", "bounds": "الحدود",
         "continues": "يكمل في لوحة أخرى ولم يُحلَّل: {x}. ما بعد هذه الموصلات خارج هذا الفحص.",
         "checks": "الفحوص", "th_checks": "| الرقم | الفحص | العنصر | النتيجة | السبب |",
-        "not_run_h": "### فحوص لم تُشغَّل",
-        "not_run_note": "الفحص المعمّق يُشغَّل فقط عند تحقق شرطه. «لم يُشغَّل» لا يعني مقبول، ولا يمنع الاعتماد.",
-        "outside_h": "### خارج نطاق هذا الفحص",
+        "not_run_h": "لم يُشغَّل:",
+        "not_run_note": "«لم يُشغَّل» لا يعني مقبول، ولا يمنع الاعتماد",
+        "outside_h": "خارج نطاق هذا الفحص (يراجعها مهندس عمليات؛ عمل مستقبلي في كاستور):",
         "outside_note": "كاستور يشغّل الفحص الأساسي فقط. هذه الفحوص تخص هذا التغيير ويراجعها مهندس عمليات (عمل مستقبلي في كاستور):",
-        "none": "لا يوجد.", "values_h": "### القيم المخزنة والمرجعية المستخدمة",
+        "none": "لا يوجد.", "values_h": "القيم المستخدمة ومصدرها", "th_values": "| العنصر | القيمة | المصدر |",
+        "h_decision": "القرار", "method_h": "طريقة كل فحص", "limits_h": "حدود هذا الفحص",
+        "res_pass": "مقبول: كل الفحوص التي شُغّلت مقبولة", "res_fail": "غير مقبول: {x}",
+        "res_needs": "لم يُحسم: فحوص تنتظر بيانات",
         "sources_h": "### مصادر الأرقام المستخدمة", "no_inputs": "لا مدخلات رقمية",
         "criterion": "المعيار", "assumed": "الافتراضات والتبسيطات",
         "method": "الطريقة", "refs": "المراجع",
@@ -284,36 +290,73 @@ def build_report(d: dict) -> str:
     L: list[str] = [f"# {s['title'].format(cr=d['cr_id'])}", ""]
     if d.get("demo"):
         L += [f"> {s['demo']}", ""]
-
-    # summary: what changed, the decision, the result of each check that ran
-    L += [f"## {s['summary']}", ""]
-    L.append(f"- **{s['change']}:** {_md(d['change_text'].splitlines()[0])}")
     dec = d["decision"]["decision"]
     ts = when(d["decision"]["ts"])
+    fails = [r for r in ran if r["verdict"] == "FAIL"]
+    waits = [r for r in ran if r["verdict"] == "NEEDS DATA"]
+
+    # 1. decision: what changed, who decided, the overall result
+    L += [f"## {s['h_decision']}", ""]
+    L.append(f"- **{s['change']}:** {_md(d['change_text'].splitlines()[0])}")
     L.append(f"- **{s['decision']}:** " + (s["approved"].format(who=who, ts=ts) if dec == "approved"
                                             else s["rejected"].format(who=who, ts=ts) if dec == "rejected"
                                             else s["open"].format(d=dec, who=who, ts=ts)))
-    if ran:
-        L.append(f"- **{s['results']}:**")
-        for r in ran:
-            L.append(f"  - {nm(r['name'])} ({_md(it_(r['item']))}): **{vl[r['verdict']]}**{sep}{_md(_reason(r, lang))}")
-        if dec != "rejected" and any(r["verdict"] in ("FAIL", "NEEDS DATA") for r in ran):
-            L.append(f"- {s['blocking']}")
-    else:
-        L.append(f"- {s['no_checks']}")
+    res = (s["no_checks"] if not ran else s["res_fail"].format(x=sep.join(nm(r["name"]) for r in fails)) if fails
+           else s["res_needs"] if waits else s["res_pass"])
+    L.append(f"- **{s['results']}:** {res}")
+    L.append(f"- **{s['sheet']}:** {d['sheet']} ({s['opened'].lower() if not ar else s['opened']} {when(d['created'])})")
+    if d.get("version"):
+        L.append(f"- **{s['version']}:** `{d['version']}`")
     if d.get("graph_search"):
         L.append(f"- {_md(d['graph_search'])}")
     L.append("")
 
-    L += [f"## {s['details']}", ""]
-    L += [ln for ln in d["change_text"].splitlines() if ln.strip()]
+    # 2. checks: one row each; not run and not covered as one line each
+    L += [f"## {s['checks']}", "", s["th_checks"], "|---|---|---|---|---|"]
+    for r in ran:
+        L.append(f"| {r['id']} | {_md(nm(r['name']))} | {_md(it_(r['item']))} | **{vl[r['verdict']]}** | {_md(_reason(r, lang))} |")
+    if not ran:
+        L.append(f"| - | {s['none']} | | | |")
     L.append("")
-    L.append(f"- {s['sheet']}: {d['sheet']}")
-    L.append(f"- {s['opened']}: {when(d['created'])}")
-    cls = d["classification"]
-    L.append(f"- {s['kind']}: {CLASS_AR.get(cls, cls) if ar else cls}")
+    if not_run:
+        L.append(f"*{s['not_run_h']}* " + sep.join(f"{r['id']} {_md(nm(r['name']))}: {_md(_reason(r, lang))}" for r in not_run)
+                 + f". {s['not_run_note']}")
+        L.append("")
+    if d.get("outside"):
+        L.append(f"*{s['outside_h']}* " + sep.join(f"{_md(nm(r['name']))} ({_md(it_(r['item']))})" for r in d["outside"]) + ".")
+        L.append("")
+
+    # 3. values: every number the checks used, once, with its source
+    rows: dict[tuple, str] = {}
+    for r in ran + d["whatif"]:
+        for i in r["inputs"]:
+            unit = "" if i["unit"] in ("-", None, "") else " " + i["unit"]
+            rows.setdefault((str(i["item"]), i["field"]),
+                            f"| {_md(it_(i['item']))} | {field_name(i['field'], lang)}: {_md(i['value'])}{unit} | {_md(i['source'])} |")
+    for u in d.get("unknowns", []):
+        rows.setdefault((u["item_tag"], u["field"]),
+                        f"| {_md(it_(u['item_tag']))} | {field_name(u['field'], lang)}: {s['unknown']} | {s['src_engineer']} |")
+    L += [f"## {s['values_h']}", ""]
+    order = sorted(rows, key=lambda k: (0 if k[0] in ("plant", "") else 1, k[0]))      # grouped by item
+    L += ([s["th_values"], "|---|---|---|"] + [rows[k] for k in order]) if rows else [s["none_needed"]]
     L.append("")
 
+    # 4. method: formula, criterion, references and named assumptions of each check
+    meth = [r for r in ran + d["whatif"] if r["formula"] or r.get("limit") or r["references"] or r.get("notes")]
+    if meth:
+        L += [f"## {s['method_h']}", ""]
+        for r in meth:
+            parts = [_md(r["formula"])] if r["formula"] else []
+            if r.get("limit"):
+                parts.append(f"{s['criterion']}: {_md(r['limit'])}")
+            if r["references"]:
+                parts.append(f"{s['refs']}: {_md('; '.join(r['references']))}")
+            if r.get("notes"):
+                parts.append(f"{s['assumed']}: " + "; ".join(_md(n) for n in r["notes"]))
+            L.append(f"- **{r['id']}** {_md(nm(r['name']))}: " + ". ".join(parts))
+        L.append("")
+
+    # 5. affected area: size, bounds, the main equipment
     a = d["area"]
     L += [f"## {s['area']}", "", s["area_line"].format(n=a["n_items"], p=a["n_pipes"])]
     bounds = list(dict.fromkeys(
@@ -321,91 +364,29 @@ def build_report(d: dict) -> str:
         if b["label"] != b["reason"].split(" / ")[0] else (BOUND_AR.get(b["reason"], b["reason"]) if ar else b["reason"])
         for b in a["bounds"]))
     if bounds:
-        L.append(f"{s['bounds']}: " + ("، " if ar else ", ").join(_md(b) for b in bounds) + ".")
-    L.append("")
-    L += _items_by_type(d["items"], lang, it_, sep)
-    L.append("")
+        L.append(f"{s['bounds']}: " + sep.join(_md(b) for b in bounds) + ".")
+    main = [it for it in d["items"] if it["type"] in ("pump", "tank", "vessel", "heat_exchanger", "equipment")]
+    if main:
+        L.append("")
+        L += _items_by_type(main, lang, it_, sep)
     if d.get("continues"):
-        L += [s["continues"].format(x=", ".join(_md(c) for c in d["continues"])), ""]
-
-    L += [f"## {s['checks']}", "", s["th_checks"], "|---|---|---|---|---|"]
-    for r in ran:
-        L.append(f"| {r['id']} | {_md(nm(r['name']))} | {_md(it_(r['item']))} | {vl[r['verdict']]} | {_md(_reason(r, lang))} |")
-    if not ran:
-        L.append(f"| - | {s['none']} | | | |")
-    L += ["", s["not_run_h"], ""]
-    if not_run:
-        L += [s["not_run_note"], ""]
-        for r in not_run:
-            L.append(f"- {r['id']} {_md(nm(r['name']))} ({_md(it_(r['item']))}): {_md(_reason(r, lang))}")
-    else:
-        L.append(s["none"])
-    L.append("")
-    if d.get("outside"):
-        L += [s["outside_h"], "", s["outside_note"], ""]
-        for r in d["outside"]:
-            L.append(f"- {_md(nm(r['name']))} ({_md(it_(r['item']))})")
-        L.append("")
-    if d.get("values_used"):
-        L += [s["values_h"], ""]
-        for x in d["values_used"]:
-            unit = "" if x.get("unit") in (None, "", "-") else f" {x['unit']}"
-            L.append(f"- {_md(it_(x['item']))}{sep}{field_name(x['key'], lang)}: {_md(x['value'])}{unit}{src(x['source'])}")
-        L.append("")
-    L += [s["sources_h"], ""]
-    if not ran and not d["whatif"]:
-        L.append(s["none"])
-    for r in ran + d["whatif"]:
-        L.append(f"- {r['id']} {_md(nm(r['name']))}" + ("" if r["inputs"] else f": {s['no_inputs']}"))
-        for i in r["inputs"]:       # one input per line: item, field = value unit, source
-            L.append(f"  - {_md(it_(i['item']))}{sep}{field_name(i['field'], lang)} = {_md(i['value'])}"
-                     f"{'' if i['unit'] in ('-', None, '') else ' ' + i['unit']}{src(i['source'])}")
-        if r["formula"]:
-            L.append(f"  - {s['method']}: {_md(r['formula'])}")
-        if r["references"]:
-            L.append(f"  - {s['refs']}: {_md('; '.join(r['references']))}")
-        if r.get("limit"):
-            L.append(f"  - {s['criterion']}: {_md(r['limit'])}")
-        for n in r.get("notes") or []:
-            L.append(f"  - {s['assumed']}: {_md(n)}")
-    L.append("")
-
-    L += [f"## {s['answers_h']}", ""]
-    answers = list(d["answers"]) + [dict(u, value=None) for u in d.get("unknowns", [])]
-    if answers:
-        L += [s["th_answers"], "|---|---|---|---|---|"]
-        for an in answers:
-            src = s["src_demo"] if an.get("demo") else s["src_engineer"]
-            unit = "" if an.get("unit") in (None, "", "-") else f" {an['unit']}"
-            val = s["unknown"] if an.get("value") is None else f"{_md(an['value'])}{unit}"
-            L.append(f"| {_md(it_(an['item_tag']))}{sep}{field_name(an['field'], lang)} | {val} | {an['card_id']} | {when(an['ts'])} | {src} |")
-    else:
-        L.append(s["none_needed"])
-    L.append("")
-    L += [f"## {s['whatif_h']}", ""]
+        L += ["", s["continues"].format(x=", ".join(_md(c) for c in d["continues"]))]
     if d["whatif"]:
-        for w in d["whatif"]:
-            L.append(f"- {w['id']} {w['what_if']}: {vl[w['verdict']]}, {_md(_reason(w, lang))}")
-    else:
-        L.append(s["whatif_none"])
+        L += ["", f"*{s['whatif_h']}:* " + sep.join(f"{w['id']} {w['what_if']}: {vl[w['verdict']]}" for w in d["whatif"])]
+    if d["loops"]:
+        L += ["", f"*{s['loops_h']}:* " + ", ".join(f"{x['label']} ({x['subtype']})" for x in d["loops"])]
     L.append("")
-    L += [f"## {s['loops_h']}", "", ", ".join(f"{x['label']} ({x['subtype']})" for x in d["loops"]) or s["loops_none"], ""]
-    L += [f"## {s['oos_h']}", "", OUT_OF_SCOPE_AR if ar else OUT_OF_SCOPE]
+
+    # 6. before start-up (only for a change that may go ahead)
+    if dec != "rejected":
+        L += [f"## {s['pssr_h']}", ""] + [f"- [ ] {it}" for it in d["pssr"]] + [""]
+
+    # 7. limits of this screening
+    L += [f"## {s['limits_h']}", "", OUT_OF_SCOPE_AR if ar else OUT_OF_SCOPE]
     surge = SURGE.get(d["kind"])
     if surge and (d["kind"] != "close_valve" or d.get("actuated")):
         L.append(surge[1] if ar else surge[0])
-    L.append("")
-    L += [f"## {s['pssr_h']}", ""]
-    L += [s["pssr_none"]] if dec == "rejected" else [f"- [ ] {it}" for it in d["pssr"]]
-    L.append("")
-    L += [f"## {s['record']}", ""]
-    L.append(f"- {s['base']}: `{d['base_graph']}`")
-    if d.get("version"):
-        L.append(f"- {s['version']}: `{d['version']}`")
-    if d.get("report_path"):
-        L.append(f"- {s['stored']}: `{d['report_path']}`")
-    L.append("")
-    L += [f"## {s['disc_h']}", "", DISCLAIMER_AR if ar else DISCLAIMER, ""]
+    L += ["", DISCLAIMER_AR if ar else DISCLAIMER, ""]
     if ar:                                   # English name in brackets on the first use of each term
         from .terms import bracket_first
         return bracket_first("\n".join(L))

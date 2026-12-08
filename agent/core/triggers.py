@@ -118,6 +118,22 @@ def blocked_pumps(ctx: "Ctx") -> list[str]:
     return out
 
 
+def starved_pumps(ctx: "Ctx") -> list[str]:
+    """Pumps not stopped on the drawing that lose every suction source when the changed valve closes."""
+    if "starved_pumps" in ctx.derived:
+        return ctx.derived["starved_pumps"]
+    out: list[str] = []
+    v = ctx.plan.target
+    if ctx.intent.kind == "close_valve" and v:
+        for p in lines.pumps(ctx.base):
+            if ctx.base.state(p) == "stopped":
+                continue
+            if lines.suction_has_source(ctx.base, p) and lines.suction_has_source(ctx.base, p, [v]) is False:
+                out.append(p)
+    ctx.derived["starved_pumps"] = out
+    return out
+
+
 def deadhead(ctx: "Ctx", pump: str) -> tuple[bool, str]:
     from .checks import Values, node
     prot = Values(ctx).raw(node(pump), "min_flow_protection")

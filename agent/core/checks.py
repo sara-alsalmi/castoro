@@ -511,6 +511,30 @@ def spec_deadhead(ctx: Ctx, cid: str, pump: str, trigger: str) -> Spec:
                 tier="deep", trigger=trigger)
 
 
+SUCTION = "Pump suction isolated (running dry)"
+
+
+def spec_suction_isolation(ctx: Ctx, cid: str, pump: str, trigger: str) -> Spec:
+    """Closing the valve cuts every suction source of a pump: acceptable only if the pump is stopped first
+    (isolation for maintenance); a running pump would run dry and cavitate."""
+    pref = node(pump)
+
+    def run(v: Values, c: Ctx) -> ToolResult:
+        ans = v.text(pref, "pump_stopped_before_closing")
+        v.used.append({"item": c.gi.label(pump), "field": "suction source after closing", "value": "none",
+                       "unit": "-", "source": "graph path search"})
+        if ans is None:
+            return ToolResult("suction_isolation", NEEDS_DATA, "", {}, ["pump_stopped_before_closing"],
+                              "PASS only if the pump is stopped before the valve closes", [])
+        if ans == "yes":
+            return ToolResult("suction_isolation", PASS, "no suction source; the pump is stopped before closing (engineer)",
+                              {}, [], "PASS only if the pump is stopped before the valve closes", [])
+        return ToolResult("suction_isolation", FAIL, "no suction source while the pump runs: it would run dry and cavitate",
+                          {}, [], "PASS only if the pump is stopped before the valve closes", [])
+    return Spec(cid, SUCTION, ctx.gi.label(pump), [_need(ctx, pref, "pump_stopped_before_closing", f"{cid} {SUCTION}")],
+                run, tier="deep", trigger=trigger)
+
+
 def spec_flange_rating(ctx: Ctx, cid: str, valve: str, blocked: list[str], trigger: str) -> Spec:
     name = "Flange rating vs pump shut-off pressure upstream (ASME B16.5)"
     vref = node(valve)
@@ -698,6 +722,10 @@ def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
         for p in trg.blocked_pumps(ctx):
             out.append(Deep("Pump minimum flow / deadhead", gi.label(p), lambda c, p=p: trg.deadhead(c, p),
                             lambda cid, p=p: spec_deadhead(ctx, cid, p, "")))
+        for p in trg.starved_pumps(ctx):
+            why = f"closing the valve cuts every suction source of {gi.label(p)}"
+            out.append(Deep(SUCTION, gi.label(p), lambda c, why=why: (True, why),
+                            lambda cid, p=p, why=why: spec_suction_isolation(ctx, cid, p, why)))
         blocked = trg.blocked_pumps(ctx)
         out.append(Deep("Flange rating vs pump shut-off pressure upstream (ASME B16.5)", f"upstream of {gi.label(v)}",
                         trg.flange_rating, lambda cid: spec_flange_rating(ctx, cid, v, blocked, "")))
@@ -817,7 +845,7 @@ def not_run(cid: str, d: Deep, reason: str) -> dict:
 IDENTIFY = "Equipment identification (type unknown on the drawing)"
 DEADHEAD = "Pump minimum flow / deadhead"
 RUN_OUT = "Pump flow after opening (run-out)"
-CORE_DEEP = {OP_POINT, DEADHEAD, IDENTIFY, RUN_OUT}       # deep checks of the core screening
+CORE_DEEP = {OP_POINT, DEADHEAD, IDENTIFY, RUN_OUT, SUCTION}       # deep checks of the core screening
 OUTSIDE = "not covered by this screening (future work); review by a process engineer"
 
 

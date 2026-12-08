@@ -67,6 +67,7 @@ SHORT: dict[str, tuple[str, str]] = {
     "existing_nps": ("size before the change", "القطر قبل التغيير"),
     "expected_flow": ("expected flow", "التدفق المتوقع"),
     "min_flow_protection": ("minimum-flow protection", "حماية الحد الأدنى للتدفق"),
+    "pump_stopped_before_closing": ("pump stopped before closing", "إيقاف المضخة قبل الإغلاق"),
     "shutoff_head": ("shut-off head", "رفع الإغلاق"),
     "max_suction_pressure": ("max suction pressure", "أقصى ضغط سحب"),
     "schedule": ("pipe schedule", "جدول السماكة"),

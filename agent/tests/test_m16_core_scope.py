@@ -62,9 +62,9 @@ def test_report_lists_the_checks_not_covered(tmp_path: Path):
     assert o.handle("confirm").state == "CHECKED"
     o.handle("approve")
     rep = (tmp_path / "reports" / "CR-001.md").read_text(encoding="utf-8")
-    part = rep.split("### Not covered by this screening")[1].split("###")[0]
+    part = next(ln for ln in rep.splitlines() if ln.startswith("*Not covered by this screening"))
     assert "Motor power at the new operating point (ACW-PU-211A)" in part and "NPSH" in part
-    assert "| PASS |" in rep and "Motor power" not in rep.split("### Checks not run")[0]
+    assert "| **PASS** |" in rep and not any("Motor power" in ln for ln in rep.splitlines() if ln.startswith("| C"))
 
 
 def test_close_valve_asks_no_thermal_relief_question(tmp_path: Path):
@@ -137,3 +137,34 @@ def test_demo_approval_says_the_twin_is_not_updated(tmp_path: Path):
     lines = r.text.splitlines()
     assert r.state == "APPROVED" and "not loaded into the digital twin" in r.text
     assert lines[-1].startswith("Next:")
+
+
+# ---------------------------------------------------------------- closing a pump suction valve
+
+def _suction_gate(o: Orchestrator, pump_tag: str) -> str:
+    from agent.core.lines import suction_has_source
+    gi = o.base_gi
+    p = next(n for n in gi.nodes if gi.label(n) == pump_tag)
+    return next(n for n in gi.nodes if gi.node_type(n) == "valve" and gi.subtype(n) == "gate"
+                and suction_has_source(gi, p, [n]) is False)
+
+
+@pytest.mark.parametrize("answer, verdict", [("no", "FAIL"), ("yes", "PASS")])
+def test_closing_a_pump_suction_valve_asks_if_the_pump_is_stopped(tmp_path: Path, answer: str, verdict: str):
+    o = _o(tmp_path, PUMPS)
+    gate = _suction_gate(o, "ACW-PU-211C")
+    o.handle(f"Close {gate}")
+    r = o.handle("confirm")
+    assert [f["field"] for f in r.card["fields"]] == ["pump_stopped_before_closing"]
+    r = o.handle(f"{r.cr_id} F01 = {answer}")
+    row = next(c for c in r.extra["checks"] if c["name"] == "Pump suction")
+    assert r.state == "CHECKED" and row["verdict"] == verdict
+
+
+def test_pump_stopped_answer_is_not_stored_as_plant_data(tmp_path: Path):
+    o = _o(tmp_path, PUMPS)
+    o.handle(f"Close {_suction_gate(o, 'ACW-PU-211C')}")
+    r = o.handle("confirm")
+    o.handle(f"{r.cr_id} F01 = yes")
+    o.plant.reload()
+    assert not any("pump_stopped_before_closing" in it["values"] for it in o.plant.data["items"].values())

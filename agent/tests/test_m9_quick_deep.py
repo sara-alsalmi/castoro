@@ -78,7 +78,7 @@ def test_not_run_is_shown_with_its_reason_and_does_not_block(tmp_path):
     r = o.handle("approve CR-001")
     assert r.state == "APPROVED"                         # NOT RUN does not block approval
     report = (tmp_path / "reports" / "CR-001.md").read_text(encoding="utf-8")
-    assert "### Checks not run" in report and not_run[0]["reason"] in report
+    assert "*Not run:*" in report and not_run[0]["reason"] in report
 
 
 def test_npsh_is_not_asked_on_a_discharge_reduction(tmp_path):
@@ -290,6 +290,6 @@ def test_report_follows_the_cr_language_and_lists_unknown_values(tmp_path):
     o.handle(f"reject {r.cr_id}")
     report = (tmp_path / "reports" / f"{r.cr_id}.md").read_text(encoding="utf-8")
     head = report.split("## ", 2)[1]
-    assert head.startswith("الملخص") and "رفضه المهندس" in head
-    assert "غير معروفة (لم تُستخدم)" in report and "غير مطلوبة: رُفض التغيير." in report
+    assert head.startswith("القرار") and "رفضه المهندس" in head
+    assert "غير معروفة (لم تُستخدم)" in report and "## مراجعة السلامة قبل التشغيل" not in report   # rejected: no PSSR
     assert not INTERNAL_ID.search(report) and "RFC 6902" not in report and "triggers.yaml" not in report
