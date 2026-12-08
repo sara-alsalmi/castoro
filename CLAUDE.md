@@ -1,52 +1,40 @@
-# TAKWEEN — P&ID → Graph → Simulation-ready 3D Digital Twin (capstone)
+# TAKWEEN — MOC agent (Castor) + simulation viewer and site
 
-## My scope
-- vision/structure_unet: multi-head U-Net (lines solid/non-solid, connection points,
-  symbol regions — no symbol class).
-- ocr_nlp: pretrained PaddleOCR (PP-OCRv5) + rule-based NLP (ISA-5.1 tags, line numbers)
-  + linking text to symbols/pipes.
-- Out of scope: YOLO symbol classification, ResNet/VGG16 classifiers (teammates).
+## Scope of this repo
+- agent/: Castor, the Management of Change agent. Custom orchestrator (no LangGraph):
+  parse the change, confirm, ask for missing data on cards, run quick then deep checks,
+  approve or reject, save the approved graph version and a Markdown report.
+- simulation/: graph schema and converters, CAD/Blender assets, and the viewer + site
+  (simulation/viewer, React + three.js, Vite).
+- Out of scope here: model training (structure U-Net, OCR/NLP, symbol classifiers).
+  Those live in another repo; their output (graph with confidence) is integrated later.
 
-## Compute
-- Laptop: Windows, NO GPU → code, data inspection, CPU smoke tests, full OCR.
-- Kaggle (GPU T4/P100): full U-Net training only. Kaggle notebooks must be
-  self-contained and runnable with Run All.
-- Python 3.11 venv (PaddleOCR may not support 3.13).
+## Run
+- Agent server: `.venv/Scripts/python.exe -m agent.server --port 8765`
+- Viewer: launch config "takween-viewer" (port 5173).
+- Tests: `.venv/Scripts/python.exe -m pytest agent -q`; viewer types: `npx tsc --noEmit`
+  in simulation/viewer.
+- Python 3.11 venv.
 
-## Data: PID2Graph (CC BY-SA 4.0, DOI 10.5281/zenodo.14803338)
-- URL: https://zenodo.org/records/14803338/files/PID2Graph.zip?download=1 (9,303,633,645 B)
-- Full zip is local at C:\Users\sara2\Downloads\PID2Graph.zip: read members with
-  `zipfile`, never extract it fully (remotezip only as fallback). Local sample in data/.
-- Kaggle: private dataset "pid2graph-patched" (built by scripts/make_kaggle_upload.py).
-- Subsets: "Dataset PID" (500 synth), "PID2Graph Synthetic" (250 synth),
-  "PID2Graph OPEN100" (12 REAL). Patched tiles: Synthetic 2000x2000,
-  OPEN100 1500x1500 (see outputs/inspection/dataset_stats.json for Dataset PID).
-  Per-diagram <diag>_xy_shifts.npy = tile offsets on an upscaled sheet (order/scale
-  unverified — open item).
-- Training subsets: Synthetic + Dataset PID (default). OPEN100 = test only.
-- GraphML: undirected; node attrs label,xmin,ymin,xmax,ymax; labels valve,
-  instrumentation, general, tank, arrow, inlet/outlet, pump, connector, crossing,
-  border_node (tile-cut point of an edge, tiles only), background (full sheets only;
-  ignore); edge_label ∈ {solid, non-solid}.
-- Masks: symbols = valve, instrumentation, general, tank, arrow, inlet/outlet, pump;
-  points = connector, crossing (not border_node); edges clipped at symbol boxes.
-- No text labels, no physical values. OPEN100 has no dashed lines.
-- Synthetic text is random characters → OCR/NLP is run/evaluated on OPEN100 only.
+## Data
+- Graphs: simulation/convert/graphml_to_graph.py turns PID2Graph OPEN100 GraphML into
+  the schema in simulation/schema/graph.schema.json.
+- The viewer's scripts/sync-data.mjs reads sheet images from
+  data/PID2Graph/Complete/PID2Graph OPEN100/*.png: keep that folder locally.
+- PID2Graph: CC BY-SA 4.0, DOI 10.5281/zenodo.14803338.
 
 ## Hard rules
-- Split by DIAGRAM, never by tile. OPEN100 = TEST ONLY (no training/tuning/thresholds).
-- Val = 10% of diagrams from EACH training subset (Synthetic, Dataset PID), seed 42.
-  Reproducible seeds.
-- Training masks are generated on the fly from GraphML (no per-tile files on Kaggle);
-  GT line width = per-subset median stroke width (configs/default.yaml).
-- Never invent metrics. Ask before downloading > 1 GB or installing system software.
-- Keep paths ASCII-only (OpenCV on Windows fails on non-ASCII paths).
+- Never open, read or print agent/.env or any environment variable. The API key comes
+  from ANTHROPIC_API_KEY; never write a key to a file, a log, a test or a commit.
+  Check the key only through GET /api/agent/health ("mode" must be "claude").
+- A value that is not on the drawing, not given by the engineer and not in a cited
+  reference is asked for, never assumed.
+- Never invent a number, a metric, a citation, a URL or an Arabic term source.
+  If it cannot be verified, say so and mark it.
+- Ask before adding a dependency, installing or downloading anything, or using a paid API.
+- Delete files only after confirmation.
+- Never commit data/, outputs/, *.pt, *.zip. Keep paths ASCII-only.
 
 ## Code style
-- Professional, minimal notebooks: short markdown headers only, one CONFIG cell,
-  logic in src/ functions with type hints, tqdm + logging, no print spam.
-- Outputs under outputs/<component>/<run_name>/. Never commit data/, outputs/, *.pt, *.zip.
-
-## Layout
-takween/{CLAUDE.md, requirements.txt, schemas/, vision/structure_unet/{notebooks,src,configs},
-ocr_nlp/{notebooks,src}, graph/, sim/, tools/, scripts/, docs/tasks/, data/, outputs/}
+- Code, comments and commits in English; replies to the user in Saudi Arabic.
+- Type hints, logging, small functions; outputs under outputs/<component>/<run_name>/.
