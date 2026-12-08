@@ -20,8 +20,8 @@ export const keepCamera = new WeakSet<object>();
 export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; review: string; cube: string; cubeText: string; confNeed: string; current: string; change: string }
 
 export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
-  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", review: "#f2c14b", cube: "#1e2329", cubeText: "#c9ced5", confNeed: "#5f8fac", current: "#472f26", change: "#a48cf0" },
-  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", review: "#d99a00", cube: "#f7f5ef", cubeText: "#3a4552", confNeed: "#5f8fac", current: "#472f26", change: "#6f4fd8" },
+  dark: { background: "#1a1917", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#161513", outline: "#FEF0B6", hover: "#1c2530", review: "#f2c14b", cube: "#201f1c", cubeText: "#d8d2c4", confNeed: "#5f8fac", current: "#472f26", change: "#a48cf0" },
+  light: { background: "#ece6d8", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#ddd5c4", outline: "#472F26", hover: "#1c2530", review: "#d99a00", cube: "#FFFCF2", cubeText: "#472F26", confNeed: "#5f8fac", current: "#472f26", change: "#6f4fd8" },
 };
 
 /** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
@@ -356,7 +356,7 @@ function ViewCube({ theme }: { theme: Theme3D }) {
   return (
     // beside the open panel; on narrow windows dropped below the centred "Back to overview" button
     <GizmoHelper alignment="top-right" margin={[propsOpen ? 54 + panelPx(W) : 64, propsOpen && W <= 1100 ? 112 : 64]}>
-      <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px Instrument Sans, sans-serif" />
+      <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px IBM Plex Sans, sans-serif" />
     </GizmoHelper>
   );
 }

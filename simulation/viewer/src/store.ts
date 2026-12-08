@@ -55,7 +55,9 @@ export interface AppState {
   togglePump: (id: string) => void;
 }
 
-const savedTheme = (localStorage.getItem("takween.theme") as Theme | null) ?? "dark";
+/** Shared with the Castoro site and sign-in pages, so the theme carries over between them. */
+const THEME_KEY = "cst-theme10";
+const savedTheme = ((localStorage.getItem(THEME_KEY) ?? localStorage.getItem("takween.theme")) as Theme | null) ?? "dark";
 
 export const useApp = create<AppState>((set, get) => ({
   theme: savedTheme,
@@ -88,7 +90,7 @@ export const useApp = create<AppState>((set, get) => ({
   reviewPreview: null,
   thresholds: DEFAULT_THRESHOLDS,
   set: (p) => {
-    if (p.theme) localStorage.setItem("takween.theme", p.theme);
+    if (p.theme) localStorage.setItem(THEME_KEY, p.theme);
     if (p.lang) localStorage.setItem(LANG_KEY, p.lang);
     set(p);
   },

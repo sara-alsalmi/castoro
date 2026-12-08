@@ -179,9 +179,10 @@ code, .mono { font-family: var(--font-mono); font-size: 11.5px; }
 .app { display: grid; grid-template-rows: 46px minmax(0, 1fr) 28px; grid-template-columns: minmax(0, 1fr); height: 100vh; }
 .top { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 10px 0 14px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; z-index: 30; }
 .brand { display: flex; align-items: center; gap: 9px; flex: none; }
-.brand b { font: 600 13.5px var(--font-display); letter-spacing: .24em; }
+.brand { text-decoration: none; color: inherit; }
+.brand-logo { height: 26px; width: auto; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.brand-sub { font: 500 12.5px var(--font-body); color: var(--ink-2); letter-spacing: .01em; }
 .brand .bar { width: 1px; height: 16px; background: var(--line-2); }
-.brand .ar { font: 500 16px var(--font-display); color: var(--amber); transform: translateY(-1px); }
 .logo { width: 22px; height: 22px; }
 .logo-hex { fill: none; stroke: var(--amber); stroke-width: 1.8; }
 .logo-core { fill: var(--amber); }
@@ -390,7 +391,7 @@ details.more[open] summary::before { content: "▾ "; }
   .honesty > span:not(.dot):not(.honesty-pop) { display: none; }   /* the dot keeps the hover note */
 }
 @media (max-width: 860px) {
-  .brand .bar, .brand .ar { display: none; }
+  .brand .bar, .brand-sub { display: none; }
   .btn-ghost span { display: none; }                                 /* Upload: icon only */
   .btn-ghost { padding: 0 8px; }
   .top { gap: 8px; }
@@ -768,3 +769,96 @@ details.more[open] summary::before { content: "▾ "; }
 .castor-report-btn { margin-top: 8px; }
 .castor-more { margin-top: 4px; }
 .cc-group small { display: block; margin-top: 1px; color: var(--ink-3); font: 400 10.5px var(--font-mono); letter-spacing: 0; }
+
+/* ---- Properties panel, tidy layout: title, key figures, state, details, connections */
+.insp { gap: 14px; padding: 16px 16px 18px; }
+.insp-head { align-items: center; padding: 4px 0 2px; }
+.insp-head small { font: 500 11.5px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.insp-head h2 { font-size: 22px; margin-top: 2px; }
+.insp-review { border-radius: 10px; padding: 9px 12px; background: var(--amber-soft); color: var(--ink); font-size: 12.5px; }
+.insp-review b { display: block; color: var(--amber-text); font-weight: 600; margin-bottom: 2px; }
+.insp-review ul { margin: 0; padding-inline-start: 16px; }
+.specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.spec { display: grid; gap: 3px; align-content: start; padding: 10px 11px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); min-width: 0; }
+.spec-k { font-size: 11.5px; color: var(--ink-3); }
+.spec-v { font: 500 15px/1.25 var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
+.spec .badge { justify-self: start; }
+.card { padding: 4px 14px 8px; }
+.card::before, .card::after { display: none; }
+.card h4 { margin: 10px 0 4px; font: 600 11.5px var(--font-body); letter-spacing: .04em; color: var(--ink-3); }
+.row { grid-template-columns: 88px 1fr auto; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row .k { color: var(--ink-3); }
+.badge { border: 0; padding: 0; background: none !important; font: 500 11px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.badge::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-inline-end: 5px; vertical-align: 1px; background: currentColor; opacity: .8; }
+.src-assumption { color: var(--ink-3); }
+.src-user, .src-model { color: var(--amber-text); }
+.src-ocr { color: var(--violet); }
+.src-datasheet { color: var(--green); }
+.src-note { margin: 8px 0 2px; font-size: 11.5px; color: var(--ink-3); }
+.state-row { padding: 6px 0 8px; }
+.conn-grp + .conn-grp { margin-top: 8px; }
+.conn-h { display: block; margin: 2px 0 5px; font-size: 11.5px; color: var(--ink-3); }
+.conns { gap: 5px; margin-bottom: 6px; }
+.conns li button { align-items: center; padding: 8px 10px; border-radius: 8px; }
+.conns li button:hover { transform: none; }
+.conn-name { font-size: 13px; }
+.conns li .via { padding: 0 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+.conns li .via:hover { border-color: var(--ink-3); color: var(--ink); }
+details.more { padding-top: 2px; padding-bottom: 2px; }
+details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em; text-transform: none; color: var(--ink-3); }
+.sim h4 { margin-bottom: 2px; }
+.specs .src-note { grid-column: 1 / -1; margin: 0; }
+
+/* ---- Castoro brand palette (template: cream #FEF0B6, azure #BBD3E0, brown #472F26).
+   Same dark as the Castoro site; accents move from amber/cyan to cream/azure (dark) and brown/steel (light). */
+:root, [data-theme="dark"] {
+  --bg: #0c0b0a; --panel: #141312; --panel-2: #1a1917; --raise: #222120;
+  --line: #262420; --line-2: #35322d;
+  --ink: #f3eee2; --ink-2: #b8b2a6; --ink-3: #8f897e;
+  --amber: #fef0b6; --amber-ink: #2b1c16; --amber-soft: rgba(254, 240, 182, .12); --amber-text: #fef0b6;
+  --cyan: #bbd3e0; --cyan-soft: rgba(187, 211, 224, .14);
+  --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+[data-theme="light"] {
+  --bg: #f4efe2; --panel: #fffcf2; --panel-2: #fffdf8; --raise: #ffffff;
+  --line: #e6dcc6; --line-2: #d4c7ab;
+  --ink: #2b1c16; --ink-2: #5e4c42; --ink-3: #75645a;
+  --amber: #472f26; --amber-ink: #fef0b6; --amber-soft: rgba(71, 47, 38, .09); --amber-text: #472f26;
+  --cyan: #3e6a82; --cyan-soft: rgba(62, 106, 130, .1);
+  --shadow: 0 10px 30px rgba(71, 47, 38, .12);
+}
+:root {
+  --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-theme="light"] .seg button.on { background: var(--amber); color: var(--amber-ink); }
+.seg.big button.run.on { background: var(--green); color: #fff; }
+.seg.big button.danger.on { background: var(--red); color: #fff; }
+/* header: same feel as the site nav */
+.top { padding: 0 14px 0 18px; }
+.brand-logo { height: 30px; }
+.brand-sub { font-weight: 500; color: var(--ink-2); }
+.btn-ghost, .picker-btn { border-radius: 9px; }
+.app { grid-template-rows: 54px minmax(0, 1fr) 28px; }
+/* properties panel: section titles and source tags easy to scan */
+.card h4 { font: 600 12px var(--font-body); letter-spacing: .02em; text-transform: none; color: var(--ink-2); margin: 11px 0 4px; }
+.props-bar { font: 600 12px var(--font-body); letter-spacing: .02em; text-transform: none; color: var(--ink-2); }
+.insp-head h2 { font-weight: 600; }
+.badge { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.src-drawing { color: var(--cyan); }
+.spec-v { font-weight: 600; }
+.card.more .row .v .mono { font-size: 11.5px; color: var(--ink-2); }
+.props { width: min(364px, calc(100% - 24px)); }
+.row { grid-template-columns: 84px 1fr auto; }
+/* phones: keep the whole header on one line */
+@media (max-width: 560px) {
+  .top { gap: 6px; padding: 0 8px 0 10px; }
+  .top .vsep, .picker-k { display: none; }
+  .brand-logo { height: 22px; }
+  .picker-btn { min-width: 0; padding: 0 6px 0 8px; }
+  .top-actions { gap: 0; }
+  .top-actions .icon-btn { width: 28px; }
+  .top-actions [aria-label="Screenshot"] { display: none; }
+  .lang-btn { padding: 0 7px; }
+}

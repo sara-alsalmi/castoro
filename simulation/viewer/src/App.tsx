@@ -4,7 +4,8 @@ import { useApp } from "./store";
 import { Inspector, SheetSummary } from "./ui/Inspector";
 import { DrawingView } from "./ui/DrawingView";
 import { ModelTree } from "./ui/ModelTree";
-import { Icon, IconButton, Logo } from "./ui/chrome";
+import { Icon, IconButton } from "./ui/chrome";
+import castoroLogo from "./assets/brand/castoro.webp";
 import { baseName, nameIndex, typeTitle } from "./ui/model";
 import { keepCamera, Scene, THEMES_3D, type ViewPreset } from "./three/Scene";
 import { buildTwin, type BuiltTwin } from "./three/buildTwin";
@@ -175,7 +176,7 @@ export function App() {
     if (!c) return;
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
-    a.download = `takween_${s.sheetId ?? "twin"}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
+    a.download = `castoro_${s.sheetId ?? "twin"}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
     a.click();
   };
 
@@ -202,7 +203,7 @@ export function App() {
       onDragLeave={(e) => { if (e.currentTarget === e.target) setDrag(false); }}
       onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) load({ kind: "upload", file: f }); }}>
       <header className="top">
-        <div className="brand"><Logo /><b>TAKWEEN</b><span className="bar" /><span className="ar">تكوين</span></div>
+        <a className="brand" href="/site/index.html" title="Castoro"><img className="brand-logo" src={castoroLogo} alt="Castoro" /><span className="bar" /><span className="brand-sub">{s.lang === "ar" ? "التوأم الرقمي" : "Digital twin"}</span></a>
         <span className="vsep" />
         <SheetPicker sheets={sheets} current={s.sheetId} onPick={(id) => load({ kind: "sheet", id })} />
         <button className="btn-ghost" onClick={() => fileInput.current?.click()} title="Upload a P&ID (or drop it anywhere)">

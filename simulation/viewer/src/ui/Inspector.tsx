@@ -6,10 +6,32 @@ import { connected, directConnections, human, subtypeLabel, nameIndex, nodeTitle
 import { TypeIcon } from "./icons";
 import { partTitle, pct, reviewParts, reviewRows } from "./confidence";
 
+const SRC_WORD: Record<string, string> = { drawing: "drawing", assumption: "assumed", ocr: "OCR", model: "model", datasheet: "datasheet", reference: "reference", user: "you" };
+
+/** Where a value came from (drawing, OCR, assumed, you...). */
 export function Badge({ src }: { src?: string }) {
   if (!src) return null;
-  return <span className={`badge src-${src}`} title={`source: ${src}`}>{src}</span>;
+  return <span className={`badge src-${src}`} title={`source: ${src}`}>{SRC_WORD[src] ?? src}</span>;
 }
+
+/** Key figures shown as tiles under the title. */
+function Specs({ items }: { items: { k: string; v: ReactNode; src?: string }[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="specs">
+      {items.map((it) => (
+        <div className="spec" key={it.k}>
+          <span className="spec-k">{it.k}</span>
+          <span className="spec-v">{it.v}</span>
+          <Badge src={it.src} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const ROLE_ORDER = ["suction", "upstream", "discharge", "downstream", "tap", "connected"];
+const ROLE_TITLE: Record<string, string> = { suction: "Suction side", upstream: "Upstream", discharge: "Discharge side", downstream: "Downstream", tap: "Instrument taps", connected: "Connected" };
 
 function Row({ k, children, src, wide, cls }: { k: string; children: ReactNode; src?: string; wide?: boolean; cls?: string }) {
   return (
@@ -60,26 +82,35 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
   const pipes = conns.filter((c) => c.edge.kind === "pipe");
   const lines = uniqueProps(pipes.map((c) => c.edge.line_no));
   const sizes = uniqueProps(pipes.map((c) => c.edge.props.nps));
-  const extra = Object.entries(n.props ?? {}).filter(([k]) => k !== "gt_label");
+  const extra = Object.entries(n.props ?? {}).filter(([k]) => k !== "gt_label") as [string, Prop<unknown>][];
   const review = shownReviewReasons(g, n);
+  const title = names.get(n.id)?.name ?? nodeTitle(n);
+  const specs = [
+    ...(sizes.length ? [{ k: "Size", v: sizes.map((s) => `NPS ${s.value}${s.unit === "in" ? "″" : ""}`).join(" · "), src: sizes[0]?.source }] : []),
+    ...extra.slice(0, sizes.length ? 2 : 3).map(([k, p]) => ({ k: human(k), v: fmt(p.value), src: p.source })),
+  ];
+  const rest = extra.slice(specs.length - (sizes.length ? 1 : 0));
+  const groups = ROLE_ORDER.map((r) => ({ r, items: near.filter((c) => roleOf(g, n.id, c.edge) === r) })).filter((x) => x.items.length);
   return (
     <>
       <header className="insp-head">
         <span className="insp-ic"><TypeIcon n={n} size={26} /></span>
         <div>
           <small>{typeTitle(n.type)}{subtypeLabel(n) ? ` · ${subtypeLabel(n)}` : ""}</small>
-          <h2>{names.get(n.id)?.name ?? nodeTitle(n)}</h2>
+          <h2>{title}</h2>
           {names.get(n.id)?.qualifier && <span className="qual">{names.get(n.id)!.qualifier}</span>}
         </div>
       </header>
+      {review.length > 0 && <div className="insp-review"><b>Needs review</b><ul>{review.map((r) => <li key={r}>{r}</li>)}</ul></div>}
+      <Specs items={specs} />
+
       <div className="card">
-        {review.length > 0 && <Row k="Needs review" wide cls="review"><ul>{review.map((r) => <li key={r}>{r}</li>)}</ul></Row>}
+        <h4>Identification</h4>
         <Row k="Type" src="drawing">{typeTitle(n.type)}</Row>
         <Row k="Subtype" src={subtypeLabel(n) ? n.subtype?.source : undefined}>{subtypeLabel(n) ?? <i className="muted">not identified</i>}</Row>
         <Row k="Tag" src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">not on drawing</i>}</Row>
         <Row k="Line no." wide src={lines[0]?.source}>{lines.length ? lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />) : <i className="muted">—</i>}</Row>
-        <Row k="Size" src={sizes[0]?.source}>{sizes.length ? sizes.map((s) => `NPS ${s.value}${s.unit === "in" ? "″" : ""}`).join(" · ") : "—"}</Row>
-        {extra.map(([k, p]) => <Row key={k} k={human(k)} src={(p as Prop<unknown>).source}>{fmt((p as Prop<unknown>).value)}</Row>)}
+        {rest.map(([k, p]) => <Row key={k} k={human(k)} src={p.source}>{fmt(p.value)}</Row>)}
       </div>
 
       {(n.type === "valve" || n.type === "pump") && (
@@ -107,20 +138,24 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
 
       <div className="card">
         <h4>Connected <span className="cnt">{near.length}</span></h4>
-        <ul className="conns">
-          {near.map(({ node: other, edge }) => (
-            <li key={other.id}>
-              <button onClick={() => select({ kind: "node", id: other.id })}>
-                <TypeIcon n={other} />
-                <span className="conn-name">{names.get(other.id)?.full ?? nodeTitle(other)}</span>
-                <em className={`role r-${roleOf(g, n.id, edge)}`}>{roleOf(g, n.id, edge)}</em>
-              </button>
-              <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="Select the pipe">
-                NPS {fmt(edge.props.nps?.value)}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {groups.map(({ r, items }) => (
+          <div className="conn-grp" key={r}>
+            {(groups.length > 1 || r !== "connected") && <span className="conn-h">{ROLE_TITLE[r] ?? r}</span>}
+            <ul className="conns">
+              {items.map(({ node: other, edge }) => (
+                <li key={other.id}>
+                  <button onClick={() => select({ kind: "node", id: other.id })}>
+                    <TypeIcon n={other} />
+                    <span className="conn-name">{names.get(other.id)?.full ?? nodeTitle(other)}</span>
+                  </button>
+                  <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="Select the pipe">
+                    NPS {fmt(edge.props.nps?.value)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
       <MoreDetails rows={[["Graph id", n.id], ["Type (raw)", `${n.type}${n.subtype?.value ? ` / ${n.subtype.value}` : ""}`], ["Ports", n.ports.map((p) => `${p.id}:${p.role?.value ?? "?"}`).join("  ")], ["Box (px)", n.bbox_px.map((v) => Math.round(v)).join(", ")]]} />
     </>
@@ -129,10 +164,10 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
 
 function MoreDetails({ rows }: { rows: [string, string][] }) {
   return (
-    <details className="card more">
-      <summary>More details</summary>
+    <div className="card more">
+      <h4>Technical</h4>
       {rows.map(([k, v]) => <Row key={k} k={k}><span className="mono">{v}</span></Row>)}
-    </details>
+    </div>
   );
 }
 
@@ -148,12 +183,15 @@ function EdgeInspector({ g, e, names }: { g: Graph; e: GEdge; names: Map<string,
           <h2 className="mono-h" title={e.line_no?.value ?? ""}>{e.line_no?.value ?? "No line number"}</h2>
         </div>
       </header>
+      <Specs items={[
+        { k: "Size", v: e.props.nps ? `NPS ${e.props.nps.value}″` : "—", src: e.props.nps?.source },
+        { k: "Schedule", v: fmt(e.props.schedule?.value), src: e.props.schedule?.source },
+      ]} />
       <div className="card">
+        <h4>Details</h4>
         <Row k="Line no." wide src={e.line_no?.value ? e.line_no.source : undefined}>{e.line_no?.value ? <LineValue text={e.line_no.value} /> : <i className="muted">not on drawing</i>}</Row>
-        <Row k="Size" src={e.props.nps?.source}>{e.props.nps ? `NPS ${e.props.nps.value}″` : "—"}</Row>
-        <Row k="Schedule" src={e.props.schedule?.source}>{fmt(e.props.schedule?.value)}</Row>
+        <Row k="Service" src={e.props.role?.source}>{human(String(e.props.role?.value ?? "")) || "—"}</Row>
         <Row k="Flow" src={e.props.flow?.source}>{fmt(e.props.flow?.value)}{e.props.flow?.method ? <small className="method"> · {e.props.flow.method.replace(/_/g, " ")}</small> : null}</Row>
-        <Row k="Service" src={e.props.role?.source}>{human(String(e.props.role?.value ?? ""))}</Row>
       </div>
       <div className="card">
         <h4>Connects</h4>
