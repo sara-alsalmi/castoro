@@ -125,7 +125,14 @@ def deadhead(ctx: "Ctx", pump: str) -> tuple[bool, str]:
         return False, "minimum-flow protection not stated"
     if prot["value"] == "no":
         return True, f"{ctx.gi.label(pump)} loses every discharge path and has no minimum-flow protection"
-    return False, f"{ctx.gi.label(pump)} has minimum-flow protection (engineer)"
+    return True, (f"{ctx.gi.label(pump)} loses every discharge path; its recirculation must still pass the pump "
+                  "minimum flow")
+
+
+def motor_power(ctx: "Ctx") -> tuple[bool, str]:
+    if any(k.endswith(":new_flow") for k in ctx.derived):
+        return True, "new pump operating point computed"
+    return False, "operating flow and pressure after the change not computed (pump check not run)"
 
 
 def flange_rating(ctx: "Ctx") -> tuple[bool, str]:

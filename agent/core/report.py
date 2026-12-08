@@ -97,6 +97,7 @@ S = {
         "not_run_note": "A deep check runs only when its trigger fires. NOT RUN is not a pass; it does not block approval.",
         "none": "None.", "values_h": "### Stored and reference values used",
         "sources_h": "### Sources of the numbers used", "no_inputs": "no numeric inputs",
+        "criterion": "Criterion", "assumed": "Assumptions and simplifications",
         "method": "method", "refs": "references",
         "answers_h": "Data supplied by the engineer", "th_answers": "| item | value | card | at | source |",
         "none_needed": "None needed.", "unknown": "unknown (not used)",
@@ -125,6 +126,7 @@ S = {
         "not_run_note": "الفحص المعمّق يُشغَّل فقط عند تحقق شرطه. «لم يُشغَّل» لا يعني مقبول، ولا يمنع الاعتماد.",
         "none": "لا يوجد.", "values_h": "### القيم المخزنة والمرجعية المستخدمة",
         "sources_h": "### مصادر الأرقام المستخدمة", "no_inputs": "لا مدخلات رقمية",
+        "criterion": "المعيار", "assumed": "الافتراضات والتبسيطات",
         "method": "الطريقة", "refs": "المراجع",
         "answers_h": "البيانات التي أدخلها المهندس", "th_answers": "| العنصر | القيمة | البطاقة | الوقت | المصدر |",
         "none_needed": "لم تُطلب بيانات.", "unknown": "غير معروفة (لم تُستخدم)",
@@ -353,6 +355,10 @@ def build_report(d: dict) -> str:
             L.append(f"  - {s['method']}: {_md(r['formula'])}")
         if r["references"]:
             L.append(f"  - {s['refs']}: {_md('; '.join(r['references']))}")
+        if r.get("limit"):
+            L.append(f"  - {s['criterion']}: {_md(r['limit'])}")
+        for n in r.get("notes") or []:
+            L.append(f"  - {s['assumed']}: {_md(n)}")
     L.append("")
 
     L += [f"## {s['answers_h']}", ""]

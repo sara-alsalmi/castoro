@@ -30,6 +30,8 @@ CHECK_NAMES: dict[str, tuple[str, str]] = {
     "Equipment identification (type unknown on the drawing)": ("Equipment type", "تحديد نوع المعدة"),
     "Fail position stated and consistent with the change": ("Fail position", "وضع الصمام عند العطل"),
     "Pump minimum flow / deadhead": ("Pump minimum flow", "أدنى تدفق للمضخة"),
+    "Motor power at the new operating point": ("Motor power", "قدرة المحرك"),
+    "Pump flow after opening (run-out)": ("Pump flow after opening", "تدفق المضخة بعد الفتح"),
     "Flange rating vs pump shut-off pressure upstream (ASME B16.5)": ("Flange rating", "تصنيف الشفّات"),
     "Thermal relief of a blocked-in liquid-full section": ("Thermal relief", "التنفيس الحراري"),
     "Tank level: time to overflow or run dry at the new flows": ("Tank level", "مستوى الخزان"),
@@ -98,6 +100,17 @@ REASONS: list[tuple[str, str, str]] = [
     (r"(.+) loses every discharge path and has no minimum-flow protection",
      "{0} loses its discharge path, no minimum-flow protection", "{0} يفقد مسار الطرد ولا توجد حماية أدنى تدفق"),
     (r"(.+) has minimum-flow protection \(engineer\)", "{0} has minimum-flow protection", "{0} لديه حماية أدنى تدفق"),
+    (r"(.+) loses every discharge path; its recirculation must still pass the pump minimum flow",
+     "{0} loses its discharge path; recirculation checked", "{0} يفقد مسار الطرد؛ يُفحص تدفق إعادة التدوير"),
+    (r"new pump operating point computed", "new operating point computed", "حُسبت نقطة التشغيل الجديدة"),
+    (rf"shaft power {N} kW <= motor rating {N} kW", "shaft power {0} kW within the {1} kW motor",
+     "قدرة العمود {0} kW ضمن قدرة المحرك {1} kW"),
+    (rf"shaft power {N} kW > motor rating {N} kW", "shaft power {0} kW above the {1} kW motor",
+     "قدرة العمود {0} kW أعلى من قدرة المحرك {1} kW"),
+    (r"flow sharing after opening is not calculated by Castor.*", "not calculated by Castor; check with a hydraulic model",
+     "لا يحسبه كاستور؛ يُراجع بنموذج هيدروليكي"),
+    (r"other pumps share this line flow.*", "other pumps share the line; needs a hydraulic network model",
+     "مضخات أخرى تشارك الخط؛ يحتاج نموذج شبكة هيدروليكي"),
     (r"every pump keeps a discharge path; the line does not see pump shut-off pressure",
      "every pump keeps a discharge path", "كل المضخات تحتفظ بمسار طرد"),
     (r"blocked-in question not answered", "blocked-in question not answered", "لم تتم الإجابة عن سؤال الحجز"),
@@ -222,7 +235,8 @@ VALUE_NAMES = {
     "dp_limit": ("Pressure drop limit", "حد هبوط الضغط"),
     "flow_rate": ("Design flow", "التدفق التصميمي"),
     "expected_flow": ("Expected flow", "التدفق المتوقع"),
-    "length": ("Line length", "طول الخط"),
+    "length": ("Straight length", "طول الأنابيب المستقيمة"),
+    "fittings": ("Valves and fittings", "الصمامات والوصلات"),
     "fluid": ("Fluid", "المائع"),
     "existing_nps": ("Size before the change", "القطر قبل التغيير"),
 }
@@ -252,7 +266,9 @@ def short_source(src: str, lang: str) -> tuple[str, bool]:
     if "Moody" in s:
         return ("Moody 1944، فولاذ تجاري" if lang == "ar" else "Moody 1944, commercial steel"), False
     if "14E" in s:
-        return ("API RP 14E", False)
+        return (("API RP 14E، مرجع غير محقق" if lang == "ar" else "API RP 14E, reference not verified"), False)
+    if s.startswith("drawing") and "counted" in s:
+        return (("معدودة من المخطط" if lang == "ar" else "counted on the P&ID"), False)
     m = re.search(r"(CR-\d+)", s)
     if s.startswith("engineer"):
         tag = m.group(1) if m else ""

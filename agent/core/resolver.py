@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 from typing import Any, Callable, Optional
 
-from ..tools.pipes import REF_14E, erosional_velocity_m_s
+from ..tools.pipes import K_N, REF_14E, erosional_velocity_m_s
 from ..tools.water import fluid_properties
 from .card import parse_curve
 from .graph_model import GraphIndex, usable
@@ -108,7 +108,7 @@ class Resolver:
         if props is None:
             return None
         return {"value": props[prop_key], "unit": unit, "source": "reference",
-                "method": f"{props['sources'][field]}, {fl['value']}"}
+                "method": f"{props['sources'][field]}, {fl['value']}, at 1.01325 bara"}
 
     def _ref_density(self, ref: tuple) -> Optional[dict]:
         return self._water(ref, "density", "kg/m3", "density_kg_m3")
@@ -151,6 +151,32 @@ class Resolver:
         if self.intent.kind == "resize_line" and self.intent.to_nps is not None:
             return self._id_from({"value": self.intent.to_nps})
         return self._id_from(self.get(ref, "existing_nps"))
+
+    def _ref_fittings(self, ref: tuple) -> Optional[dict]:
+        """Valves and tees on the changed line, counted on the drawing (elbows are asked: not on a P&ID)."""
+        line = self.plan.line
+        if ref[0] != "line" or line is None:
+            return None
+        gi = self.gi
+        counts: dict[str, int] = {}
+        left_out: list[str] = []
+        for n in line.inline:
+            t, st = gi.node_type(n), (gi.subtype(n) if gi.subtype_known(n) else "unknown")
+            if t == "valve":
+                if st in K_N or st == "butterfly":
+                    counts[st] = counts.get(st, 0) + 1
+                elif st != "unknown":
+                    left_out.append(f"{st} valve")
+            elif t == "junction" and st == "tee":
+                counts["tee_run"] = counts.get("tee_run", 0) + 1
+        for n in (line.start, line.end):
+            if gi.node_type(n) == "junction" and gi.subtype_known(n) and gi.subtype(n) == "tee":
+                counts["tee_branch"] = counts.get("tee_branch", 0) + 1
+        text = ", ".join(f"{k}={v}" for k, v in counts.items()) or "none"
+        notes = ["counted from the P&ID", "check valves taken as swing type", "a tee at a line end taken as branch flow"]
+        if left_out:
+            notes.append("not included: " + ", ".join(left_out) + " (its pressure drop is set by the valve)")
+        return {"value": text, "unit": "-", "source": "drawing", "method": "; ".join(notes)}
 
     def _ref_velocity_limit(self, ref: tuple) -> Optional[dict]:
         cfg = trg.config()["velocity_limit"]

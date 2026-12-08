@@ -47,7 +47,7 @@ def test_card_matches_schema(tmp_path):
 def _deep(tmp_path: Path) -> tuple[Orchestrator, dict]:
     """Answer the quick card; the pump trigger fires and the deep card asks for pump data."""
     o, _ = _open(tmp_path)
-    r = o.handle("CR-001 F01=80 F02=35 F03=water 20 degC")
+    r = o.handle("CR-001 F01=80 F02=35 F03=water 20 degC F04=0")
     assert r.card is not None and r.card["stage"] == "deep"
     return o, r.card
 
@@ -55,7 +55,7 @@ def _deep(tmp_path: Path) -> tuple[Orchestrator, dict]:
 def test_card_asks_size_and_real_length(tmp_path):
     _, card = _open(tmp_path)
     assert card["stage"] == "quick"
-    assert [f["field"] for f in card["fields"]] == ["flow_rate", "length", "fluid"]
+    assert [f["field"] for f in card["fields"]] == ["flow_rate", "length", "fluid", "elbows"]
     length = _field(card, "length")
     assert length["unit"] == "m"
     assert "length" in length["label"].lower()

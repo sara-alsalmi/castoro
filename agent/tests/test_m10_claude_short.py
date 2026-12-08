@@ -122,11 +122,11 @@ def test_after_confirm_one_line_and_card_without_internal_names(tmp_path: Path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     r = o.handle("confirm CR-001")
-    assert r.text.splitlines()[-1] == "3 values needed for the line check."
+    assert r.text.splitlines()[-1] == "4 values needed for the line check."
     assert "NEEDS DATA |" not in r.text and not INTERNAL.search(r.full) and not INTERNAL.search(r.details)
-    assert r.card and len(r.card["fields"]) == 3
-    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC")
-    assert r.text.splitlines()[-1].startswith("Line loss rose ") and r.text.endswith("so I need 4 values to check the pump operating point.")
+    assert r.card and len(r.card["fields"]) == 4
+    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
+    assert r.text.splitlines()[-1].startswith("Line loss rose ") and r.text.endswith("so I need 5 values to check the pump operating point.")
     rows = {c["id"]: c for c in r.extra["checks"]}
     assert rows["C01"]["verdict"] == "PASS" and rows["C01"]["reason"].startswith("velocity ")
     assert "formula" not in r.full and "Swamee" in r.details                 # formulas and sources in Details
@@ -137,10 +137,10 @@ def test_unknown_answer_is_never_used_and_not_asked_again(tmp_path: Path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     o.handle("confirm CR-001")
-    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC")
-    assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 4
-    r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown")
-    assert r.text.startswith("Noted: 4 values left as unknown.")
+    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
+    assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 5
+    r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown\nF05 = unknown")
+    assert r.text.startswith("Noted: 5 values left as unknown.")
     assert r.card is None and r.state == "CHECKED"                       # the same values are not asked again
     assert "cannot be approved yet" in r.text
     rows = {c["id"]: c for c in r.extra["checks"]}
@@ -191,12 +191,12 @@ def _args(tmp_path: Path):
 
 
 def test_cli_multiline_answer_block_f03_accepted(tmp_path: Path):
-    lines = [RESIZE, "confirm", "F01 = 80 m3/h", "F02 = 35 m", "F03 = water 25 degC", "", "reject", "quit"]
+    lines = [RESIZE, "confirm", "F01 = 80 m3/h", "F02 = 35 m", "F03 = water 25 degC", "F04 = 0", "", "reject", "quit"]
     it = iter(lines)
     out: list[str] = []
     cli.run(_args(tmp_path), input_fn=lambda p="": next(it), print_fn=out.append)
     text = "\n".join(out)
-    assert "Got it, 3 values saved." in text and "not accepted" not in text
+    assert "Got it, 4 values saved." in text and "not accepted" not in text
 
 
 def test_answer_for_a_field_not_on_the_card_is_named(tmp_path: Path):
@@ -209,9 +209,9 @@ def test_answer_for_a_field_not_on_the_card_is_named(tmp_path: Path):
     o.handle("reject CR-001")
     o.handle(RESIZE)
     r = o.handle("confirm CR-002")
-    assert [f["field"] for f in r.card["fields"]] == ["flow_rate", "length"]
-    r = o.handle("F01 = 80 m3/h\nF03 = water 25 degC")
-    assert "F03 is not on D02-1" in r.text or re.search(r"F03 is not on \S+ \(fields F01-F02\)", r.text), r.text
+    assert [f["field"] for f in r.card["fields"]] == ["flow_rate", "length", "elbows"]
+    r = o.handle("F01 = 80 m3/h\nF04 = water 25 degC")
+    assert "F04 is not on D02-1" in r.text or re.search(r"F04 is not on \S+ \(fields F01-F03\)", r.text), r.text
     assert "()" not in r.text
     o.handle("reject CR-002")
 

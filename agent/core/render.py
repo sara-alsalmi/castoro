@@ -88,6 +88,7 @@ T: dict[str, dict[str, str]] = {
         "corrected_short": "{cr} - corrected: {what}.",
         "graph_lost": "Graph search: closing {valve} leaves {pumps} without a discharge path.",
         "graph_kept": "Graph search: every pump keeps a discharge path when {valve} closes.",
+        "reroute_note": "The flow that moves to other paths is not calculated.",
         "continues": "Continues on another sheet, not analysed: {sheets}.",
         "next_card_quick": "The card below asks {n} values for the quick check.",
         "next_card_quick_one": "The card below asks 1 value for the quick check.",
@@ -198,6 +199,7 @@ T: dict[str, dict[str, str]] = {
         "corrected_short": "{cr} - تم التصحيح: {what}.",
         "graph_lost": "بحث المخطط: إغلاق {valve} يترك {pumps} بلا مسار طرد.",
         "graph_kept": "بحث المخطط: كل المضخات تحتفظ بمسار طرد عند إغلاق {valve}.",
+        "reroute_note": "التدفق الذي ينتقل إلى المسارات الأخرى لا يُحسب.",
         "continues": "يستمر في مخطط آخر، لم يحلل: {sheets}.",
         "next_card_quick": "البطاقة أدناه تطلب {n} قيمة للفحص السريع.",
         "next_card_quick_one": "البطاقة أدناه تطلب قيمة واحدة للفحص السريع.",
@@ -405,9 +407,9 @@ def graph_search(ctx: Any, lang: str) -> str:
     from . import triggers as trg
     lost = trg.blocked_pumps(ctx)
     valve = ctx.gi.label(ctx.plan.target)
-    if lost:
-        return t(lang, "graph_lost", valve=valve, pumps=", ".join(ctx.gi.label(p) for p in lost))
-    return t(lang, "graph_kept", valve=valve)
+    head = (t(lang, "graph_lost", valve=valve, pumps=", ".join(ctx.gi.label(p) for p in lost)) if lost
+            else t(lang, "graph_kept", valve=valve))
+    return head + " " + t(lang, "reroute_note")
 
 
 def continues_text(area: dict, lang: str) -> str:

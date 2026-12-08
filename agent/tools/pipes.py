@@ -57,15 +57,84 @@ def darcy_dp(f: float, length_m: float, d_m: float, rho: float, v: float) -> flo
     return f * (length_m / d_m) * rho * v * v / 2.0
 
 
-def line_head_loss(q_m3s: float, d_m: float, length_m: float, eps_m: float, rho: float, mu: float) -> float:
-    """Friction head loss of a line [m of fluid] at flow q (used for system curves)."""
+def line_head_loss(q_m3s: float, d_m: float, length_m: float, eps_m: float, rho: float, mu: float,
+                   n_fittings: float = 0.0) -> float:
+    """Head loss of a line [m of fluid] at flow q: pipe friction plus fittings (used for system curves)."""
     from .common import G
 
     if q_m3s <= 0:
         return 0.0
     v = velocity(q_m3s, d_m)
     f, _ = friction_factor(reynolds(rho, v, d_m, mu), eps_m, d_m)
-    return darcy_dp(f, length_m, d_m, rho, v) / (rho * G)
+    return (darcy_dp(f, length_m, d_m, rho, v) + fittings_dp(n_fittings, eps_m, d_m, rho, v)) / (rho * G)
+
+
+# ---------------------------------------------------------------- fittings and valves (minor losses)
+
+# Resistance of fittings and fully open valves as K = n f_T, n = equivalent length in pipe diameters (L/D),
+# f_T = friction factor in the fully turbulent zone for the pipe size. Values as listed in Crane TP-410,
+# Appendix A "Representative resistance coefficients K"; NOT yet checked against a copy (to verify).
+REF_K = "Crane TP-410, Appendix A, K = n f_T (reference, not verified)"
+K_N = {
+    "gate": 8,            # gate valve, full open
+    "ball": 3,            # ball valve, full bore
+    "plug": 18,           # plug valve, straight way
+    "globe": 340,         # globe valve, full open
+    "check": 100,         # swing check valve (taken as swing type)
+    "elbow": 30,          # standard 90 degree elbow
+    "tee_run": 20,        # standard tee, flow through run
+    "tee_branch": 60,     # standard tee, flow through branch
+}
+K_NAMES = {"gate": "gate valve", "ball": "ball valve", "plug": "plug valve", "globe": "globe valve",
+           "check": "check valve (swing)", "butterfly": "butterfly valve", "elbow": "90 deg elbow",
+           "tee_run": "tee, run", "tee_branch": "tee, branch"}
+
+
+def butterfly_n(d_m: float) -> int:
+    """Butterfly valve n by size (Crane TP-410: NPS 2-8: 45, 10-14: 35, 16-24: 25), size from the inside diameter."""
+    return 45 if d_m <= 0.22 else 35 if d_m <= 0.34 else 25
+
+
+def f_turbulent(eps_m: float, d_m: float) -> float:
+    """Friction factor in the fully turbulent zone: Swamee-Jain with Re -> infinity, 0.25 / log10(eps/(3.7 D))^2."""
+    return 0.25 / math.log10(eps_m / (3.7 * d_m)) ** 2
+
+
+def fittings_n(counts: dict[str, float], d_m: float) -> float:
+    """Sum of n (L/D) over the counted fittings; unknown kinds raise KeyError."""
+    tot = 0.0
+    for k, c in counts.items():
+        tot += c * (butterfly_n(d_m) if k == "butterfly" else K_N[k])
+    return tot
+
+
+def fittings_dp(n_sum: float, eps_m: float, d_m: float, rho: float, v: float) -> float:
+    """Pressure drop of the fittings dp = (sum n) f_T rho v^2 / 2 [Pa]."""
+    if n_sum <= 0:
+        return 0.0
+    return n_sum * f_turbulent(eps_m, d_m) * rho * v * v / 2.0
+
+
+def parse_fittings(text: str) -> dict[str, float]:
+    """'gate=1, check=1, tee_run=1' -> {kind: count}; 'none' -> {}. Unknown kinds raise ValueError."""
+    t = (text or "").strip().lower()
+    if t in ("", "none", "0"):
+        return {}
+    out: dict[str, float] = {}
+    for part in t.replace(";", ",").split(","):
+        if not part.strip():
+            continue
+        if "=" not in part:
+            raise ValueError(f"'{part.strip()}' is not kind=count")
+        k, c = (x.strip() for x in part.split("=", 1))
+        if k not in K_N and k != "butterfly":
+            raise ValueError(f"unknown fitting '{k}' (known: {', '.join(list(K_N) + ['butterfly'])})")
+        n = float(c)
+        if n < 0 or n != int(n):
+            raise ValueError(f"count of {k} must be a whole number >= 0")
+        if n:
+            out[k] = out.get(k, 0) + n
+    return out
 
 
 def line_hydraulics(
@@ -122,7 +191,7 @@ def erosional_velocity_m_s(rho: float, c_factor: float) -> float:
     return c_factor / math.sqrt(rho_lb_ft3) * 0.3048
 
 
-REF_14E = "API RP 14E, 5th ed. (1991), section 2.5 (erosional velocity)"
+REF_14E = "API RP 14E, 5th ed. (1991), section 2.5 (erosional velocity) (reference, not verified)"
 
 
 def line_change_check(
@@ -136,34 +205,60 @@ def line_change_check(
     d_old_m: Optional[float] = None,
     dp_max_pa_per_m: Optional[float] = None,
     v_max_source: str = "",
+    fittings: Optional[dict[str, float]] = None,
+    fittings_missing: bool = False,
 ) -> ToolResult:
     """Quick line check: velocity and pressure drop at the design flow, before (d_old) and after (d_new).
 
     PASS if the new velocity <= v_max and, when a company limit is given, the new dp/100 m <= that limit.
     Without a company pressure-drop limit the pressure drop is reported, not judged.
     """
-    formula = "v = Q/(pi D^2/4); Re = rho v D/mu; f = Swamee-Jain; dp = f (L/D) rho v^2/2; old and new D at the same Q"
-    refs = [REF_SJ, REF_DW] + ([v_max_source] if v_max_source else [])
+    formula = ("v = Q/(pi D^2/4); Re = rho v D/mu; f = Swamee-Jain; dp = f (L/D) rho v^2/2 + (sum n) f_T rho v^2/2; "
+               "old and new D at the same Q")
+    refs = [REF_SJ, REF_DW] + ([REF_K] if fittings else []) + ([v_max_source] if v_max_source else [])
     miss = missing_inputs(flow=q_m3s, inside_diameter=d_new_m, length=length_m, roughness=eps_m, density=rho,
-                          viscosity=mu, velocity_limit=v_max)
+                          viscosity=mu, velocity_limit=v_max) + (["fittings"] if fittings_missing else [])
     if miss:
         return needs_data("line_change_check", miss, formula, refs)
     assert q_m3s is not None and d_new_m is not None and length_m is not None and eps_m is not None
     assert rho is not None and mu is not None and v_max is not None
+    fit = fittings or {}
 
-    def calc(d: float) -> tuple[float, float, float]:
+    def calc(d: float) -> tuple[float, float, float, float, float, str]:
         v = velocity(q_m3s, d)
-        f, _ = friction_factor(reynolds(rho, v, d, mu), eps_m, d)
-        return v, darcy_dp(f, length_m, d, rho, v), f
+        re = reynolds(rho, v, d, mu)
+        f, regime = friction_factor(re, eps_m, d)
+        dpf = fittings_dp(fittings_n(fit, d), eps_m, d, rho, v)
+        return v, darcy_dp(f, length_m, d, rho, v) + dpf, f, dpf, re, regime
 
-    v1, dp1, f1 = calc(d_new_m)
+    v1, dp1, f1, dpf1, re1, reg1 = calc(d_new_m)
     out: dict = {"velocity_new_m_s": rnd(v1, 3), "dp_new_bar": rnd(dp1 / 1e5, 3),
                  "dp_new_bar_per_100m": rnd(dp1 / length_m * 100 / 1e5, 3), "friction_factor_new": rnd(f1, 3),
-                 "velocity_limit_m_s": rnd(v_max, 3)}
+                 "velocity_limit_m_s": rnd(v_max, 3), "reynolds_new": rnd(re1, 3)}
+    if fit:
+        out.update({"dp_fittings_new_bar": rnd(dpf1 / 1e5, 3), "fittings_n_new": rnd(fittings_n(fit, d_new_m), 4),
+                    "f_turbulent_new": rnd(f_turbulent(eps_m, d_new_m), 3)})
+    regimes = [reg1]
     if d_old_m is not None:
-        v0, dp0, _ = calc(d_old_m)
+        v0, dp0, _, dpf0, _, reg0 = calc(d_old_m)
+        regimes.append(reg0)
         out.update({"velocity_old_m_s": rnd(v0, 3), "dp_old_bar": rnd(dp0 / 1e5, 3),
                     "loss_increase_pct": rnd((dp1 / dp0 - 1) * 100, 3) if dp0 > 0 else None})
+        if fit:
+            out["dp_fittings_old_bar"] = rnd(dpf0 / 1e5, 3)
+    tnotes = []
+    if fit:
+        tnotes.append("fittings counted: " + ", ".join(f"{K_NAMES.get(k, k)} {c:g}" for k, c in fit.items())
+                      + f"; K = n f_T ({REF_K})")
+    else:
+        tnotes.append("no fittings or valves counted on the line; pipe friction only")
+    if v_max_source:
+        tnotes.append(f"velocity limit from {v_max_source}")
+    if any(r.startswith("transitional") for r in regimes):
+        tnotes.append("Reynolds number between 2000 and 4000: the larger of the laminar and turbulent friction "
+                      "factors is used (conservative)")
+    limit = f"velocity <= {out['velocity_limit_m_s']} m/s" + (
+        f"; pressure drop <= {rnd(dp_max_pa_per_m * 100 / 1e5, 3)} bar/100 m" if dp_max_pa_per_m is not None else "")
     problems, notes = [], []
     if v1 > v_max:
         problems.append(f"velocity {out['velocity_new_m_s']} m/s above limit {out['velocity_limit_m_s']} m/s")
@@ -181,8 +276,8 @@ def line_change_check(
                      + (f" (was {out['dp_old_bar']} bar)" if "dp_old_bar" in out else "")
                      + ", no company limit stored")
     if problems:
-        return ToolResult("line_change_check", FAIL, "; ".join(problems), out, [], formula, refs)
-    return ToolResult("line_change_check", PASS, "; ".join(notes), out, [], formula, refs)
+        return ToolResult("line_change_check", FAIL, "; ".join(problems), out, [], formula, refs, limit, tnotes)
+    return ToolResult("line_change_check", PASS, "; ".join(notes), out, [], formula, refs, limit, tnotes)
 
 
 # ---------------------------------------------------------------- flange rating (ASME B16.5)
@@ -224,7 +319,7 @@ def design_pressure_check(
     PASS if p_max <= min(B16.5 rating at design temperature, design pressure). Gauge pressures in bar.
     """
     formula = "p_allow = min(ASME B16.5 rating(group, class, T_design), p_design); PASS if p_max <= p_allow"
-    ref = _ratings()["standard"]
+    ref = _ratings()["standard"] + " (reference, not verified)"
     miss = missing_inputs(max_operating_pressure=p_max_operating_bar, flange_class=pressure_class,
                           design_temperature=design_temp_c, material_group=material_group)
     if miss:

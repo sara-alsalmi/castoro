@@ -19,6 +19,7 @@ import yaml
 from ..llm.base import LLMCallFailed, LLMClient
 from ..llm.tools_schema import SYSTEM_PROMPT, TOOLS
 from . import affected as aff
+from . import scope
 from . import render
 from . import short
 from . import metering
@@ -189,6 +190,12 @@ class Orchestrator:
         if p.kind == "yes" and self.pending_suggestion is not None:
             it, self.pending_suggestion = self.pending_suggestion, None
             return self._reply_create(it, who, text)
+        oos = scope.topic(text)
+        if oos is not None:                   # outside steady-state water hydraulics: one sentence, never a guess
+            msg = scope.reply(oos, self._lang)
+            if cr:
+                cr.log.event("out_of_scope", "agent", topic=oos, message=msg)
+            return Reply(msg, cr.id if cr else None, cr.state if cr else None)
         if self.llm is not None:
             return self._llm_turn(text, who, p, cr)
         return self._offline_turn(p, cr, who, text)
@@ -563,7 +570,7 @@ class Orchestrator:
         seen: set = set()
         rows: list[dict] = []
         keys_line = ["flow_rate", "expected_flow", "length", "fluid", "existing_nps", "inside_diameter_existing",
-                     "inside_diameter", "roughness", "velocity_limit", "dp_limit"]
+                     "inside_diameter", "roughness", "velocity_limit", "dp_limit", "fittings"]
         refs: list[tuple[tuple, str]] = []
         for s in plan_quick(ctx, _Ids()):
             refs += [(nd.ref, nd.key) for nd in s.needs]
@@ -575,7 +582,7 @@ class Orchestrator:
                 continue
             seen.add(ident)
             p = v.raw(ref, key)
-            if p is None or p.get("source") not in ("engineer", "reference", "rule"):
+            if p is None or p.get("source") not in ("engineer", "reference", "rule", "drawing"):
                 continue
             if p.get("source") == "engineer" and not str(p.get("method", "")).startswith("stored"):
                 continue                       # stated in this request (e.g. the old size): not a stored value
@@ -597,7 +604,7 @@ class Orchestrator:
             cr.log.event("tool_call", "agent", tool=r["tool"], check=r["id"], name=r["name"], item=r["item"],
                          what_if=r["what_if"], inputs=r["inputs"], outputs=r["outputs"], verdict=r["verdict"],
                          reason=r["reason"], missing=r["missing"], formula=r["formula"], references=r["references"],
-                         tier=r["tier"], trigger=r["trigger"])
+                         limit=r.get("limit", ""), notes=r.get("notes", []), tier=r["tier"], trigger=r["trigger"])
         shown = [r for r in results if r.get("show", True)]
         cr.results = [r for r in shown if not r["what_if"]]
         cr.whatif = [r for r in shown if r["what_if"]]

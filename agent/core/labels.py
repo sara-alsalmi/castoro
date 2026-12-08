@@ -9,7 +9,12 @@ from ..tools.water import FLUID_TEMPS_C
 # Short row labels for the viewer's card form (the long label stays in the info popup).
 SHORT: dict[str, tuple[str, str]] = {
     "flow_rate": ("design flow (now)", "التدفق التصميمي (الحالي)"),
-    "length": ("line length", "طول الخط"),
+    "length": ("straight length", "طول الأنابيب المستقيمة"),
+    "elbows": ("90 degree elbows", "أكواع 90 درجة"),
+    "fittings": ("valves and fittings", "الصمامات والوصلات"),
+    "pump_carries_line_flow": ("only pump on the line", "المضخة الوحيدة على الخط"),
+    "pump_efficiency": ("pump efficiency", "كفاءة المضخة"),
+    "motor_rating": ("motor rated power", "القدرة المقننة للمحرك"),
     "flow": ("flow", "التدفق"),
     "inside_diameter": ("new inside diameter", "القطر الداخلي الجديد"),
     "inside_diameter_existing": ("existing inside diameter", "القطر الداخلي الحالي"),

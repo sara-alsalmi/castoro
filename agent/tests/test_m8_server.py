@@ -172,6 +172,7 @@ def test_complete_card_is_returned_after_the_last_answers(base):
     _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "load demo data"})
     assert r["card"]["stage"] == "deep"
     _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "load demo data"})
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "load demo data"})
     assert r["state"] == "CHECKED"
     assert r["card"] is not None and r["card"]["status"] == "complete" and r["fields"]
 
