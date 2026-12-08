@@ -19,7 +19,7 @@ import yaml
 from ..llm.base import LLMCallFailed, LLMClient
 from ..llm.tools_schema import SYSTEM_PROMPT, TOOLS
 from . import affected as aff
-from . import scope
+from . import scope, terms
 from . import render
 from . import short
 from . import metering
@@ -159,6 +159,13 @@ class Orchestrator:
 
     # ================================================================ chat entry point
     def handle(self, text: str, who: Optional[str] = None) -> Reply:
+        r = self._handle(text, who)
+        if self._lang == "ar":                # one Arabic term per idea, English in brackets on its first use
+            r.text = terms.bracket_first(r.text)
+            r.details = terms.bracket_first(r.details)
+        return r
+
+    def _handle(self, text: str, who: Optional[str] = None) -> Reply:
         who = who or self.engineer
         self._last_engineer_text = text
         self._lang = self.language if self.language in ("en", "ar") else detect_lang(text)

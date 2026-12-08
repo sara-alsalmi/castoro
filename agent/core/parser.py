@@ -89,7 +89,7 @@ def _same_attrs(t: str) -> list[str]:
     attrs = []
     for key, pat in [("type", r"\btype\b|النوع"), ("size", r"\bsize\b|القطر|الحجم"),
                      ("pressure class", r"\b(class|rating)\b|الفئة"), ("materials", r"\bmaterials?\b|المادة|المواد"),
-                     ("fail position", r"\bfail\b|وضع الفشل")]:
+                     ("fail position", r"\bfail\b|وضع الفشل|عند العطل")]:
         if re.search(pat, t, re.IGNORECASE):
             attrs.append(key)
     return attrs

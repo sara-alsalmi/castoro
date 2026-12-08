@@ -21,7 +21,7 @@ CHECK_NAMES: dict[str, tuple[str, str]] = {
     "Velocity and pressure drop of the line it opens": ("Line velocity and pressure drop", "سرعة الخط وهبوط الضغط"),
     "Like-for-like confirmation (same type, size, class, materials, fail position)": ("Like-for-like", "استبدال بمثيل مطابق"),
     "Pump head at the new operating point (system curve vs pump curve)": ("Pump operating point", "نقطة تشغيل المضخة"),
-    "NPSH available vs required at the new flow": ("NPSH", "صافي ضاغط السحب (NPSH)"),
+    "NPSH available vs required at the new flow": ("NPSH", "صافي الرفع الموجب عند السحب"),
     "Instrument identification": ("Instrument type", "تحديد نوع الجهاز"),
     "Alarm and trip set points still meaningful": ("Alarm and trip set points", "نقاط الإنذار والفصل"),
     "Instrument range and set points": ("Instrument range and set points", "مدى الجهاز ونقاط الضبط"),
@@ -85,7 +85,7 @@ REASONS: list[tuple[str, str, str]] = [
     (rf"operating flow changes by {N} % > {N} %", "operating flow changes {0} %, above {1} %",
      "يتغير تدفق التشغيل {0} %، أكثر من {1} %"),
     (rf"pump head \(discharge pressure\) changes by {N} % > {N} %", "pump head changes {0} %, above {1} %",
-     "يتغير ضاغط المضخة {0} %، أكثر من {1} %"),
+     "يتغير رفع المضخة {0} %، أكثر من {1} %"),
     (r"line loss before and after the change not computed", "line loss not computed yet", "لم يُحسب فقد الخط بعد"),
     (r"the tank's inflow and outflow paths do not go through the changed (line|valve)",
      "tank flows do not pass the changed {0}", "تدفقات الخزان لا تمر عبر {0} المتغيّر"),
@@ -122,9 +122,9 @@ REASONS: list[tuple[str, str, str]] = [
     (r"(.+) valve has a fail-safe actuator", "{0} valve has a fail-safe actuator", "صمام {0} له مشغّل بوضع أمان"),
     (r"(.+) valve: no fail-safe actuator.*", "{0} valve has no fail-safe actuator", "صمام {0} بلا مشغّل بوضع أمان"),
     (r"(.+) valve is not actuated; no fail position", "{0} valve is not actuated", "صمام {0} غير مزوّد بمشغّل"),
-    (r"fail position '(.+)' matches required '(.+)'", "fail position {0} as required", "وضع العطل {0} كما هو مطلوب"),
+    (r"fail position '(.+)' matches required '(.+)'", "fail position {0} as required", "وضع الصمام عند العطل {0} كما هو مطلوب"),
     (r"fail position '(.+)' differs from required '(.+)'", "fail position {0}, required {1}",
-     "وضع العطل {0} والمطلوب {1}"),
+     "وضع الصمام عند العطل {0} والمطلوب {1}"),
     (rf"flow through pump {N} m3/h >= minimum {N} m3/h", "flow {0} m3/h above the {1} m3/h minimum",
      "التدفق {0} m3/h فوق الحد الأدنى {1} m3/h"),
     (rf"deadhead \(no flow path\): {N} m3/h < minimum {N} m3/h", "deadhead: {0} m3/h, minimum {1} m3/h",
@@ -262,7 +262,7 @@ def short_source(src: str, lang: str) -> tuple[str, bool]:
     """(short citation, is an assumption)."""
     s = src or ""
     if "B36.10M" in s and "STD" in s:
-        return ("ASME B36.10M، بافتراض سماكة STD" if lang == "ar" else "ASME B36.10M, STD wall assumed"), True
+        return ("ASME B36.10M، بافتراض جدول السماكة STD" if lang == "ar" else "ASME B36.10M, STD wall assumed"), True
     if "Moody" in s:
         return ("Moody 1944، فولاذ تجاري" if lang == "ar" else "Moody 1944, commercial steel"), False
     if "14E" in s:

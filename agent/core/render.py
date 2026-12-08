@@ -281,7 +281,7 @@ def change_text(words: dict, cls: str, lang: str) -> str:
         out.append(t(lang, a, valve=words["valve"], subtype=words["subtype"].replace("_", " "), frm=words["from"],
                      to=words["to"], start=words["start"], end=words["end"]))
     else:
-        out.append(t(lang, "lfl", item=words["item"], type=words["type"], same=", ".join(words["same"])))
+        out.append(t(lang, "lfl", item=words["item"], type=words["type"], same=_same(words["same"], lang)))
         if words["not_stated"]:
             out.append(t(lang, "lfl_missing", missing=", ".join(words["not_stated"])))
     return "\n".join(out)
@@ -371,7 +371,18 @@ def change_line(words: dict, lang: str) -> str:
         if st in words["valve"] or st == "unknown":
             return f"{verb} {words['valve']}."
         return t(lang, "valve_short", verb=verb, valve=words["valve"], subtype=st)
-    return t(lang, "lfl_short", item=words["item"], same=", ".join(words["same"]))
+    return t(lang, "lfl_short", item=words["item"], same=_same(words["same"], lang))
+
+
+SAME_AR = {"type": "النوع", "size": "القطر", "pressure class": "فئة الضغط", "materials": "المواد",
+           "fail position": "وضع الصمام عند العطل", "all": "كل الخصائص"}
+
+
+def _same(same: list[str], lang: str) -> str:
+    """Attributes the engineer said stay the same, in the reply language."""
+    if lang == "ar":
+        return "، ".join(SAME_AR.get(x, x) for x in same)
+    return ", ".join(same)
 
 
 def word_diff(old: dict, new: dict, lang: str) -> str:

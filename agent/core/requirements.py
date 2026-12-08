@@ -73,7 +73,7 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
     # ---- pump
     _f("pump_curve", "Pump curve, flow : head points", "منحنى المضخة، نقاط التدفق : الرفع", "m3/h : m", input_type="text",
        fmt="Q:H pairs separated by commas, at least 3 points, e.g. 0:62, 150:55, 250:41"),
-    _f("npshr_curve", "NPSH required curve, flow : NPSHr points", "منحنى صافي الرفع المطلوب NPSHr", "m3/h : m", input_type="text",
+    _f("npshr_curve", "NPSH required curve, flow : NPSHr points", "منحنى صافي الرفع المطلوب عند السحب", "m3/h : m", input_type="text",
        fmt="Q:NPSHr pairs separated by commas, at least 2 points, e.g. 50:2.1, 250:4.8"),
     _f("static_head", "Static head of the system the pump works against (destination minus source, elevation and pressure)",
        "الرفع الاستاتيكي للنظام (الوجهة ناقص المصدر، ارتفاع وضغط)", "m", min=-500, max=3000),
@@ -91,7 +91,7 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
     _f("flow_after_change", "Flow through this pump after the change", "التدفق عبر هذه المضخة بعد التغيير", "m3/h", min=0, max=1e5),
     _f("min_flow_protection", "Does this pump have minimum-flow protection (recirculation line or low-flow trip)?",
        "هل لهذه المضخة حماية للحد الأدنى للتدفق (خط إعادة تدوير أو فصل عند انخفاض التدفق)؟", "-", input_type="choice", choices=YES_NO),
-    _f("shutoff_head", "Pump shut-off head (head at zero flow)", "رفع المضخة عند التدفق الصفري", "m", min=0, max=3000),
+    _f("shutoff_head", "Pump shut-off head (head at zero flow)", "رفع الإغلاق (رفع المضخة عند تدفق صفر)", "m", min=0, max=3000),
     _f("max_suction_pressure", "Maximum pump suction pressure", "أقصى ضغط سحب للمضخة", "barg", min=-1, max=200),
     _f("recirculation_flow", "Flow through the minimum-flow recirculation line (from its orifice or valve datasheet)",
        "التدفق في خط إعادة التدوير للحد الأدنى (من بيانات لوح الفتحة أو الصمام)", "m3/h", min=0, max=1e5),
@@ -102,8 +102,8 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
        "%", min=1, max=100),
     _f("motor_rating", "Motor rated power (nameplate)", "القدرة المقننة للمحرك (من لوحة البيانات)", "kW", min=0.01, max=1e5),
     # ---- valves
-    _f("fail_position", "Fail position of the actuated valve (from its datasheet)", "وضع الفشل للصمام", "-", input_type="choice", choices=FAIL_POS),
-    _f("required_fail_position", "Safe fail position required after the change", "وضع الفشل الآمن المطلوب بعد التغيير", "-", input_type="choice", choices=FAIL_POS),
+    _f("fail_position", "Fail position of the actuated valve (from its datasheet)", "وضع الصمام عند العطل (من ورقة بياناته)", "-", input_type="choice", choices=FAIL_POS),
+    _f("required_fail_position", "Safe fail position required after the change", "وضع الصمام المطلوب عند العطل بعد التغيير", "-", input_type="choice", choices=FAIL_POS),
     _f("rated_cv", "Rated Cv of the installed trim", "معامل Cv المقنن", "-", min=0.01, max=1e5),
     _f("valve_dp", "Pressure drop across the control valve at the new flow", "هبوط الضغط عبر صمام التحكم عند التدفق الجديد", "bar", min=1e-3, max=100),
     _f("valve_type", "Valve type", "نوع الصمام", "-", input_type="choice",

@@ -82,7 +82,7 @@ export const REVIEW_STR: Record<Lang, ReviewStrings> = { en: EN, ar: AR };
 /** Arabic for each type the viewer knows (the "Read as" list and part titles). */
 const AR_SUB: Record<string, Record<string, string>> = {
   valve: {
-    gate: "صمام بوابة", globe: "صمام غلوب", ball: "صمام كرة", butterfly: "صمام فراشة", check: "صمام عدم رجوع",
+    gate: "صمام بوابة", globe: "صمام غلوب", ball: "صمام كروي", butterfly: "صمام فراشة", check: "صمام عدم رجوع",
     control: "صمام تحكم", motor_operated: "صمام بمحرك", psv: "صمام أمان", unknown: "صمام غير محدد",
   },
   instrument: {

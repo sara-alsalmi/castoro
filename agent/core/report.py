@@ -163,7 +163,7 @@ PSSR_AR = {
     "resize2": "مراجعة دعامات الأنابيب وأحمال الفوهات للقطر الجديد (إجهادات الأنابيب خارج هذا الفحص)",
     "valve_pos": "التحقق من وضع الصمام في الموقع وفي نظام التحكم، واختبار مؤشر الوضع",
     "valve_ilk": "مراجعة واختبار الأقفال البينية والسماحيات التي تستخدم وضع هذا الصمام",
-    "lfl1": "مقارنة ورقة بيانات ولوحة العنصر الجديد مع القديم (النوع، القطر، الفئة، المواد، وضع الفشل)",
+    "lfl1": "مقارنة ورقة بيانات ولوحة العنصر الجديد مع القديم (النوع، القطر، الفئة، المواد، وضع الصمام عند العطل)",
     "lfl2": "اختبار التسرب للوصلات المفكوكة مكتمل",
     "close": "إغلاق الفحص {id} ({name}، {item}): {verdict}",
     "inst": "الجهاز {item}: تأكيد المدى ونقاط الضبط في نظام التحكم",
@@ -397,4 +397,7 @@ def build_report(d: dict) -> str:
         L.append(f"- {s['stored']}: `{d['report_path']}`")
     L.append("")
     L += [f"## {s['disc_h']}", "", DISCLAIMER_AR if ar else DISCLAIMER, ""]
+    if ar:                                   # English name in brackets on the first use of each term
+        from .terms import bracket_first
+        return bracket_first("\n".join(L))
     return "\n".join(L)

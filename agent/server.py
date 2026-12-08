@@ -176,7 +176,7 @@ class AgentService:
         if valves:
             v = valves[0][2]
             out.append(f"أغلق {v}" if ar else f"Close {v}")
-            out.append(f"استبدل {v} بمثيل مطابق: نفس النوع والقطر والفئة والمواد ووضع الفشل" if ar
+            out.append(f"استبدل {v} بمثيل مطابق: نفس النوع والقطر والفئة والمواد ووضع الصمام عند العطل" if ar
                        else f"Replace {v} like for like, same type, size, pressure class, materials and fail position")
         return out
 
