@@ -151,7 +151,8 @@ def source_text(p: dict) -> str:
     if "illustrative" in m:
         return "demo (illustrative)"
     if p.get("source") == "engineer" and m.startswith("stored"):
-        return f"engineer ({m})"
+        head, _, rest = m.partition(", ")
+        return f"{head} ({rest})" if rest else head
     if p.get("source") in ("reference", "rule", "drawing") and m:
         return f"{p['source']}: {m}"
     return str(p.get("source"))

@@ -92,7 +92,7 @@ S = {
         "record": "Record",
         "sheet": "Sheet", "opened": "Opened", "kind": "Classification", "base": "Base graph", "version": "Approved graph version",
         "stored": "Stored as", "details": "Change details",
-        "area": "Affected area", "area_line": "Items: {n}, process pipes: {p}.", "bounds": "Bounds",
+        "area": "Affected area", "area_line": "{n} items and {p} pipe segments are affected.", "bounds": "The area stops at",
         "continues": "Continues on another sheet, not analysed: {x}. Whatever lies beyond these connectors is "
                      "outside this screening.",
         "checks": "Checks", "th_checks": "| id | check | item | result | reason |",
@@ -100,8 +100,8 @@ S = {
         "not_run_note": "Not run is not a pass; it does not block approval",
         "outside_h": "Not covered by this screening (left to a process engineer; future work in Castor):",
         "outside_note": "Castor runs the core screening only. These checks apply to this change and are left to a process engineer (future work in Castor):",
-        "none": "None.", "values_h": "Values used and their source", "th_values": "| item | value | source |",
-        "h_decision": "Decision", "method_h": "How each check was done", "limits_h": "Limits of this screening",
+        "none": "None.", "values_h": "Appendix A · Values used and their source", "key": "Key result", "th_values": "| item | value | source |",
+        "h_decision": "Decision", "method_h": "Appendix B · How each check was done", "limits_h": "Limits of this screening",
         "res_pass": "acceptable: every check that ran passed", "res_fail": "not acceptable: {x}",
         "res_needs": "not decided: checks still wait for data",
         "sources_h": "### Sources of the numbers used", "no_inputs": "no numeric inputs",
@@ -129,15 +129,15 @@ S = {
         "record": "السجل",
         "sheet": "اللوحة", "opened": "فُتح", "kind": "التصنيف", "base": "المخطط الأساسي", "version": "نسخة المخطط المعتمدة",
         "stored": "محفوظ في", "details": "تفاصيل التغيير",
-        "area": "المنطقة المتأثرة", "area_line": "العناصر: {n}، أنابيب العملية: {p}.", "bounds": "الحدود",
+        "area": "المنطقة المتأثرة", "area_line": "يتأثر {n} عنصراً و{p} مقطع أنبوب.", "bounds": "تنتهي المنطقة عند",
         "continues": "يكمل في لوحة أخرى ولم يُحلَّل: {x}. ما بعد هذه الموصلات خارج هذا الفحص.",
         "checks": "الفحوص", "th_checks": "| الرقم | الفحص | العنصر | النتيجة | السبب |",
         "not_run_h": "لم يُشغَّل:",
         "not_run_note": "«لم يُشغَّل» لا يعني مقبول، ولا يمنع الاعتماد",
         "outside_h": "خارج نطاق هذا الفحص (يراجعها مهندس عمليات؛ عمل مستقبلي في كاستور):",
         "outside_note": "كاستور يشغّل الفحص الأساسي فقط. هذه الفحوص تخص هذا التغيير ويراجعها مهندس عمليات (عمل مستقبلي في كاستور):",
-        "none": "لا يوجد.", "values_h": "القيم المستخدمة ومصدرها", "th_values": "| العنصر | القيمة | المصدر |",
-        "h_decision": "القرار", "method_h": "طريقة كل فحص", "limits_h": "حدود هذا الفحص",
+        "none": "لا يوجد.", "values_h": "ملحق أ · القيم المستخدمة ومصدرها", "key": "أهم النتائج", "th_values": "| العنصر | القيمة | المصدر |",
+        "h_decision": "القرار", "method_h": "ملحق ب · طريقة كل فحص", "limits_h": "حدود هذا الفحص",
         "res_pass": "مقبول: كل الفحوص التي شُغّلت مقبولة", "res_fail": "غير مقبول: {x}",
         "res_needs": "لم يُحسم: فحوص تنتظر بيانات",
         "sources_h": "### مصادر الأرقام المستخدمة", "no_inputs": "لا مدخلات رقمية",
@@ -312,6 +312,10 @@ def build_report(d: dict) -> str:
     res = (s["no_checks"] if not ran else s["res_fail"].format(x=sep.join(nm(r["name"]) for r in fails)) if fails
            else s["res_needs"] if waits else s["res_pass"])
     L.append(f"- **{s['results']}:** {res}")
+    from .short import key_result
+    key = key_result(ran, lang)
+    if key:
+        L.append(f"- **{s['key']}:** {_md(key)}")
     L.append(f"- **{s['opened']}:** {when(d['created'])}")
     if d.get("version"):
         L.append(f"- **{s['version']}:** {Path(str(d['version'])).stem}")     # an id, never a server path
@@ -334,7 +338,8 @@ def build_report(d: dict) -> str:
         L.append(f"*{s['outside_h']}* " + sep.join(f"{_md(nm(r['name']))} ({_md(it_(r['item']))})" for r in d["outside"]) + ".")
         L.append("")
 
-    # 3. values: every number the checks used, once, with its source
+    # appendices (after the limits): every number used, with its source, and how each check was done
+    apx: list[str] = []
     rows: dict[tuple, str] = {}
     for r in ran + d["whatif"]:
         for i in r["inputs"]:
@@ -344,15 +349,14 @@ def build_report(d: dict) -> str:
     for u in d.get("unknowns", []):
         rows.setdefault((u["item_tag"], u["field"]),
                         f"| {_md(it_(u['item_tag']))} | {field_name(u['field'], lang)}: {s['unknown']} | {s['src_engineer']} |")
-    L += [f"## {s['values_h']}", ""]
+    apx += [f"## {s['values_h']}", ""]
     order = sorted(rows, key=lambda k: (0 if k[0] in ("plant", "") else 1, k[0]))      # grouped by item
-    L += ([s["th_values"], "|---|---|---|"] + [rows[k] for k in order]) if rows else [s["none_needed"]]
-    L.append("")
+    apx += ([s["th_values"], "|---|---|---|"] + [rows[k] for k in order]) if rows else [s["none_needed"]]
+    apx.append("")
 
-    # 4. method: formula, criterion, references and named assumptions of each check
     meth = [r for r in ran + d["whatif"] if r["formula"] or r.get("limit") or r["references"] or r.get("notes")]
     if meth:
-        L += [f"## {s['method_h']}", ""]
+        apx += [f"## {s['method_h']}", ""]
         for r in meth:
             parts = [_md(r["formula"])] if r["formula"] else []
             if r.get("limit"):
@@ -361,8 +365,8 @@ def build_report(d: dict) -> str:
                 parts.append(f"{s['refs']}: {_md('; '.join(r['references']))}")
             if r.get("notes"):
                 parts.append(f"{s['assumed']}: " + "; ".join(_md(n) for n in r["notes"]))
-            L.append(f"- **{r['id']}** {_md(nm(r['name']))}: " + ". ".join(parts))
-        L.append("")
+            apx.append(f"- **{r['id']}** {_md(nm(r['name']))}: " + ". ".join(parts))
+        apx.append("")
 
     # 5. affected area: size, bounds, the main equipment
     a = d["area"]
@@ -395,6 +399,7 @@ def build_report(d: dict) -> str:
     if surge and (d["kind"] != "close_valve" or d.get("actuated")):
         L.append(surge[1] if ar else surge[0])
     L += ["", DISCLAIMER_AR if ar else DISCLAIMER, ""]
+    L += apx
     if ar:                                   # English name in brackets on the first use of each term
         from .terms import bracket_first
         return bracket_first("\n".join(L))

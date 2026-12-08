@@ -119,7 +119,7 @@ def test_engineer_can_correct_the_fitting_count(tmp_path: Path):
     _answer(o, cr.id, {"flow_rate": "80", "length": "35", "fluid": "water 20 degC", "elbows": "0"})
     c01 = cr.results[0]
     used = {i["field"]: i for i in c01["inputs"]}
-    assert used["fittings"]["value"] == "gate=2, check=1" and used["fittings"]["source"].startswith("engineer")
+    assert used["fittings"]["value"] == "gate=2, check=1" and used["fittings"]["source"].startswith("stored plant data (engineer")
     o.handle(f"reject {cr.id}")
 
 

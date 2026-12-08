@@ -633,6 +633,9 @@ class Orchestrator:
         lang = cr.lang
         # short reply: at most a few lines; one row per check (structured); everything else in Details
         parts: list[str] = [short.verdict_line(cr.id, shown, lang, bool(needs))]
+        key = short.key_result(shown, lang)
+        if key:
+            parts.append(key)
         nxt = ""
         cr.graph_search = render.graph_search(ctx, lang)
         if cr.graph_search:

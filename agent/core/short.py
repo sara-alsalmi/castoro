@@ -251,6 +251,46 @@ def verdict_line(cr_id: str, results: list[dict], lang: str, card: bool = False)
     return t(lang, "verdict_none", cr=cr_id)
 
 
+def _n(x: float) -> str:
+    return f"{float(x):g}"
+
+
+def key_result(results: list[dict], lang: str) -> str:
+    """One line with the numbers an engineer looks at first (line and pump checks that ran); '' if none."""
+    ar = lang == "ar"
+    parts: list[str] = []
+    for r in results:
+        if r.get("what_if") or r["verdict"] not in ("PASS", "FAIL"):
+            continue
+        o = r.get("outputs") or {}
+        if r.get("tool") == "pump_operating_point" and "new_flow_m3h" in o and "design_flow_m3h" in o:
+            req = o.get("required_flow_m3h")
+            s = (f"تدفق المضخة من {_n(o['design_flow_m3h'])} إلى {_n(o['new_flow_m3h'])} m3/h" if ar
+                 else f"pump flow {_n(o['design_flow_m3h'])} to {_n(o['new_flow_m3h'])} m3/h")
+            if req is not None:
+                s += f" (المطلوب {_n(req)})" if ar else f" (required {_n(req)})"
+            parts.append(s)
+        elif r.get("tool") == "line_change_check" and "velocity_new_m_s" in o:
+            lim = o.get("velocity_limit_m_s")
+            if "velocity_old_m_s" in o:
+                v = (f"سرعة الخط من {_n(o['velocity_old_m_s'])} إلى {_n(o['velocity_new_m_s'])} m/s" if ar
+                     else f"line velocity {_n(o['velocity_old_m_s'])} to {_n(o['velocity_new_m_s'])} m/s")
+            else:
+                v = f"سرعة الخط {_n(o['velocity_new_m_s'])} m/s" if ar else f"line velocity {_n(o['velocity_new_m_s'])} m/s"
+            if lim is not None:
+                v += f" (الحد {_n(lim)})" if ar else f" (limit {_n(lim)})"
+            parts.append(v)
+            if "dp_new_bar" in o:
+                parts.append((f"فقد الضغط من {_n(o['dp_old_bar'])} إلى {_n(o['dp_new_bar'])} bar" if ar
+                              else f"pressure drop {_n(o['dp_old_bar'])} to {_n(o['dp_new_bar'])} bar")
+                             if "dp_old_bar" in o else
+                             (f"فقد الضغط {_n(o['dp_new_bar'])} bar" if ar else f"pressure drop {_n(o['dp_new_bar'])} bar"))
+    if not parts:
+        return ""
+    line = "؛ ".join(parts) if ar else "; ".join(parts)
+    return line + "." if ar else line[0].upper() + line[1:] + "."
+
+
 def check_lines(rows: list[dict]) -> list[str]:
     """Text form of the rows (CLI and logs): '- C01 Line velocity ...: FAIL, velocity ...'."""
     out = []
@@ -333,7 +373,7 @@ def short_source(src: str, lang: str) -> tuple[str, bool]:
     if s.startswith("drawing") and "counted" in s:
         return (("معدودة من المخطط" if lang == "ar" else "counted on the P&ID"), False)
     m = re.search(r"(CR-\d+)", s)
-    if s.startswith("engineer"):
+    if s.startswith("engineer") or s.startswith("stored"):
         tag = m.group(1) if m else ""
         if "stored" not in s:
             return ("أدخلها المهندس" if lang == "ar" else "engineer"), False
