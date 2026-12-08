@@ -810,11 +810,8 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 .specs .src-note { grid-column: 1 / -1; margin: 0; }
 
 /* ---- Castoro brand palette (template: cream #FEF0B6, azure #BBD3E0, brown #472F26).
-   Same dark as the Castoro site; accents move from amber/cyan to cream/azure (dark) and brown/steel (light). */
+   Graphite dark shared with the Castoro site; accents move from amber/cyan to cream/azure (dark) and brown/steel (light). */
 :root, [data-theme="dark"] {
-  --bg: #0c0b0a; --panel: #141312; --panel-2: #1a1917; --raise: #222120;
-  --line: #262420; --line-2: #35322d;
-  --ink: #f3eee2; --ink-2: #b8b2a6; --ink-3: #8f897e;
   --amber: #fef0b6; --amber-ink: #2b1c16; --amber-soft: rgba(254, 240, 182, .12); --amber-text: #fef0b6;
   --cyan: #bbd3e0; --cyan-soft: rgba(187, 211, 224, .14);
   --shadow: 0 10px 30px rgba(0, 0, 0, .5);

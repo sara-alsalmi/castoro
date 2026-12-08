@@ -9,7 +9,7 @@
 <style>
 :root{--bg:#FFFCF2;--side:transparent;--psh:rgba(71,47,38,.28);--text:#2B1C16;--muted:rgba(43,28,22,.64);--faint:rgba(43,28,22,.42);--line:rgba(43,28,22,.1);--line2:rgba(43,28,22,.2);
 --field:#FFFFFF;--btn:#472F26;--btn-ink:#FEF0B6;--focus:#3E6A82;--kick:#3E6A82;--ease:cubic-bezier(.2,.8,.2,1);--sideshadow:none}
-[data-theme="dark"]{--bg:#0C0B0A;--side:transparent;--text:#F3EEE2;--muted:rgba(243,238,226,.62);--faint:rgba(243,238,226,.4);--line:rgba(255,255,255,.09);
+[data-theme="dark"]{--bg:#0D0F12;--side:transparent;--text:#F3EEE2;--muted:rgba(243,238,226,.62);--faint:rgba(243,238,226,.4);--line:rgba(255,255,255,.09);
 --line2:rgba(255,255,255,.16);--field:rgba(255,255,255,.045);--btn:#FEF0B6;--btn-ink:#2B1C16;--focus:#BBD3E0;--kick:#BBD3E0;--sideshadow:none;--psh:rgba(0,0,0,.7)}
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-size:15px;overflow-x:hidden}
@@ -92,7 +92,8 @@ html[dir="rtl"] .panel .tl{letter-spacing:0;line-height:1.6}
 .panel .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .panel .pills{gap:0}.panel .pills span{font-size:14.5px;color:rgba(254,240,182,.72)}.panel .pills span+span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(254,240,182,.45);margin:0 14px;vertical-align:middle}
 .side{max-width:none;width:max(540px,40vw)}
-.panel{top:0;bottom:0;right:0;border-radius:0}html[dir="rtl"] .panel{left:0}
+.panel{top:22px;bottom:22px;right:22px;left:max(600px,46vw);border-radius:22px}html[dir="rtl"] .panel{right:max(600px,46vw);left:22px}
+.panel .logo{width:min(50%,420px)}.panel .in{gap:22px}.panel .glow{opacity:.7}.panel .tl{font-size:clamp(18px,1.6vw,23px)}
 .side{padding:30px clamp(40px,4vw,72px)}.mid{justify-content:center;padding:24px 0}
 .form{max-width:440px}h1{font-size:34px}.sub{font-size:15.5px}.kick{font-size:12.5px}
 .sso{gap:12px;margin-top:28px}.sso button{height:50px;font-size:15px}.or{margin:22px 0 18px}
