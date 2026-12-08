@@ -405,7 +405,7 @@ footer nav a:hover{color:var(--text)}
 .zone .floor{display:none}
 :root,[data-theme="dark"]{--plate-grid:transparent}
 #why{padding-bottom:56px}
-footer .fgrid{grid-template-columns:1.4fr 1fr}
+footer .fgrid{grid-template-columns:1.6fr 1fr 1fr 1fr}
 @media (max-width:980px){footer .fgrid{grid-template-columns:1fr 1fr}}
 /* MOC chat as in v12, neutral verdicts: no red */
 .chk .x i{color:var(--text)}
@@ -448,6 +448,48 @@ html[dir="rtl"] .sp-t em{font-family:"IBM Plex Sans Arabic",sans-serif!important
 .pidclean .ln{font-size:9px;opacity:.6}.pidclean .mm{font-size:12px;font-weight:600}
 .pidclean text[text-anchor="start"]{text-anchor:start}
 section[id],[id].sec{scroll-margin-top:84px}
+
+/* ===== v13: the app as a product shot, footer title block ===== */
+.facts{max-width:600px}
+.atilt{perspective:1800px}
+.atilt .appw{transform:rotateX(9deg) scale(.95);transform-origin:50% 0;transition:opacity .9s var(--ease),transform 1.1s var(--ease),box-shadow 1.1s var(--ease)}
+.atilt.flat .appw{transform:none;box-shadow:0 60px 110px -60px var(--shadow)}
+@media (prefers-reduced-motion:reduce){.atilt .appw{transform:none;transition:none}}
+.adots{display:flex;gap:6px}.adots i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.aopen{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--text);padding:6px 4px 6px 10px}
+.aopen svg{width:15px;height:15px;transition:transform .2s}.aopen:hover svg{transform:translateX(3px)}
+.aview{cursor:pointer}
+.apin>div{opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .25s,transform .25s var(--ease)}
+.apin:hover>div,.apin.show>div{opacity:1;transform:none}
+.apin{z-index:2}
+.acheck{position:absolute;right:2.5%;top:6%;width:min(300px,34%);z-index:3;padding:14px 16px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line2);box-shadow:0 24px 40px -24px var(--shadow);font-size:12.5px;opacity:0;transform:translateY(10px);transition:opacity .5s .3s,transform .6s .3s var(--ease)}
+.atilt.flat .acheck{opacity:1;transform:none}
+.ach{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.aview .ach img{position:static;transform:none;width:26px;height:auto;opacity:1}.ach small{font-weight:500;color:var(--faint);font-size:11.5px}
+.acr{color:var(--muted);margin:9px 0 6px;line-height:1.4}
+.acheck ul{list-style:none}
+.acheck li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s var(--ease)}
+.atilt.flat .acheck li{opacity:1;transform:none}
+.atilt.flat .acheck li:nth-child(1){transition-delay:.9s}.atilt.flat .acheck li:nth-child(2){transition-delay:1.5s}.atilt.flat .acheck li:nth-child(3){transition-delay:2.1s}
+.acheck em{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+.acheck b{font:600 10.5px "IBM Plex Mono",monospace;padding:2px 7px;border-radius:999px}
+.acheck b.ok{color:#2E7D4F;background:rgba(46,125,79,.12)}.acheck b.nr{color:var(--muted);background:var(--line)}
+[data-theme="dark"] .acheck b.ok{color:#7FD4A0;background:rgba(127,212,160,.12)}
+.acf{margin-top:6px;font-size:11px;color:var(--faint)}
+.acur{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(var(--cx,50%),var(--cy,50%)) translate(-50%,-50%) scale(.85);transition:opacity .2s,transform .12s linear;box-shadow:0 14px 30px -12px var(--shadow)}
+.acur svg{width:16px;height:16px}
+.aview:hover .acur{opacity:1;transform:translate(var(--cx,50%),var(--cy,50%)) translate(-50%,-50%) scale(1)}
+@media (hover:none){.acur{opacity:1;left:50%;top:auto;bottom:6%;transform:translateX(-50%)!important}}
+.pidv .acheck{opacity:0!important}
+.aview:has(.apin:hover) .acur,.aview:has(.acheck:hover) .acur{opacity:0}
+@media (max-width:760px){.acheck{display:none}.aopen{display:none}}
+.cta .btn-l{border:1px solid rgba(254,240,182,.35);color:var(--brand-ink)}.cta .btn-l:hover{background:rgba(254,240,182,.08)}
+.tblock{display:grid;grid-template-columns:1.3fr 2fr 1.2fr .6fr .7fr .8fr 1.2fr;border:1.5px solid var(--line2);border-radius:4px;margin:6px 0 34px}
+.tblock>div{padding:10px 14px;border-left:1px solid var(--line2)}.tblock>div:first-child{border-left:0}
+.tblock dt{font:600 10px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.tblock dd{font:500 13px "IBM Plex Mono",monospace;color:var(--text);white-space:nowrap}
+.tblock .logo-img.xs{height:20px;width:auto;display:block}
+@media (max-width:980px){.tblock{grid-template-columns:repeat(3,1fr)}.tblock>div{border-top:1px solid var(--line2)}.tblock>div:nth-child(3n+1){border-left:0}.tblock>div:nth-child(-n+3){border-top:0}}
 </style>
 </head>
 <body id="top">
@@ -474,9 +516,9 @@ section[id],[id].sec{scroll-margin-top:84px}
         <a class="btn btn-o" href="/">Start Building <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="facts">
-        <div><b>One upload</b>from P&amp;ID to 3D</div>
-        <div><b>Engineering checks</b>pressure, flow, NPSH</div>
-        <div><b class="ar">عربي · English</b>built for both</div>
+        <div><b>P&amp;ID → 3D twin</b>one drawing becomes a plant you can walk through</div>
+        <div><b>Every change checked</b>line velocity, pump point, dead-head</div>
+        <div><b>Never guesses a number</b>a value with no source is asked for</div>
       </div>
     </div>
 
@@ -628,18 +670,33 @@ section[id],[id].sec{scroll-margin-top:84px}
       <div><div class="label">The app</div><h2>Your whole plant, live in the browser.</h2></div>
       <p>Orbit the twin, select any part and run a scenario. Switch between the 3D twin and the drawing it came from.</p>
     </div>
-    <div class="appw reveal" id="appw">
+    <div class="atilt" id="atilt"><div class="appw reveal" id="appw">
       <div class="abar">
+        <span class="adots" aria-hidden="true"><i></i><i></i><i></i></span>
         <img class="logo-img xs" src="assets/castoro.webp" alt="" />
         <span class="crumb">Plant A <i>/</i> Unit 200</span>
         <span class="seg" role="tablist"><button class="on" data-v="3d" role="tab">3D twin</button><button data-v="pid" role="tab">P&amp;ID</button></span>
+        <a class="aopen" href="/">Open the app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
-      <div class="aview" dir="ltr">
+      <div class="aview" dir="ltr" id="aview" title="See it in action">
         <img class="v3d" src="assets/twin-v12.webp" alt="Castoro 3D viewer showing a pump station with tanks, exchanger and piping" />
         <svg class="pidsvg pidclean" viewBox="0 -26 1200 666" preserveAspectRatio="xMidYMid meet" role="img" aria-label="P&amp;ID of the auxiliary cooling water pump station"><g class="pl"><path class="pm" d="M160 64 L272 64 L272 124" pathLength="1"/><path class="pm" d="M300 300 L300 360 L430 360 L430 590" pathLength="1"/><path class="pm" d="M430 430 L530 430" pathLength="1"/><path class="pm" d="M576 410 L606 410 L606 430 L800 430" pathLength="1"/><path class="pm" d="M430 510 L530 510" pathLength="1"/><path class="pm" d="M576 490 L606 490 L606 510 L800 510" pathLength="1"/><path class="pm" d="M430 590 L530 590" pathLength="1"/><path class="pm" d="M576 570 L606 570 L606 590 L800 590" pathLength="1"/><path class="pm" d="M800 430 L800 590" pathLength="1"/><path class="pm" d="M800 430 L800 250 L1020 250" pathLength="1"/><path class="pm" d="M1020 180 L1020 330" pathLength="1"/><path class="pm" d="M1020 180 L1048 180" pathLength="1"/><path class="pm" d="M1020 250 L1048 250" pathLength="1"/><path class="pm" d="M1020 330 L1048 330" pathLength="1"/><path class="pm" d="M1040 64 L790 64" pathLength="1"/><path class="pm" d="M610 64 L330 64 L330 125" pathLength="1"/></g><g class="sy"><path class="op" d="M30 49.0 H148 L160 64 L148 79.0 H30 Z"/><path class="vb" d="M211 56 L233 72 L233 56 L211 72Z"/><path class="vb" d="M222 64 V42"/><path class="vb" d="M209 42 A13 11 0 0 1 235 42 Z"/><circle class="ib" cx="222" cy="6" r="17"/><path class="sig" d="M222 31 V20"/><path class="fl" d="M246 59 L257 64 L246 69Z"/><path class="eqb" d="M252 142 A48 22 0 0 1 348 142 V278 A48 22 0 0 1 252 278 Z"/><path class="sig" d="M348 170 H378"/><circle class="ib" cx="395" cy="170" r="17"/><path class="sig" d="M348 240 H378"/><circle class="ib" cx="395" cy="240" r="17"/><path class="vb" d="M292 319 L308 341 L292 341 L308 319Z"/><path class="fl" d="M374 355 L385 360 L374 365Z"/><path class="vb" d="M467 422 L489 438 L489 422 L467 438Z"/><circle class="eqb" cx="550" cy="430" r="20"/><path class="eqb" d="M550 410 H576"/><path class="eqb" d="M536 444 L528 458 H572 L564 444"/><path class="vb" d="M639 422 L661 438 L661 422 L639 438Z"/><path class="fl" d="M639 422 L650 430 L639 438Z"/><path class="vb" d="M701 422 L723 438 L723 422 L701 438Z"/><circle class="ib" cx="681" cy="386" r="17"/><path class="sig" d="M681 403 V430"/><path class="fl" d="M759 425 L770 430 L759 435Z"/><path class="vb" d="M467 502 L489 518 L489 502 L467 518Z"/><circle class="eqb" cx="550" cy="510" r="20"/><path class="eqb" d="M550 490 H576"/><path class="eqb" d="M536 524 L528 538 H572 L564 524"/><path class="vb" d="M639 502 L661 518 L661 502 L639 518Z"/><path class="fl" d="M639 502 L650 510 L639 518Z"/><path class="vb" d="M701 502 L723 518 L723 502 L701 518Z"/><circle class="ib" cx="681" cy="466" r="17"/><path class="sig" d="M681 483 V510"/><path class="fl" d="M759 505 L770 510 L759 515Z"/><path class="vb" d="M467 582 L489 598 L489 582 L467 598Z"/><circle class="eqb" cx="550" cy="590" r="20"/><path class="eqb" d="M550 570 H576"/><path class="eqb" d="M536 604 L528 618 H572 L564 604"/><path class="vb" d="M639 582 L661 598 L661 582 L639 598Z"/><path class="fl" d="M639 582 L650 590 L639 598Z"/><path class="vb" d="M701 582 L723 598 L723 582 L701 598Z"/><circle class="ib" cx="681" cy="546" r="17"/><path class="sig" d="M681 563 V590"/><path class="fl" d="M759 585 L770 590 L759 595Z"/><path class="fl" d="M795 346 L800 335 L805 346Z"/><circle class="ib" cx="860" cy="206" r="17"/><path class="sig" d="M860 223 V250"/><path class="vb" d="M860 241 V259 M852 241 V259"/><circle class="ib" cx="915" cy="206" r="17"/><path class="sig" d="M915 223 V250"/><path class="vb" d="M959 242 L981 258 L981 242 L959 258Z"/><path class="vb" d="M970 250 V232"/><rect class="vb" x="959" y="210" width="22" height="22" rx="2"/><path class="op" d="M1048 165.0 H1166 L1178 180 L1166 195.0 H1048 Z"/><path class="op" d="M1048 235.0 H1166 L1178 250 L1166 265.0 H1048 Z"/><path class="op" d="M1048 315.0 H1166 L1178 330 L1166 345.0 H1048 Z"/><path class="fl" d="M1028 175 L1039 180 L1028 185Z"/><path class="fl" d="M1028 325 L1039 330 L1028 335Z"/><path class="op" d="M1170 49.0 H1052 L1040 64 L1052 79.0 H1170 Z"/><rect class="eqb" x="610" y="38" width="180" height="56" rx="3"/><ellipse class="eqb" cx="700" cy="66" rx="48" ry="14"/><path class="eqb" d="M664 58 L736 74 M664 74 L736 58"/><path class="fl" d="M906 59 L895 64 L906 69Z"/><path class="fl" d="M476 59 L465 64 L476 69Z"/><circle class="ib" cx="540" cy="22" r="17"/><path class="sig" d="M540 39 V64"/></g><g class="tx"><text class="o1" x="95" y="62" text-anchor="middle">WTS PID 160-1</text><text class="o2" x="95" y="73" text-anchor="middle">MAKE-UP WATER</text><text class="i1" x="222" y="4" text-anchor="middle">FCV</text><text class="i2" x="222" y="16" text-anchor="middle">212201</text><text class="eq" x="300" y="215" text-anchor="middle">ACW-TK-212</text><text class="i1" x="395" y="168" text-anchor="middle">LG</text><text class="i2" x="395" y="180" text-anchor="middle">212204</text><text class="i1" x="395" y="238" text-anchor="middle">LIT</text><text class="i2" x="395" y="250" text-anchor="middle">212205</text><text class="ln" x="372" y="352" text-anchor="middle">8"-ACW-212145</text><text class="eqs" x="550" y="476" text-anchor="middle">ACW-PU-211A</text><text class="i1" x="681" y="384" text-anchor="middle">PIT</text><text class="i2" x="681" y="396" text-anchor="middle">211205</text><text class="eqs" x="550" y="556" text-anchor="middle">ACW-PU-211B</text><text class="i1" x="681" y="464" text-anchor="middle">PIT</text><text class="i2" x="681" y="476" text-anchor="middle">211206</text><text class="eqs" x="550" y="636" text-anchor="middle">ACW-PU-211C</text><text class="i1" x="681" y="544" text-anchor="middle">PIT</text><text class="i2" x="681" y="556" text-anchor="middle">211207</text><text class="ln" x="812" y="600" text-anchor="start">6"-ACW-211150</text><text class="i1" x="860" y="204" text-anchor="middle">FIT</text><text class="i2" x="860" y="216" text-anchor="middle">211212</text><text class="i1" x="915" y="204" text-anchor="middle">PIT</text><text class="i2" x="915" y="216" text-anchor="middle">211211</text><text class="mm" x="970" y="226" text-anchor="middle">M</text><text class="tg" x="970" y="280" text-anchor="middle">MOV 2111</text><text class="o1" x="1113" y="178" text-anchor="middle">TBS PID 250-1</text><text class="o2" x="1113" y="189" text-anchor="middle">TURBINE</text><text class="o1" x="1113" y="248" text-anchor="middle">FWS PID 170-2</text><text class="o2" x="1113" y="259" text-anchor="middle">FEEDWATER</text><text class="o1" x="1113" y="328" text-anchor="middle">ACW PID 210-2</text><text class="o2" x="1113" y="339" text-anchor="middle">AUX COOLING</text><text class="ln" x="880" y="272" text-anchor="middle">6"-ACW-211152</text><text class="o1" x="1105" y="62" text-anchor="middle">ACW PID 210-2</text><text class="o2" x="1105" y="73" text-anchor="middle">RETURN (F-1)</text><text class="eqs" x="700" y="112" text-anchor="middle">ACW-AXC-210</text><text class="i1" x="540" y="20" text-anchor="middle">TE</text><text class="i2" x="540" y="32" text-anchor="middle">210207</text></g></svg>
-        <div class="apin" style="left:57%;top:64%"><span></span><div><b>Pump bank</b> 3 × centrifugal</div></div>
+        <div class="apin" style="left:23%;top:42%"><span></span><div><b>ACW-TK-212</b> Make-up water tank</div></div>
+        <div class="apin" style="left:43%;top:25%"><span></span><div><b>ACW-AXC-210</b> Auxiliary cooler</div></div>
+        <div class="apin show" style="left:57%;top:64%"><span></span><div><b>Pump bank</b> 3 × centrifugal</div></div>
+        <div class="acheck" aria-hidden="true">
+          <div class="ach"><img src="assets/idle.png" alt="" />Castor <small>MOC check</small></div>
+          <div class="acr">Reduce the discharge line of ACW-PU-211A, 6 → 4 in</div>
+          <ul>
+            <li><span>Line velocity</span><em>2.71 m/s</em><b class="ok">PASS</b></li>
+            <li><span>Pump operating point</span><em>76.2 m³/h</em><b class="ok">PASS</b></li>
+            <li><span>NPSH, motor</span><em>not covered</em><b class="nr">ENGINEER</b></li>
+          </ul>
+          <div class="acf">Example values</div>
+        </div>
+        <span class="acur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>See it in action</span>
       </div>
-    </div>
+    </div></div>
   </div>
 </section>
 
@@ -659,15 +716,25 @@ section[id],[id].sec{scroll-margin-top:84px}
 <section class="cta">
   <div class="wrap"><div class="box reveal">
     <img class="ghost" src="assets/studio/centrifugal_pump_nps6.webp" alt="" />
-    <div><h2>See your own plant in 3D.</h2><p>Send us one P&amp;ID. We’ll show you the twin and a live Castor check on it.</p></div>
-    <div class="acts"><a class="btn btn-p" href="signup.html">Get started</a></div>
+    <div><h2>See a plant in 3D, then change it.</h2><p>Try it on a sample sheet: the twin and a live Castor check, in your browser.</p></div>
+    <div class="acts"><a class="btn btn-p" href="/">Try it live</a><a class="btn btn-l" href="signup.html">Get started</a></div>
   </div></div>
 </section>
 
 <footer><div class="wrap fgrid">
   <div><img class="logo-img sm" src="assets/castoro.webp" alt="Castoro" /><p>From P&amp;ID to a living 3D twin, with an assistant that reviews every change.</p></div>
-  <div><h4>Product</h4><a href="#parts">3D twin</a><a href="#library">Equipment library</a><a href="#sundok">Castor</a><a href="#faq">FAQ</a></div>
-</div><div class="wrap fbot"><span>© 2026 Castoro</span><a href="ar.html">العربية</a></div></footer>
+  <div><h4>Product</h4><a href="#parts">3D twin</a><a href="#library">Equipment library</a><a href="#sundok">Castor</a><a href="#app">The app</a></div>
+  <div><h4>Get started</h4><a href="/">Try it live</a><a href="signup.html">Sign up</a><a href="login.html">Log in</a></div>
+  <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="#sundok">How a change is checked</a><a href="ar.html">العربية</a></div>
+</div><div class="wrap"><dl class="tblock">
+  <div class="tb-name"><dt>Project</dt><dd><img class="logo-img xs" src="assets/castoro.webp" alt="Castoro" /></dd></div>
+  <div><dt>Title</dt><dd>From P&amp;ID to a living 3D twin</dd></div>
+  <div><dt>Dwg no.</dt><dd>CST-WEB-001</dd></div>
+  <div><dt>Rev</dt><dd>A</dd></div>
+  <div><dt>Scale</dt><dd>NTS</dd></div>
+  <div><dt>Sheet</dt><dd>1 of 1</dd></div>
+  <div><dt>©</dt><dd>2026 Castoro</dd></div>
+</dl></div></footer>
 
 <script>
 document.getElementById("tg").onclick=()=>{const r=document.documentElement,t=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=t;localStorage.setItem("cst-theme10",t)};
@@ -977,6 +1044,11 @@ sec.addEventListener('mouseleave',()=>{sc.style.setProperty('--mx',0);sc.style.s
 /* app view switch */
 (function(){const w=document.getElementById('appw');if(!w)return;w.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
   w.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));w.classList.toggle('pidv',b.dataset.v==='pid')})})();
+/* app: flatten the tilted frame in view, the cursor pill, a click opens the app */
+(function(){const t=document.getElementById('atilt'),v=document.getElementById('aview');if(!t||!v)return;
+  new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting)t.classList.add('flat')}),{threshold:.35}).observe(t);
+  v.addEventListener('mousemove',e=>{const r=v.getBoundingClientRect();v.style.setProperty('--cx',(e.clientX-r.left)+'px');v.style.setProperty('--cy',(e.clientY-r.top)+'px')});
+  v.addEventListener('click',()=>{location.href='/'})})();
 </script>
 </body>
 </html>
