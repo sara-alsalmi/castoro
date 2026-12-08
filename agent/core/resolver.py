@@ -29,7 +29,7 @@ from . import triggers as trg
 
 ROUGHNESS_STEEL_MM = 0.045
 REF_ROUGH = "commercial steel 0.045 mm, Moody (1944) Trans. ASME 66:671; ASME B36.10M sizes are steel pipe"
-REF_SIZES = "ASME B36.10M STD wall via simulation/data/asme_sizes.json"
+REF_SIZES = "ASME B36.10M, STD wall"
 
 # fields whose value comes from a cited reference when nothing better exists (shown at confirmation)
 REFERENCE_DEFAULTS = ("roughness", "velocity_limit")

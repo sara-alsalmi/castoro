@@ -503,7 +503,7 @@ class Orchestrator:
         cr.log.event("decision", who, decision="approved", version=self._rel(written), applied_on=latest_src)
         cr.state = "APPROVED"
         self.active = None
-        text = render.t(lang, "approved", cr=cr.id, who=who, path=self._rel(written), report=self._rel(rpath))
+        text = render.t(lang, "approved", cr=cr.id, who=who, path=written.stem, report=self._rel(rpath))
         if cr.demo_used:                         # the viewer skips demo versions: say so instead of a silent no-change
             head, _, nxt = text.rpartition("\n")
             text = "\n".join([head, render.t(lang, "approved_demo"), nxt])
@@ -695,7 +695,7 @@ class Orchestrator:
         }
         text = build_report(d)
         idents = [cr.id, "RFC 6902", "MOC", "P&ID", "PSSR", gi.sheet_id, d["base_graph"], self._rel(self.graph_path),
-                  d["version"] or "", d["report_path"]]
+                  d["version"] or "", Path(str(d["version"] or "")).stem, d["report_path"]]
         idents += [gi.label(n) for n in gi.nodes] + list(gi.nodes) + list(gi.edges)
         idents += [c["card_id"] for c in cr.cards]
         idents += [labels.field_name(x["key"], cr.lang) for x in cr.stored_list]     # e.g. "90 degree elbows" is a name

@@ -767,7 +767,14 @@ details.more[open] summary::before { content: "▾ "; }
 .rp-list li { margin: 2px 0; }
 .rp-list li.rp-check { list-style: none; margin-inline-start: -16px; display: flex; gap: 7px; align-items: baseline; }
 .rp-box { flex: none; width: 10px; height: 10px; border: 1.5px solid var(--ink-3); border-radius: 2px; transform: translateY(1px); }
-.rp-note { margin: 6px 0; padding: 6px 10px; border-inline-start: 3px solid var(--amber); background: var(--rc-hover, transparent); color: var(--ink); }
+/* the report reads as a document: a ruled title, a document control block, plain ruled tables */
+.rp h2 { padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); }
+.rp h2 + .castor-table table { border: 1px solid var(--line); }
+.rp h2 + .castor-table th, .rp h2 + .castor-table td { border: 1px solid var(--line); padding: 4px 8px; }
+.rp h2 + .castor-table td { color: var(--ink); font-weight: 600; }
+.rp .castor-table th { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border-bottom-color: var(--ink-3); }
+.rp.rtl .castor-table th { letter-spacing: 0; text-transform: none; font-size: 11px; }
+.rp-note { margin: 8px 0; padding: 7px 10px; border: 1px solid var(--ink-2); color: var(--ink); font-size: 12px; }
 .castor-h1, .castor-h2, .castor-h3 { margin: 14px 0 4px; color: var(--ink); font-weight: 600; }
 .castor-h1 { font-size: 14.5px; margin-top: 6px; }
 .castor-h2 { font-size: 13px; }

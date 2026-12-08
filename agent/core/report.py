@@ -7,6 +7,7 @@ messages do not count as a source. If any number has no match the report is reje
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any, Iterable
 
 DISCLAIMER = ("This report is a screening-level assessment produced by the TAKWEEN MOC agent from the P&ID graph and "
@@ -79,8 +80,10 @@ def verify_report(text: str, events: Iterable[dict], identifiers: Iterable[str])
 S = {
     "en": {
         "title": "{cr} · Change review report (MOC screening)",
-        "demo": "**Demo data was used.** Some inputs are illustrative values, not plant data; they are marked "
-                "(demo, illustrative) below. Do not use this report for a real change.",
+        "demo": "**Demo data was used. Not for a real change.** Some inputs are illustrative values, not plant data; "
+                "they are marked (demo, illustrative) below.",
+        "th_doc": "| Report | Sheet | Date | Status |",
+        "st_approved": "Approved", "st_rejected": "Rejected",
         "summary": "Summary", "change": "Change", "decision": "Decision", "results": "Result",
         "approved": "approved by {who} on {ts}", "rejected": "rejected by {who} on {ts}; the change was not applied",
         "open": "{d} by {who} on {ts}",
@@ -114,8 +117,10 @@ S = {
     },
     "ar": {
         "title": "{cr} · تقرير مراجعة التغيير (فحص أولي MOC)",
-        "demo": "**استُخدمت بيانات عرض.** بعض المدخلات قيم توضيحية وليست بيانات المصنع، ومعلّمة أدناه بـ"
-                " (demo, illustrative). لا تستخدم هذا التقرير لتغيير حقيقي.",
+        "demo": "**استُخدمت بيانات عرض، لا يُستخدم لتغيير حقيقي.** بعض المدخلات قيم توضيحية وليست بيانات المصنع،"
+                " ومعلّمة أدناه بـ (demo, illustrative).",
+        "th_doc": "| التقرير | اللوحة | التاريخ | الحالة |",
+        "st_approved": "معتمد", "st_rejected": "مرفوض",
         "summary": "الملخص", "change": "التغيير", "decision": "القرار", "results": "النتيجة",
         "approved": "اعتمده {who} في {ts}", "rejected": "رفضه {who} في {ts}، ولم يُطبَّق التغيير",
         "open": "{d} من {who} في {ts}",
@@ -287,11 +292,14 @@ def build_report(d: dict) -> str:
     who = s["engineer"] if d["decision"]["who"] in ("engineer", "the engineer") else d["decision"]["who"]
     ran = [r for r in d["checks"] if r["verdict"] != "NOT RUN"]
     not_run = [r for r in d["checks"] if r["verdict"] == "NOT RUN"]
-    L: list[str] = [f"# {s['title'].format(cr=d['cr_id'])}", ""]
-    if d.get("demo"):
-        L += [f"> {s['demo']}", ""]
     dec = d["decision"]["decision"]
     ts = when(d["decision"]["ts"])
+    status = s["st_" + dec] if "st_" + dec in s else dec
+    # document control: what a reader of a printed MOC record looks for first
+    L: list[str] = [f"# {s['title'].format(cr=d['cr_id'])}", "", s["th_doc"], "|---|---|---|---|",
+                    f"| {d['cr_id']} | {d['sheet']} | {ts} | {status} |", ""]
+    if d.get("demo"):
+        L += [f"> {s['demo']}", ""]
     fails = [r for r in ran if r["verdict"] == "FAIL"]
     waits = [r for r in ran if r["verdict"] == "NEEDS DATA"]
 
@@ -304,9 +312,9 @@ def build_report(d: dict) -> str:
     res = (s["no_checks"] if not ran else s["res_fail"].format(x=sep.join(nm(r["name"]) for r in fails)) if fails
            else s["res_needs"] if waits else s["res_pass"])
     L.append(f"- **{s['results']}:** {res}")
-    L.append(f"- **{s['sheet']}:** {d['sheet']} ({s['opened'].lower() if not ar else s['opened']} {when(d['created'])})")
+    L.append(f"- **{s['opened']}:** {when(d['created'])}")
     if d.get("version"):
-        L.append(f"- **{s['version']}:** `{d['version']}`")
+        L.append(f"- **{s['version']}:** {Path(str(d['version'])).stem}")     # an id, never a server path
     if d.get("graph_search"):
         L.append(f"- {_md(d['graph_search'])}")
     L.append("")

@@ -4,6 +4,7 @@ import { agentGraph, agentHealth, agentReport, agentSuggestions, askAgent, type 
 import { POSES, POSE_FOR_STATE, type AgentState, type Pose } from "../agent/poses";
 import { CastorButton } from "./CastorButton";
 import { PlantForm } from "./PlantForm";
+import { printReport as printReportDoc } from "./reportPrint";
 import { AgentText, Bidi, CardForm, fmt, ReportView, HAS_ARABIC, STR, type Card, type FieldLabels, type Lang } from "./CastorMessage";
 import { useVoice } from "./useVoice";
 import type { Graph } from "../data/types";
@@ -58,8 +59,8 @@ function tidy(text: string): { text: string; report?: string } {
   const report = REPORT_REF.exec(text)?.[1];
   const out = text
     .replace(REPORT_REF, "")
-    .replace(/New graph version: \S+?\.json\.?/, "New graph version saved.")
-    .replace(/نسخة المخطط الجديدة: \S+?\.json\.?/, "وحُفظت نسخة جديدة من المخطط.")
+    .replace(/New graph version: [^\s.]+(?:\.json)?\.?/, "New graph version saved.")
+    .replace(/نسخة المخطط الجديدة: [^\s.]+(?:\.json)?\.?/, "وحُفظت نسخة جديدة من المخطط.")
     .replace(/\bdeg ?C\b/g, "°C");
   return { text: out, report };
 }
@@ -335,21 +336,7 @@ export function Castor() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const printReport = () => {
-    if (!report || !reportBody.current) return;
-    const f = Object.assign(document.createElement("iframe"), { title: "print" });
-    Object.assign(f.style, { position: "fixed", width: "0", height: "0", border: "0", right: "0", bottom: "0" });
-    document.body.appendChild(f);
-    const d = f.contentDocument!;
-    const ar = report.lang === "ar";
-    d.open();
-    d.write(`<!doctype html><html lang="${report.lang}" dir="${ar ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${report.cr}</title>
-<style>body{font:12px/1.5 ${ar ? '"Readex Pro","Segoe UI",' : ""}system-ui,sans-serif;color:#1d232a;margin:24px}
-h1,h2,h3,h4,.castor-h1,.castor-h2,.castor-h3{margin:14px 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0}
-td,th{border:1px solid #ccc;padding:3px 6px;text-align:start;vertical-align:top}p{margin:4px 0;white-space:pre-wrap}
-code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}</style></head>
-<body>${reportBody.current.innerHTML}</body></html>`);
-    d.close();
-    setTimeout(() => { f.contentWindow?.focus(); f.contentWindow?.print(); setTimeout(() => f.remove(), 1000); }, 100);
+    if (report && reportBody.current) printReportDoc(report.cr, report.lang, reportBody.current.innerHTML);
   };
 
   const onSubmit = (e: FormEvent) => { e.preventDefault(); void send(text, { typed: true }); };

@@ -165,7 +165,7 @@ def id_hint(nps: Optional[float]) -> tuple[str, str]:
         return "", ""
     od, wall = row
     return (f"{(od - 2 * wall) * 25.4:.1f} mm for {key} in STD wall",
-            "ASME B36.10M via simulation/data/asme_sizes.json")
+            "ASME B36.10M")
 
 
 def assumption_value(key: str) -> Optional[dict]:
