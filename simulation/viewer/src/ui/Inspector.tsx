@@ -165,18 +165,38 @@ function NodeInspector({ g, n, names, lang }: { g: Graph; n: GNode; names: Map<s
           ))}
         </div>
       )}
-      <SimCard text={T.simNode(n.type)} />
+      <SimCard text={T.simNode(n.type)} kind="node" id={n.id} />
       <MoreDetails rows={[["Graph id", n.id], ["Type (raw)", `${n.type}${n.subtype?.value ? ` / ${n.subtype.value}` : ""}`], ["Ports", n.ports.map((p) => `${p.id}:${p.role?.value ?? "?"}`).join("  ")], ["Box (px)", n.bbox_px.map((v) => Math.round(v)).join(", ")]]} />
     </>
   );
 }
 
-function SimCard({ text }: { text: string }) {
+const VERDICT_CLASS: Record<string, string> = { PASS: "ok", FAIL: "bad", "NEEDS DATA": "nd", "NOT RUN": "nr" };
+
+/** Simulation results of this part: the checks of the open change request that read it (verdict, reason,
+ *  where the values come from), in the language of the reply. Empty text when no check read it. */
+function SimCard({ text, kind, id }: { text: string; kind: "node" | "edge"; id: string }) {
   const { T } = useT();
+  const crArea = useApp((s) => s.crArea);
+  const rows = (crArea?.results ?? []).filter((r) => r.verdict !== "NOT RUN" && (kind === "node" ? r.nodes : r.edges).includes(id));
   return (
     <div className="card sim">
-      <h4>{T.simTitle}</h4>
-      <div className="sim-empty"><span>{text}</span></div>
+      <h4>{T.simTitle}{rows.length > 0 && <span className="cnt">{rows.length}</span>}</h4>
+      {rows.length > 0 ? (
+        <>
+          <div className="sim-cr">{crArea!.cr}</div>
+          <ul className="sim-rows" dir="auto">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <span>{r.name}</span>
+                <span className={`verdict ${VERDICT_CLASS[r.verdict] ?? "nr"}`}>{r.verdict_label}</span>
+                <small className="sr-why">{r.reason}</small>
+                {r.source && <small className="sr-src">{r.source}</small>}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : <div className="sim-empty"><span>{text}</span></div>}
     </div>
   );
 }
@@ -227,7 +247,7 @@ function EdgeInspector({ g, e, names, lang }: { g: Graph; e: GEdge; names: Map<s
           ))}
         </ul>
       </div>
-      <SimCard text={T.simEdge} />
+      <SimCard text={T.simEdge} kind="edge" id={e.id} />
       <MoreDetails rows={[["Graph id", e.id], ["From", `${e.from}.${e.from_port}`], ["To", `${e.to}.${e.to_port}`]]} />
     </>
   );

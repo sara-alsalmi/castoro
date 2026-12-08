@@ -878,3 +878,40 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 .bubble .castor-list li { padding-inline-start: 2px; line-height: 1.45; }
 .bubble .castor-list li::marker { color: var(--ink-3); }
 .castor-cr .cr-earlier { font-weight: 600; color: var(--amber-text); }
+
+/* ---- change feedback over the twin: verdict legend, Before / After switch, decision card ---- */
+.twin-legend { position: absolute; left: 292px; bottom: 12px; z-index: 12; display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: color-mix(in oklab, var(--panel) 92%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow); font-size: 12px; color: var(--ink-2); max-width: calc(100% - 292px - 500px); flex-wrap: wrap; }
+.twin-legend ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
+.twin-legend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.twin-legend .sw { width: 14px; height: 8px; border-radius: 3px; border: 2px solid currentColor; background: transparent; }
+.twin-legend .sw.pass { color: var(--green); }
+.twin-legend .sw.fail { color: var(--red); }
+.twin-legend .sw.needs, .twin-legend .sw.applied { color: var(--amber); }
+.twin-legend .sw.applied { border-width: 3px; }
+.twin-legend .sw.changed { color: #a48cf0; }
+[data-theme="light"] .twin-legend .sw.changed { color: #6f4fd8; }
+.decision-card { position: absolute; left: 124px; top: 12px; z-index: 13; min-width: 340px; max-width: min(560px, calc(100% - 124px - 500px)); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line-2); border-inline-start: 4px solid var(--amber); background: var(--raise); box-shadow: var(--shadow); font-size: 13px; color: var(--ink); animation: dc-in .32s var(--ease) both; }
+.decision-card.rejected { border-inline-start-color: var(--ink-3); }
+.decision-card .dc-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.decision-card .dot { color: var(--ink-3); }
+.decision-card .link { background: none; border: 0; padding: 0; color: var(--amber); font: inherit; text-decoration: underline; cursor: pointer; }
+[data-theme="light"] .decision-card .link { color: var(--amber-text); }
+.decision-card .dc-x { margin-inline-start: auto; }
+.decision-card .dc-b { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; color: var(--ink-2); }
+.decision-card .dc-item { color: var(--ink-2); }
+.decision-card .dc-from { font-family: var(--font-mono); text-decoration: line-through; color: var(--ink-3); }
+.decision-card .dc-to { font-family: var(--font-mono); font-weight: 600; color: var(--ink); }
+.decision-card .dc-arrow { color: var(--amber); }
+@keyframes dc-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .decision-card { animation: none; } }
+/* Castor applying an approved change: thinking pose and a turning gear beside him */
+.castor-gear { position: absolute; top: -6px; right: -2px; width: 22px; height: 22px; fill: var(--amber); opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s var(--ease); pointer-events: none; }
+.castor-btn.s-working .castor-gear { opacity: 1; transform: none; animation: castor-gear 1.6s linear infinite; }
+@keyframes castor-gear { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .castor-btn.s-working .castor-gear { animation: none; } }
+/* Simulation results card in the part panel: one row per check that read this part */
+.sim-rows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sim-rows li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.sim-rows .sr-why, .sim-rows .sr-src { grid-column: 1 / -1; color: var(--ink-3); font-size: 11.5px; }
+.sim-rows .sr-src { font-size: 10.5px; }
+.sim-cr { color: var(--ink-3); font-size: 11px; margin-bottom: 6px; }

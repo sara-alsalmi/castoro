@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { useApp } from "../store";
-import { agentGraph, agentHealth, agentReport, agentSuggestions, askAgent, type AgentContext, type AgentHealth, type AskRow, type LowConfidence, type ReplyExtra, type VoiceText } from "../agent/agent";
+import { agentCompare, agentGraph, agentHealth, agentReport, agentSuggestions, askAgent, type AgentContext, type AgentHealth, type AskRow, type Decision, type LowConfidence, type ReplyExtra, type VoiceText } from "../agent/agent";
 import { POSES, POSE_FOR_STATE, type AgentState, type Pose } from "../agent/poses";
 import { CastorButton } from "./CastorButton";
 import { AgentText, Bidi, CardForm, fmt, ReportView, HAS_ARABIC, STR, type Card, type FieldLabels, type Lang } from "./CastorMessage";
@@ -8,6 +8,10 @@ import { useVoice } from "./useVoice";
 import type { Graph } from "../data/types";
 import { nameIndex } from "./model";
 import { partName } from "./inspText";
+import { reducedMotion, swapOutMany } from "../three/swap";
+
+const APPLY_FLY_MS = 900;   // the camera reaches the change before it is swapped in
+const APPLY_OUT_MS = 320;   // the old parts fade out (the new ones grow back in when the twin is rebuilt)
 
 /** Castor in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
 export function CastorAvatar({ state, size, pose }: { state: AgentState; size: number; pose?: Pose }) {
@@ -100,6 +104,7 @@ function AskCard({ ask, lang, disabled, onSend }: { ask: AskRow; lang: Lang; dis
   );
 }
 
+export const compareLoader: { current: ((sheet: string, cr: string) => Promise<void>) | null } = { current: null };
 const TALK_MS = 1600;     // talking pose after the reply arrives
 const SUCCESS_MS = 1100;  // short thumbs up, then idle
 
@@ -292,13 +297,22 @@ export function Castor() {
     // the 3D twin shows the open change: its area and the changed items; cleared when the CR closes
     if (reply.crId && useApp.getState().sheetId === k) {
       const a = reply.area;
-      useApp.getState().set({ crArea: a ? { cr: reply.crId, nodes: a.nodes, edges: a.edges, changedNodes: a.changed_nodes, changedEdges: a.changed_edges } : null });
+      const st2 = useApp.getState();
+      const sameCr = st2.compareCr === reply.crId;
+      st2.set({
+        crArea: a ? { cr: reply.crId, nodes: a.nodes, edges: a.edges, changedNodes: a.changed_nodes, changedEdges: a.changed_edges, results: a.results ?? [] } : null,
+        // an open change request can be compared Before / After (graphs fetched again: answers may change them)
+        ...(a ? { compareCr: reply.crId, compare: null, compareShow: sameCr ? st2.compareShow : "before", applied: null, decision: null } : {}),
+      });
+      if (a && sameCr && st2.compareShow === "after") void loadCompare(k, reply.crId);
     }
-    // approved: the agent wrote a new graph version; the twin loads it in place (camera kept)
-    if (reply.graphUpdated) {
-      void agentGraph(k).then((g) => { if (g && useApp.getState().sheetId === k) useApp.getState().set({ graph: g as Graph }); });
-    }
+    // approved: the agent wrote a new graph version; the twin plays the change (fly, swap, amber outline, card)
+    let applying: Promise<void> | null = null;
+    if (reply.graphUpdated && reply.decision?.decision === "approved") applying = applyApproved(k, reply.decision, l);
+    else if (reply.graphUpdated) void agentGraph(k).then((g) => { if (g && useApp.getState().sheetId === k) useApp.getState().set({ graph: g as Graph }); });
+    else if (reply.decision?.decision === "rejected") showRejected(reply.decision, l);
     if (reply.connected) setDemo((d) => ({ ...d, [k]: !!reply.demoAvailable }));
+    if (applying) await applying;
     setState("talking");
     const clean = tidy(reply.text);
     add({ id: ++seq.current, from: "agent", text: clean.text, card: (reply.card as Card | null) ?? null, labels: reply.fields as FieldLabels | undefined, lang: l,
@@ -308,6 +322,45 @@ export function Castor() {
       later(SUCCESS_MS, () => setState("idle"));
     });
   };
+
+  /** Before / After: fetch both graphs of the change request (the switch over the twin calls this too). */
+  const loadCompare = async (sheet: string, cr: string) => {
+    const c = await agentCompare(sheet, cr);
+    const st = useApp.getState();
+    if (c && st.sheetId === sheet && st.compareCr === cr) st.set({ compare: { cr, before: c.before as Graph, after: c.after as Graph } });
+  };
+  useEffect(() => { compareLoader.current = loadCompare; });
+
+  /** Approval: Castor works in his corner, the camera flies to the change, the old parts fade out, the new
+   *  version grows in with an amber outline, and a before -> after card offers the report. */
+  const applyApproved = async (sheet: string, d: Decision, l: Lang) => {
+    const st = useApp.getState();
+    setState("working");
+    st.set({ castorWorking: true, crArea: null, compareCr: null, compare: null, decision: null, applied: null,
+      flyTo: { nodes: d.changed_nodes, edges: d.changed_edges, tick: (st.flyTo?.tick ?? 0) + 1 } });
+    const quick = reducedMotion();
+    if (!quick) await new Promise((res) => window.setTimeout(res, APPLY_FLY_MS));
+    // the twin shows the approved graph of this request: a version built on demo values is saved but never
+    // becomes the working graph, so "after" comes from the request itself, with "before" one click away
+    const [g, c] = await Promise.all([agentGraph(sheet), agentCompare(sheet, d.cr),
+      swapOutMany([...d.changed_nodes, ...d.changed_edges.map((e) => `edge:${e}`)], APPLY_OUT_MS)]);
+    if (useApp.getState().sheetId !== sheet) return;
+    useApp.getState().set({
+      ...(g ? { graph: g as Graph } : {}), castorWorking: false,
+      applied: { nodes: d.changed_nodes, edges: d.changed_edges },
+      decision: { ...d, lang: l }, compareCr: d.cr, compareShow: "after",
+      compare: c ? { cr: d.cr, before: c.before as Graph, after: c.after as Graph } : null,
+    });
+  };
+
+  /** Rejected: nothing changes in the twin; the highlight clears and a short card says so. */
+  const showRejected = (d: Decision, l: Lang) => {
+    useApp.getState().set({ crArea: null, compareCr: null, compare: null, applied: null, decision: { ...d, lang: l } });
+  };
+
+  // "View report" on the decision card over the twin
+  const reportReq = useApp((s) => s.reportReq);
+  useEffect(() => { if (reportReq) void openReport(reportReq.cr, lang); }, [reportReq?.tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [report, setReport] = useState<{ cr: string; text: string; lang: Lang } | null>(null);
   const openReport = async (crId: string, l: Lang) => {

@@ -142,7 +142,7 @@ export function connectedRun(graph: Graph, id: string): { edges: Set<string>; no
 
 /** Selected: accent outline (constant px) + dashed x-ray where hidden + subtle emissive glow.
  *  Connected pipes to the next equipment: softer outline. Hover: thin neutral outline. */
-export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string; confNeed: string; current: string; change: string; dim: string }) {
+export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Graph, colors: { accent: string; near: string; hover: string; review: string; confNeed: string; current: string; change: string; dim: string; pass: string; fail: string; needs: string; applied: string }) {
   const selected = useApp((s) => s.selected);
   const hovered = useApp((s) => s.hovered);
   const reviewing = useApp((s) => s.reviewOpen);
@@ -197,15 +197,64 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
     if (!crArea || reviewing) return null;
     const nodes = new Set(crArea.nodes), edges = new Set(crArea.edges);
     const cn = new Set(crArea.changedNodes), ce = new Set(crArea.changedEdges);
-    const inArea: number[] = [], changed: number[] = [];
+    // worst verdict of the checks that read each item: FAIL > NEEDS DATA > PASS (NOT RUN colours nothing)
+    const rank: Record<string, number> = { PASS: 1, "NEEDS DATA": 2, FAIL: 3 };
+    const worst = new Map<string, string>();
+    for (const r of crArea.results ?? []) {
+      if (!rank[r.verdict]) continue;
+      for (const k of [...r.nodes.map((n) => `node:${n}`), ...r.edges.map((e) => `edge:${e}`)]) {
+        const cur = worst.get(k);
+        if (!cur || rank[r.verdict] > rank[cur]) worst.set(k, r.verdict);
+      }
+    }
+    const inArea: number[] = [], changed: number[] = [], pass: number[] = [], fail: number[] = [], needs: number[] = [];
     layout.placements.forEach((p, i) => {
       if (p.nodeId ? nodes.has(p.nodeId) : p.edgeId ? edges.has(p.edgeId) : false) inArea.push(i);
-      if (p.nodeId ? cn.has(p.nodeId) : p.edgeId ? ce.has(p.edgeId) : false) changed.push(i);
+      const v = worst.get(p.nodeId ? `node:${p.nodeId}` : `edge:${p.edgeId}`);
+      if (v) (v === "FAIL" ? fail : v === "PASS" ? pass : needs).push(i);
+      else if (p.nodeId ? cn.has(p.nodeId) : p.edgeId ? ce.has(p.edgeId) : false) changed.push(i);
     });
-    return { inArea, changed };
+    return { inArea, changed, pass, fail, needs };
   }, [crArea, layout, reviewing]);
   useEffect(() => attachOutline((crIdx?.changed ?? []).filter((i) => !sel.includes(i)).flatMap((i) => twin.meshes[i]),
     { color: colors.change, px: 2.5 }, 7, 8), [crIdx, sel, twin, colors.change]);
+  // verdict colours (same as the chips in the Castor panel); the legend over the twin explains them
+  useEffect(() => attachOutline((crIdx?.pass ?? []).filter((i) => !sel.includes(i)).flatMap((i) => twin.meshes[i]),
+    { color: colors.pass, px: 3.5 }, 7, 8), [crIdx, sel, twin, colors.pass]);
+  useEffect(() => attachOutline((crIdx?.fail ?? []).filter((i) => !sel.includes(i)).flatMap((i) => twin.meshes[i]),
+    { color: colors.fail, px: 3.5 }, 7, 8), [crIdx, sel, twin, colors.fail]);
+  useEffect(() => attachOutline((crIdx?.needs ?? []).filter((i) => !sel.includes(i)).flatMap((i) => twin.meshes[i]),
+    { color: colors.needs, px: 3.5 }, 7, 8), [crIdx, sel, twin, colors.needs]);
+  // and a light tint in the same colour, so a green pass still reads on a green pipe (own material copies:
+  // materials are shared between parts)
+  useEffect(() => {
+    if (!crIdx) return;
+    const groups: [number[], string][] = [[crIdx.pass, colors.pass], [crIdx.fail, colors.fail], [crIdx.needs, colors.needs]];
+    const swapped: { mesh: Mesh; mat: MeshStandardMaterial }[] = [];
+    for (const [idx, col] of groups) {
+      const c = new Color(col);
+      for (const i of idx) for (const m of twin.meshes[i]) {
+        const mat = m.material as MeshStandardMaterial;
+        if (Array.isArray(mat) || !mat.emissive || m.userData.hitProxy || /glass|dial|display|lcd/.test(mat.name)) continue;
+        const own = mat.clone();
+        own.emissive.copy(c);
+        own.emissiveIntensity = 0.28;
+        m.material = own;
+        swapped.push({ mesh: m, mat });
+      }
+    }
+    return () => swapped.forEach(({ mesh, mat }) => { (mesh.material as MeshStandardMaterial).dispose(); mesh.material = mat; });
+  }, [crIdx, twin, colors.pass, colors.fail, colors.needs]);
+
+  // an approved change: the applied items keep an amber outline until the next change request
+  const applied = useApp((s) => s.applied);
+  const appliedIdx = useMemo(() => {
+    if (!applied || crArea || reviewing) return [];
+    const n = new Set(applied.nodes), e = new Set(applied.edges);
+    return layout.placements.flatMap((p, i) => ((p.nodeId ? n.has(p.nodeId) : p.edgeId ? e.has(p.edgeId) : false) ? [i] : []));
+  }, [applied, crArea, layout, reviewing]);
+  useEffect(() => attachOutline(appliedIdx.filter((i) => !sel.includes(i)).flatMap((i) => twin.meshes[i]),
+    { color: colors.applied, px: 3.5 }, 7, 8), [appliedIdx, sel, twin, colors.applied]);
   useEffect(() => {
     if (!crIdx) return;
     const dimC = new Color(colors.dim);
@@ -258,13 +307,14 @@ export function useHighlights(twin: TwinObjects, layout: TwinLayout, graph: Grap
     const map = new Map<string, SwapObj[]>();
     const inv = new Matrix4(), box = new Box3(), c = new Vector3();
     layout.placements.forEach((p, i) => {
-      if (!p.nodeId) return;
+      const key = p.nodeId ?? (p.edgeId ? `edge:${p.edgeId}` : null);
+      if (!key) return;
       const o = twin.objects[i];
       o.updateMatrixWorld(true);
       box.setFromObject(o).getCenter(c);
       const base = o.matrix.clone();
       const local = c.clone().applyMatrix4(inv.copy(base).invert());
-      map.set(p.nodeId, [...(map.get(p.nodeId) ?? []), { o, base, c: local }]);
+      map.set(key, [...(map.get(key) ?? []), { o, base, c: local }]);
     });
     registerTwin(map);
   }, [twin, layout]);

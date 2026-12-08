@@ -122,6 +122,7 @@ export function CastorButton({ state, open, className, onActivate }: { state: Ag
         </span>
       </span>
       <span className="castor-think" aria-hidden><i /><i /><i /></span>
+      <svg className="castor-gear" viewBox="0 0 24 24" aria-hidden><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.6 2.3-2-.4a6.8 6.8 0 0 0-.8-1.9l1.2-1.7-1.8-1.8-1.7 1.2a6.8 6.8 0 0 0-1.9-.8l-.4-2h-2.5l-.4 2a6.8 6.8 0 0 0-1.9.8L6.7 5 4.9 6.8l1.2 1.7a6.8 6.8 0 0 0-.8 1.9l-2 .4v2.5l2 .4c.2.7.5 1.3.8 1.9l-1.2 1.7 1.8 1.8 1.7-1.2c.6.3 1.2.6 1.9.8l.4 2h2.5l.4-2c.7-.2 1.3-.5 1.9-.8l1.7 1.2 1.8-1.8-1.2-1.7c.3-.6.6-1.2.8-1.9l2-.4Z" /></svg>
       {sparkle > 0 && state === "success" && !reduce && (
         <span className="castor-sparkles" key={sparkle} aria-hidden>
           {SPARKLES.map((p, i) => (

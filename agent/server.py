@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import parse_qs
 
+from .core import short as short_text
 from .core.labels import CHOICES_AR, SHORT, VALVE_AR, item_ar
 from .core.orchestrator import REPO, Orchestrator
 from .settings import Settings, load_settings
@@ -199,12 +200,21 @@ class AgentService:
                     "values_used": data.get("values_used", []),
                     "demo_available": o.demo is not None, "extra": r.extra or {}, "llm": data.get("llm"),
                     "area": area_ids(cr) if cr and r.state not in ("APPROVED", "REJECTED") else None,
-                    "graph_updated": r.state == "APPROVED"}
+                    "graph_updated": r.state == "APPROVED",
+                    "decision": decision_summary(cr, f"{r.cr_id}.md") if cr else None}
 
     def graph(self, sheet_id: str) -> dict[str, Any]:
         with self.lock:
             g, version = self.session(sheet_id).latest_graph()
         return {"graph": g, "version": version, "thresholds": thresholds()}
+
+    def compare(self, sheet_id: str, cr_id: str) -> Optional[dict[str, Any]]:
+        """The graph before and after one change request (the Before / After switch of the twin)."""
+        with self.lock:
+            cr = self.session(sheet_id).crs.get(cr_id)
+            if cr is None:
+                return None
+            return {"cr": cr.id, "state": cr.state, "before": cr.sandbox.base, "after": cr.sandbox.graph}
 
     def report(self, cr_id: str) -> Optional[str]:
         """Markdown screening report of one change request, or None (id validated: no path from the client)."""
@@ -228,8 +238,41 @@ def area_ids(cr: Any) -> Optional[dict[str, list[str]]]:
     plan = getattr(cr, "plan", None)
     if not a or plan is None:
         return None
+    lang = getattr(cr, "lang", "en")
+    rows = list(getattr(cr, "results", []) or []) + list(getattr(cr, "whatif", []) or [])
+    results = [{**row, "nodes": r.get("nodes", []), "edges": r.get("edges", [])}
+               for row, r in zip(short_text.check_rows(rows, lang), rows)]
     return {"nodes": list(a.get("nodes", [])), "edges": list(a.get("edges", [])),
-            "changed_nodes": list(getattr(plan, "seeds", []) or []), "changed_edges": list(getattr(plan, "seed_edges", []) or [])}
+            "changed_nodes": list(getattr(plan, "seeds", []) or []), "changed_edges": list(getattr(plan, "seed_edges", []) or []),
+            "results": results}
+
+
+STATE_AR = {"open": "مفتوح", "closed": "مغلق"}
+
+
+def decision_summary(cr: Any, rel_report: str) -> Optional[dict[str, Any]]:
+    """What the twin shows after a decision: the change as before -> after, and where the report is."""
+    if cr is None or cr.state not in ("APPROVED", "REJECTED"):
+        return None
+    w, ar = cr.plan.words, cr.lang == "ar"
+    a = w.get("action")
+    if a == "resize_line":
+        from .core.render import _line_ar
+        item = _line_ar(w["line"]) if ar else w["line"]
+        frm, to = (w.get("stated_from") or w["from"].split(" (")[0]), w["to"]
+    elif a in ("close_valve", "open_valve"):
+        item = w["valve"]
+        frm, to = w["from"].split(" (")[0], w["to"]
+        if ar:
+            frm, to = STATE_AR.get(frm, frm), STATE_AR.get(to, to)
+    else:
+        item = w.get("item", "")
+        frm, to = ("القطعة الحالية", "بديل مطابق") if ar else ("existing item", "identical replacement")
+    ids = area_ids(cr) or {}
+    uniq = lambda xs: list(dict.fromkeys(xs))  # noqa: E731  (a node can be listed by two ops)
+    return {"cr": cr.id, "decision": cr.state.lower(), "item": item, "from": frm, "to": to,
+            "changed_nodes": uniq(ids.get("changed_nodes", [])), "changed_edges": uniq(ids.get("changed_edges", [])),
+            "demo": bool(getattr(cr, "demo_used", False)), "report": rel_report}
 
 
 def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
@@ -277,6 +320,15 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                     self._send(HTTPStatus.NOT_FOUND, {"error": "no report"})
                 else:
                     self._send(HTTPStatus.OK, {"cr": cr, "text": text})
+            elif route == "/api/agent/compare":
+                q = parse_qs(query)
+                sheet, cr_id = q.get("sheet_id", [""])[0], q.get("cr", [""])[0]
+                body = (service.compare(sheet, cr_id) if service.graph_path(sheet) is not None
+                        and re.fullmatch(r"CR-\d{1,6}", cr_id) else None)
+                if body is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": "no such change request"})
+                else:
+                    self._send(HTTPStatus.OK, body)
             elif route == "/api/agent/graph":
                 sheet = parse_qs(query).get("sheet_id", [""])[0]
                 if service.graph_path(sheet) is None:

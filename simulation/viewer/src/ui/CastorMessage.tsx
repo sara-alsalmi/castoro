@@ -165,7 +165,7 @@ const AR: Strings = {
   sentMany: "أرسلتُ {n} قيمة: {list}",
   answered: "تمت الإجابة",
   table: { id: "الرقم", check: "الفحص", item: "العنصر", verdict: "النتيجة", reason: "السبب" },
-  verdict: { PASS: "ناجح", FAIL: "راسب", "NEEDS DATA": "بحاجة لبيانات", "NOT RUN": "لم يشغّل" },
+  verdict: { PASS: "مقبول", FAIL: "غير مقبول", "NEEDS DATA": "تنقصه بيانات", "NOT RUN": "لم يُشغَّل" },
   reviewNow: "راجع الآن",
   reviewNowTitle: "افتح وضع المراجعة على هذه العناصر (تنتظر الفحوصات حتى يتم تأكيد أو تصحيح كل منها)",
   change: "تغيير",

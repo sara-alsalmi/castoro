@@ -758,7 +758,19 @@ def run_spec(spec: Spec, ctx: Ctx) -> dict:
             "verdict": r.verdict, "reason": r.reason, "inputs": inputs, "outputs": r.outputs,
             "missing": sorted(set(r.missing + miss)), "formula": r.formula, "references": r.references,
             "limit": r.limit or limit_text(r), "notes": list(r.notes),
-            "tier": spec.tier, "trigger": spec.trigger, "show": spec.show}
+            "tier": spec.tier, "trigger": spec.trigger, "show": spec.show, **refs_of(spec.needs)}
+
+
+def refs_of(needs: list) -> dict[str, list[str]]:
+    """Graph ids a check reads values for (the twin colours them by verdict)."""
+    nodes, edges = set(), set()
+    for nd in needs:
+        kind, ident = nd.ref[0], nd.ref[1] if len(nd.ref) > 1 else None
+        if kind == "node" and ident:
+            nodes.add(ident)
+        elif kind == "line" and ident:
+            edges.update(ident)
+    return {"nodes": sorted(nodes), "edges": sorted(edges)}
 
 
 def limit_text(r: ToolResult) -> str:
@@ -789,7 +801,7 @@ def limit_text(r: ToolResult) -> str:
 def not_run(cid: str, d: Deep, reason: str) -> dict:
     return {"id": cid, "name": d.name, "item": d.item, "what_if": d.what_if, "tool": "trigger", "verdict": NOT_RUN,
             "reason": reason, "inputs": [], "outputs": {}, "missing": [], "formula": "", "references": [],
-            "limit": "", "notes": [], "tier": "deep", "trigger": reason, "show": True}
+            "limit": "", "notes": [], "tier": "deep", "trigger": reason, "show": True, "nodes": [], "edges": []}
 
 
 def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:

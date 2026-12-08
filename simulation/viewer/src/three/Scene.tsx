@@ -17,11 +17,11 @@ export type ViewPreset = "overview" | "top";
 
 /** Layouts rebuilt in place (after a Review-mode fix): the camera stays where it is. */
 export const keepCamera = new WeakSet<object>();
-export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; review: string; cube: string; cubeText: string; confNeed: string; current: string; change: string }
+export interface Theme3D { background: string; slab: string; plinth: string; ground: string; outline: string; hover: string; review: string; cube: string; cubeText: string; confNeed: string; current: string; change: string; pass: string; fail: string; needs: string; applied: string }
 
 export const THEMES_3D: Record<"dark" | "light", Theme3D> = {
-  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", review: "#f2c14b", cube: "#1e2329", cubeText: "#c9ced5", confNeed: "#5f8fac", current: "#472f26", change: "#a48cf0" },
-  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", review: "#d99a00", cube: "#f7f5ef", cubeText: "#3a4552", confNeed: "#5f8fac", current: "#472f26", change: "#6f4fd8" },
+  dark: { background: "#1a1d21", slab: "#b9b5ad", plinth: "#c6c2ba", ground: "#17191c", outline: "#ffb238", hover: "#1c2530", review: "#f2c14b", cube: "#1e2329", cubeText: "#c9ced5", confNeed: "#5f8fac", current: "#472f26", change: "#a48cf0", pass: "#4cc38a", fail: "#ef5a52", needs: "#f2a93b", applied: "#f2a93b" },
+  light: { background: "#e9e6df", slab: "#c9c5bc", plinth: "#d4d0c7", ground: "#dcd8cf", outline: "#ff8a00", hover: "#1c2530", review: "#d99a00", cube: "#f7f5ef", cubeText: "#3a4552", confNeed: "#5f8fac", current: "#472f26", change: "#6f4fd8", pass: "#1d7a50", fail: "#b3302a", needs: "#c56c0f", applied: "#c56c0f" },
 };
 
 /** ~50 mm lens on a 24 mm (full-frame height) sensor: vertical FOV = 2*atan(12/50) */
@@ -310,14 +310,22 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
   // a new change request in Castor: fly once to the changed items, with some of their surroundings
   // ("Back to overview" returns to the view before)
   const crArea = useApp((s) => s.crArea);
+  const flyReq = useApp((s) => s.flyTo);
   const flownCr = useRef<string | null>(null);
   useEffect(() => {
-    const cc = ref.current;
-    if (!cc || !crArea || flownCr.current === crArea.cr) return;
+    if (!crArea || flownCr.current === crArea.cr) return;
     flownCr.current = crArea.cr;
+    flyToItems(crArea.changedNodes, crArea.changedEdges);
+  }, [crArea, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  // approval sequence: fly to the change before it is swapped in
+  useEffect(() => { if (flyReq) flyToItems(flyReq.nodes, flyReq.edges); }, [flyReq?.tick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function flyToItems(nodes: string[], edges: string[]) {
+    const cc = ref.current;
+    if (!cc) return;
     const box = new Box3();
-    for (const id of crArea.changedNodes) if (layout.nodeBoxes[id]) box.union(layout.nodeBoxes[id]);
-    for (const id of crArea.changedEdges) if (layout.edgeBoxes[id]) box.union(layout.edgeBoxes[id]);
+    for (const id of nodes) if (layout.nodeBoxes[id]) box.union(layout.nodeBoxes[id]);
+    for (const id of edges) if (layout.edgeBoxes[id]) box.union(layout.edgeBoxes[id]);
     if (box.isEmpty()) return;
     if (!saved.current) {
       saved.current = { pos: cc.getPosition(new Vector3()), tgt: cc.getTarget(new Vector3()) };
@@ -333,7 +341,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     const pos = target.clone().addScaledVector(dir, dist);
     cc.setFocalOffset(0, 0, 0, true);
     cc.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, true);
-  }, [crArea, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   return <CameraControls ref={ref} makeDefault smoothTime={0.45} minPolarAngle={0.03} maxPolarAngle={(83 * Math.PI) / 180} minDistance={1} maxDistance={200} />;
 }
@@ -371,7 +379,7 @@ function OutlineSize() {
 
 function TwinWithEffects({ layout, lib, graph, theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; theme: Theme3D }) {
   const twin = useTwinObjects(layout, lib, graph);
-  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover, review: theme.review, confNeed: theme.confNeed, current: theme.current, change: theme.change, dim: theme.background }), [theme]);
+  const colors = useMemo(() => ({ accent: theme.outline, near: "#" + new Color(theme.outline).lerp(new Color(theme.background), 0.45).getHexString(), hover: theme.hover, review: theme.review, confNeed: theme.confNeed, current: theme.current, change: theme.change, dim: theme.background, pass: theme.pass, fail: theme.fail, needs: theme.needs, applied: theme.applied }), [theme]);
   useHighlights(twin, layout, graph, colors);
   return (
     <>

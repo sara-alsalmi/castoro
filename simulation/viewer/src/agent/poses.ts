@@ -9,11 +9,12 @@ export const POSES = { idle, wave, thinking, talking, thumbsup } as const;
 export type Pose = keyof typeof POSES;
 
 /** Agent state -> pose. The one place that decides how Castor looks in each state. */
-export type AgentState = "idle" | "listening" | "thinking" | "talking" | "success";
+export type AgentState = "idle" | "listening" | "thinking" | "talking" | "success" | "working";
 export const POSE_FOR_STATE: Record<AgentState, Pose> = {
   idle: "idle",
   listening: "wave",
   thinking: "thinking",
   talking: "talking",
   success: "thumbsup",
+  working: "thinking",          // applying an approved change to the twin (a gear turns beside him)
 };

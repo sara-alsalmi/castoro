@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { Graph } from "./data/types";
+import type { AreaResult, Decision } from "./agent/agent";
 import type { SheetEntry } from "./data/loadGraph";
 import { DEFAULT_THRESHOLDS, type Thresholds } from "./ui/confidence";
 import { appLang, LANG_KEY, type Lang } from "./ui/lang";
@@ -23,7 +24,20 @@ export interface AppState {
   hovered: Sel | null;
   isolated: string | null;          // node id isolated with its neighbours
   /** open change request in Castor: its affected area and changed items (3D highlight) */
-  crArea: { cr: string; nodes: string[]; edges: string[]; changedNodes: string[]; changedEdges: string[] } | null;
+  crArea: { cr: string; nodes: string[]; edges: string[]; changedNodes: string[]; changedEdges: string[]; results: AreaResult[] } | null;
+  /** Before / After switch: the change request it compares, its two graphs once fetched, and which one is on screen */
+  compareCr: string | null;
+  compare: { cr: string; before: Graph; after: Graph } | null;
+  compareShow: "before" | "after";
+  /** the last decision (approved / rejected): the card over the twin; applied items get an amber outline */
+  decision: (Decision & { lang: Lang }) | null;
+  applied: { nodes: string[]; edges: string[] } | null;
+  /** Castor is applying an approved change (working pose in his corner) */
+  castorWorking: boolean;
+  /** fly the camera to these items (approval sequence) */
+  flyTo: { nodes: string[]; edges: string[]; tick: number } | null;
+  /** open this change request's report in the Castor panel */
+  reportReq: { cr: string; tick: number } | null;
   labels: boolean;
   valve: Record<string, "open" | "closed">;
   pump: Record<string, "running" | "stopped">;
@@ -74,6 +88,14 @@ export const useApp = create<AppState>((set, get) => ({
   hovered: null,
   isolated: null,
   crArea: null,
+  compareCr: null,
+  compare: null,
+  compareShow: "before",
+  decision: null,
+  applied: null,
+  castorWorking: false,
+  flyTo: null,
+  reportReq: null,
   labels: false,
   valve: {},
   pump: {},

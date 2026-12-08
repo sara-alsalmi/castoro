@@ -139,7 +139,7 @@ def parse(text: str, gi: GraphIndex) -> Parsed:
     m = re.match(r"^\s*(?:CR-?\d+\s*[:,]?\s*)?(?=S\d{1,2}\s*[=:])", raw.translate(AR_DIGITS), re.IGNORECASE)
     if m:
         return Parsed("stored", cr=_cr(raw[:m.end()]), answers=parse_stored(raw[m.end():]), lang=lang)
-    if re.match(r"^\s*(load )?demo data(?!\w)|^\s*(حمل|حمّل|تحميل)\s+بيانات\s+(العرض|التجربة)", low):
+    if re.match(r"^\s*(load )?demo data(?!\w)|^\s*(حمل|حمّل|تحميل)\s+(ال)?بيانات\s+(ال)?(عرض|تجربة|تجريبية)", low):
         return Parsed("demo", cr=_cr(t), lang=lang)
     if re.match(r"^\s*valves open confirmed\b|^\s*(أؤكد أن الصمامات مفتوحة|الصمامات مفتوحة)", low):
         return Parsed("assume_ok", cr=_cr(t), lang=lang)
