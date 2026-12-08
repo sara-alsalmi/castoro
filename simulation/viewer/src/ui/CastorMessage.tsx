@@ -32,14 +32,14 @@ export type FieldLabels = Record<string, FieldLabel>;
 // ------------------------------------------------------------------ panel text (English / Arabic)
 
 const EN = {
-  greeting: "Hi, I'm Castor, the change review (MOC) agent. Describe a change to this sheet and I'll check it.\nI assist the engineer; I don't certify a design.",
+  greeting: "Hi, I'm Castor, the change review (MOC) agent. Ask about any part of this sheet, or describe a change and I'll check it.\nI assist the engineer; I don't certify a design.",
   connecting: "Connecting…",
   offline: "Offline",
   claude: "Claude",
   down: "agent server not running",
   thinking: "Thinking…",
   answering: "Answering",
-  placeholder: "Describe a change...",
+  placeholder: "Ask about a part, or describe a change…",
   serverDown: "The agent server is not running. Start it from the repo root with {cmd} ({dev} starts it for you).",
   openSheet: "Open a sheet first.",
   close: "Close (Esc)",
@@ -115,6 +115,7 @@ const EN = {
   unknownValue: "unknown",
   undo: "Undo",
   stepOf: "Step {i} of 3 · {what}",
+  earlier: "Open change from earlier",
   stepBlocked: "cannot be approved yet",
   steps: { AWAITING_CONFIRMATION: "confirm the change", AWAITING_DATA: "fill the data", CHECKED: "approve or reject" } as Record<string, string>,
   notRun: (n: number) => (n === 1 ? "1 check not run" : `${n} checks not run`),
@@ -122,14 +123,14 @@ const EN = {
 type Strings = typeof EN;
 
 const AR: Strings = {
-  greeting: "مرحبا، أنا كاستور، وكيل مراجعة التغييرات (MOC). صف تغييرا على هذه اللوحة وسأفحصه.\nأنا أساعد المهندس، ولا أعتمد التصميم.",
+  greeting: "مرحبا، أنا كاستور، وكيل مراجعة التغييرات (MOC). اسألني عن أي قطعة في هذه اللوحة، أو صف تغييرا وسأفحصه.\nأنا أساعد المهندس، ولا أعتمد التصميم.",
   connecting: "جار الاتصال…",
   offline: "بدون اتصال",
   claude: "Claude",
   down: "خادم الوكيل لا يعمل",
   thinking: "يفكر…",
   answering: "يجيب",
-  placeholder: "صف التغيير...",
+  placeholder: "اسأل عن قطعة، أو صف تغييرا…",
   serverDown: "خادم الوكيل لا يعمل. شغّله من مجلد المشروع بالأمر {cmd} (الأمر {dev} يشغّله تلقائيا).",
   openSheet: "افتح لوحة أولا.",
   close: "إغلاق (Esc)",
@@ -205,6 +206,7 @@ const AR: Strings = {
   unknownValue: "غير معروفة",
   undo: "تراجع",
   stepOf: "الخطوة {i} من 3 · {what}",
+  earlier: "تغيير مفتوح من قبل",
   stepBlocked: "لا يمكن اعتماده بعد",
   steps: { AWAITING_CONFIRMATION: "أكّد التغيير", AWAITING_DATA: "أكمل البيانات", CHECKED: "اعتمد أو ارفض" },
   notRun: (n: number) => (n === 1 ? "فحص واحد لم يُشغَّل" : n === 2 ? "فحصان لم يُشغَّلا" : n <= 10 ? `${n} فحوص لم تُشغَّل` : `${n} فحصاً لم يُشغَّل`),
@@ -257,6 +259,8 @@ export function Bidi({ text, rtl }: { text: string; rtl: boolean }): ReactNode {
 // ------------------------------------------------------------------ agent text with tables
 
 const VERDICT = /^(PASS|FAIL|NEEDS DATA|NOT RUN)$/;
+/** "- item", "* item", "• item", "1. item" */
+const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/;
 
 /** Agent text: plain lines, plus markdown-style tables (| a | b |) shown as real tables. */
 export function AgentText({ text, lang }: { text: string; lang: Lang }) {
@@ -296,8 +300,16 @@ export function AgentText({ text, lang }: { text: string; lang: Lang }) {
       i++;
       continue;
     }
+    if (LIST_ITEM.test(lines[i])) {
+      const items: string[] = [];
+      const ordered = /^\s*\d+[.)]\s/.test(lines[i]);
+      while (i < lines.length && LIST_ITEM.test(lines[i])) items.push(lines[i++].replace(LIST_ITEM, "").replace(/`/g, ""));
+      const Tag = ordered ? "ol" : "ul";
+      out.push(<Tag key={`l${i}`} className="castor-list">{items.map((it, k) => <li key={k}><Bidi text={it} rtl={rtl} /></li>)}</Tag>);
+      continue;
+    }
     const block: string[] = [];
-    while (i < lines.length && !lines[i].trimStart().startsWith("|") && !/^#{1,6}\s/.test(lines[i])) block.push(lines[i++].replace(/`/g, ""));
+    while (i < lines.length && !lines[i].trimStart().startsWith("|") && !/^#{1,6}\s/.test(lines[i]) && !LIST_ITEM.test(lines[i])) block.push(lines[i++].replace(/`/g, ""));
     const s = block.join("\n").replace(/^\n+|\n+$/g, "");
     if (s) out.push(<p key={`p${i}`}><Bidi text={s} rtl={rtl} /></p>);
   }

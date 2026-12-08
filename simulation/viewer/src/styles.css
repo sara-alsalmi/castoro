@@ -725,6 +725,9 @@ details.more[open] summary::before { content: "▾ "; }
 .rc-confirm { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--rc-primary); color: var(--rc-primary-ink); font: 500 13.5px "IBM Plex Sans", system-ui, sans-serif; }
 .rc-confirm:hover:not(:disabled) { filter: brightness(1.06); }
 .rc-confirm kbd, .rc-link kbd { font-size: 10px; opacity: .65; border: 0; background: none; padding: 0; }
+.rc-confirm kbd { color: inherit; opacity: .8; }
+.rc-why { margin: -4px 0 0; padding: 6px 9px; border-radius: 7px; border: 1px dashed var(--amber); background: var(--amber-soft); color: var(--amber-text); font-size: 12px; line-height: 1.4; }
+.rc-why.low { border-style: solid; }
 .rc-link { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; color: var(--rc-ink-2); font: 400 12.5px "IBM Plex Sans", system-ui, sans-serif; text-decoration: underline; text-decoration-color: var(--rc-line); text-underline-offset: 3px; }
 .rc-link:hover:not(:disabled) { color: var(--rc-ink); }
 .rc-saved { font-size: 13px; }
@@ -861,3 +864,15 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 .castor-cr .chip.act-reject { margin-inline-start: auto; color: var(--red); border-color: color-mix(in oklab, var(--red) 45%, var(--line-2)); }
 .castor-rows .cr-tag { font: 600 10.5px var(--font-body); letter-spacing: 0; color: var(--amber-text); background: var(--amber-soft); border: 1px dashed var(--amber); border-radius: 999px; padding: 0 7px; }
 .cc-head b, .castor-card > b:first-child { color: var(--ink); }
+
+/* Arabic panels: Arabic font, no letter-spacing or caps (they break joined letters) */
+.props[dir="rtl"], .tree[dir="rtl"] { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif; }
+.props[dir="rtl"] .card h4, .tree[dir="rtl"] .grp-h, .props[dir="rtl"] details.more summary { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif; letter-spacing: 0; text-transform: none; font-size: 12px; }
+.props[dir="rtl"] details.more summary::before { content: "◂ "; }
+.props[dir="rtl"] details.more[open] summary::before { content: "▾ "; }
+
+/* Castor: lists in replies, and an open change from an earlier visit */
+.bubble .castor-list { margin: 2px 0; padding-inline-start: 18px; display: grid; gap: 2px; }
+.bubble .castor-list li { padding-inline-start: 2px; line-height: 1.45; }
+.bubble .castor-list li::marker { color: var(--ink-3); }
+.castor-cr .cr-earlier { font-weight: 600; color: var(--amber-text); }

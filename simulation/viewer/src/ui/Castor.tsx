@@ -6,6 +6,8 @@ import { CastorButton } from "./CastorButton";
 import { AgentText, Bidi, CardForm, fmt, ReportView, HAS_ARABIC, STR, type Card, type FieldLabels, type Lang } from "./CastorMessage";
 import { useVoice } from "./useVoice";
 import type { Graph } from "../data/types";
+import { nameIndex } from "./model";
+import { partName } from "./inspText";
 
 /** Castor in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
 export function CastorAvatar({ state, size, pose }: { state: AgentState; size: number; pose?: Pose }) {
@@ -130,6 +132,19 @@ export function Castor() {
   const busy = state === "thinking" || state === "talking";
   const lastAgentId = [...msgs].reverse().find((m) => m.from === "agent")?.id;
   const propsOpen = useApp((s) => !!s.selected);
+  const graph = useApp((s) => s.graph);
+  // suggestions name untagged items by graph id ("gate valve (valve47)"): shown with the part panel's words
+  const shownSuggestion = (s: string): string => {
+    if (!graph) return s;
+    const names = nameIndex(graph);
+    return s.replace(/\s*\(([a-z_]+\d+)\)/g, (all, id: string) => {
+      if (!graph.nodes.some((n) => n.id === id)) return all;
+      const q = partName(HAS_ARABIC.test(s) ? "ar" : "en", graph, names, id).qualifier;
+      return q ? ` · ${q}` : "";
+    });
+  };
+  // a change opened before this page was loaded has no card in this chat: say so on its bar
+  const crEarlier = !!cr && !msgs.some((m) => m.card?.cr_id === cr.id);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const seq = useRef(0);
@@ -383,8 +398,8 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
           {msgs.length === 0 && sheetId && suggest.length > 0 && (
             <div className="castor-chips">
               {suggest.map((s) => (
-                <button key={s} className="chip" disabled={busy} onClick={() => void send(s)} dir={HAS_ARABIC.test(s) ? "rtl" : "ltr"}>
-                  <Bidi text={s} rtl={HAS_ARABIC.test(s)} />
+                <button key={s} className="chip" disabled={busy} onClick={() => void send(s, { shown: shownSuggestion(s) })} dir={HAS_ARABIC.test(s) ? "rtl" : "ltr"}>
+                  <Bidi text={shownSuggestion(s)} rtl={HAS_ARABIC.test(s)} />
                 </button>
               ))}
             </div>
@@ -506,7 +521,7 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
 
         {cr && ACTIONS[cr.state] && (
           <div className="castor-cr">
-            <span><code dir="ltr">{cr.id}</code> {STEP[cr.state]
+            <span>{crEarlier && <b className="cr-earlier">{t.earlier} · </b>}<code dir="ltr">{cr.id}</code> {STEP[cr.state]
               ? fmt(t.stepOf, { i: STEP[cr.state], what: blocked ? t.stepBlocked : t.steps[cr.state] })
               : t.state[cr.state] ?? cr.state.replace(/_/g, " ").toLowerCase()}</span>
             {ACTIONS[cr.state].filter((a) => !(blocked && a.key === "approve")).map((a) => (

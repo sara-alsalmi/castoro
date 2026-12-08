@@ -4,14 +4,16 @@ import type { GNode } from "../data/types";
 import { baseName, nameIndex } from "./model";
 import { TypeIcon } from "./icons";
 import { Icon } from "./chrome";
+import { INSP_STR, partName } from "./inspText";
 
-const GROUPS: { key: string; label: string; types: string[] }[] = [
-  { key: "equipment", label: "Equipment", types: ["pump", "tank", "vessel", "heat_exchanger", "equipment"] },
-  { key: "valves", label: "Valves", types: ["valve"] },
-  { key: "instruments", label: "Instruments", types: ["instrument"] },
-  { key: "offpage", label: "Off-page / cuts", types: ["inlet_outlet", "boundary"] },
-  { key: "junctions", label: "Junctions", types: ["junction"] },
+const GROUPS: { key: string; types: string[] }[] = [
+  { key: "equipment", types: ["pump", "tank", "vessel", "heat_exchanger", "equipment"] },
+  { key: "valves", types: ["valve"] },
+  { key: "instruments", types: ["instrument"] },
+  { key: "offpage", types: ["inlet_outlet", "boundary"] },
+  { key: "junctions", types: ["junction"] },
 ];
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 export function ModelTree() {
   const graph = useApp((s) => s.graph);
@@ -20,6 +22,8 @@ export function ModelTree() {
   const select = useApp((s) => s.select);
   const hover = useApp((s) => s.hover);
   const set = useApp((s) => s.set);
+  const lang = useApp((s) => s.lang);
+  const T = INSP_STR[lang];
   const [q, setQ] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ equipment: true });
   const names = useMemo(() => (graph ? nameIndex(graph) : new Map()), [graph]);
@@ -43,32 +47,35 @@ export function ModelTree() {
   for (const e of lines) lineGroups.set(e.line_no!.value!, [...(lineGroups.get(e.line_no!.value!) ?? []), e.id]);
   return (
     <>
-      <button className={`tree-tab${open ? " on" : ""}`} onClick={() => set({ treeOpen: !open })} title="Model tree">
-        <Icon name="tree" /><span>Model</span>
+      <button className={`tree-tab${open ? " on" : ""}`} onClick={() => set({ treeOpen: !open })} title={T.tree}>
+        <Icon name="tree" /><span>{T.model}</span>
       </button>
-      <aside className={`tree${open ? " open" : ""}`} aria-hidden={!open}>
+      <aside className={`tree${open ? " open" : ""}`} aria-hidden={!open} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
         <div className="tree-head">
-          <b>Model tree</b>
+          <b>{T.tree}</b>
           <span className="cnt">{graph.nodes.length}</span>
-          <button className="icon-btn sm" onClick={() => set({ treeOpen: false })} title="Collapse"><Icon name="close" size={14} /></button>
+          <button className="icon-btn sm" onClick={() => set({ treeOpen: false })} title={T.collapse}><Icon name="close" size={14} /></button>
         </div>
-        <label className="search"><Icon name="search" size={15} /><input placeholder="Search tag, type, line…" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="search"><Icon name="search" size={15} /><input placeholder={T.search} value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <div className="tree-body" ref={body}>
           {GROUPS.map((g) => {
-            const items = graph.nodes.filter((n) => g.types.includes(n.type)).filter((n) => match(`${names.get(n.id)?.full} ${baseName(n)} ${n.type}`));
+            const items = graph.nodes.filter((n) => g.types.includes(n.type))
+              .map((n) => ({ n, pn: partName(lang, graph, names, n.id) }))
+              .filter(({ n, pn }) => match(`${names.get(n.id)?.full} ${pn.full} ${baseName(n)} ${n.type}`))
+              .sort((a, b) => byName.compare(a.pn.name, b.pn.name) || byName.compare(a.pn.qualifier ?? "", b.pn.qualifier ?? ""));
             if (!items.length) return null;
             const isOpen = expanded[g.key] || !!needle;
             return (
               <div key={g.key} className="grp">
                 <button className={`grp-h${isOpen ? " open" : ""}`} onClick={() => setExpanded({ ...expanded, [g.key]: !expanded[g.key] })}>
-                  <Icon name="chevron" size={14} /><span>{g.label}</span><span className="cnt">{items.length}</span>
+                  <Icon name="chevron" size={14} /><span>{T.groups[g.key]}</span><span className="cnt">{items.length}</span>
                 </button>
-                {isOpen && items.map((n: GNode) => (
+                {isOpen && items.map(({ n, pn }: { n: GNode; pn: ReturnType<typeof partName> }) => (
                   <button key={n.id} className={`leaf${selected?.id === n.id ? " on" : ""}`} onClick={() => select({ kind: "node", id: n.id })}
                     onPointerEnter={() => hover({ kind: "node", id: n.id })} onPointerLeave={() => hover(null)}>
                     <TypeIcon n={n} size={15} />
-                    <span>{names.get(n.id)?.name}</span>
-                    <small>{names.get(n.id)?.qualifier ?? (names.get(n.id)?.tagged ? baseName(n).toLowerCase() : "")}</small>
+                    <span dir="auto">{pn.name}</span>
+                    <small>{pn.qualifier ?? (names.get(n.id)?.tagged ? (lang === "ar" ? "" : baseName(n).toLowerCase()) : "")}</small>
                   </button>
                 ))}
               </div>
@@ -77,11 +84,11 @@ export function ModelTree() {
           {[...lineGroups.entries()].some(([ln]) => match(ln)) && (
             <div className="grp">
               <button className={`grp-h${expanded.lines || needle ? " open" : ""}`} onClick={() => setExpanded({ ...expanded, lines: !expanded.lines })}>
-                <Icon name="chevron" size={14} /><span>Lines</span><span className="cnt">{lineGroups.size}</span>
+                <Icon name="chevron" size={14} /><span>{T.groups.lines}</span><span className="cnt">{lineGroups.size}</span>
               </button>
-              {(expanded.lines || needle) && [...lineGroups.entries()].filter(([ln]) => match(ln)).map(([ln, ids]) => (
+              {(expanded.lines || needle) && [...lineGroups.entries()].filter(([ln]) => match(ln)).sort((a, b) => byName.compare(a[0], b[0])).map(([ln, ids]) => (
                 <button key={ln} className={`leaf mono${selected?.kind === "edge" && ids.includes(selected.id) ? " on" : ""}`} onClick={() => select({ kind: "edge", id: ids[0] })}>
-                  <span className="line-ic" /><span>{ln}</span><small>{ids.length} seg</small>
+                  <span className="line-ic" /><span dir="ltr">{ln}</span><small>{T.seg(ids.length)}</small>
                 </button>
               ))}
             </div>

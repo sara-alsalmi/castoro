@@ -35,6 +35,8 @@ const EN = {
   errTag: "Type the tag, or Skip.",
   errSize: "Type the size in inches, or Skip.",
   unit: "in",
+  why: (what: string[], low: boolean) => `${low ? "Low" : "Medium"} confidence in the ${what.join(" and ")}. Check it against the drawing.`,
+  field: { subtype: "type", tag: "tag", polyline_px: "connection", nps: "size" } as Record<string, string>,
 };
 type ReviewStrings = typeof EN;
 
@@ -70,6 +72,8 @@ const AR: ReviewStrings = {
   errTag: "اكتب الوسم، أو تخطَّ.",
   errSize: "اكتب القطر بالإنش، أو تخطَّ.",
   unit: "إنش",
+  why: (what, low) => `ثقة ${low ? "منخفضة" : "متوسطة"} في ${what.join(" و")}. طابقها مع المخطط.`,
+  field: { subtype: "النوع", tag: "الوسم", polyline_px: "التوصيل", nps: "القطر" },
 };
 
 export const REVIEW_STR: Record<Lang, ReviewStrings> = { en: EN, ar: AR };
@@ -108,14 +112,24 @@ export function typeLabel(lang: Lang, nodeType: string | undefined, v: string): 
   return typeWord(v);
 }
 
-function arTypeName(n: GNode | undefined): string {
+export function arTypeName(n: GNode | undefined): string {
   if (!n) return "قطعة";
   const st = String(n.subtype?.value ?? "");
   return AR_SUB[n.type]?.[st] ?? AR_TYPE[n.type] ?? typeWord(n.type);
 }
 
+/** Arabic type word for a category ("valve" -> "صمام"). */
+export const arType = (t: string) => AR_TYPE[t] ?? typeWord(t);
+
+/** "discharge, pump A" -> "طرد، مضخة A". */
+export function arQualifier(q: string): string {
+  for (const [en, ar] of Object.entries(AR_WORD).sort((a, b) => b[0].length - a[0].length))
+    q = q.replace(new RegExp(`\\b${en}\\b`, "gi"), ar);
+  return q.replace(/, /g, "، ");
+}
+
 const names = new WeakMap<Graph, Map<string, NameInfo>>();
-function arName(g: Graph, id: string, qualified: boolean): string {
+export function arName(g: Graph, id: string, qualified: boolean): string {
   if (!names.has(g)) names.set(g, nameIndex(g));
   const info = names.get(g)!.get(id);
   const n = g.nodes.find((x) => x.id === id);
@@ -124,10 +138,7 @@ function arName(g: Graph, id: string, qualified: boolean): string {
   const num = !tag && info ? /\s(\d+)$/.exec(info.name)?.[1] : undefined;
   if (num) name += ` ${num}`;
   if (!qualified || !info?.qualifier) return name;
-  let q = info.qualifier;
-  for (const [en, ar] of Object.entries(AR_WORD).sort((a, b) => b[0].length - a[0].length))
-    q = q.replace(new RegExp(`\\b${en}\\b`, "gi"), ar);
-  return `${name} · ${q.replace(/, /g, "، ")}`;
+  return `${name} · ${arQualifier(info.qualifier)}`;
 }
 
 /** Card title: "gate valve · MOV 2111" / "صمام بمحرك · MOV 2111". */
@@ -136,10 +147,10 @@ export function partTitleL(lang: Lang, g: Graph, p: ReviewPart): string {
   if (p.kind === "node") {
     const n = g.nodes.find((x) => x.id === p.id);
     const tag = n?.tag?.value as string | undefined;
-    return tag ? `${arTypeName(n)} · ${tag}` : arTypeName(n);
+    return tag ? `${arTypeName(n)} · ${tag}` : arName(g, p.id, true);
   }
   const e = g.edges.find((x) => x.id === p.id);
-  return e ? `خط ${arName(g, e.from, false)} – ${arName(g, e.to, false)}` : "خط";
+  return e ? `خط · ${arName(g, e.from, true)} ← ${arName(g, e.to, true)}` : "خط";
 }
 
 /** Connection ends: "Gate valve · discharge, pump A → ..." / Arabic. */

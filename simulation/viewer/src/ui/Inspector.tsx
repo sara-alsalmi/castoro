@@ -2,16 +2,22 @@ import { useState, type ReactNode } from "react";
 import { useApp, valveStateOf, pumpStateOf } from "../store";
 import type { GEdge, GNode, Graph, Prop } from "../data/types";
 import { useMemo } from "react";
-import { connected, directConnections, human, subtypeLabel, nameIndex, nodeTitle, shownReviewReasons, typeTitle, uniqueProps, type NameInfo } from "./model";
+import { connected, directConnections, human, nameIndex, shownReviewReasons, typeTitle, uniqueProps, type NameInfo } from "./model";
 import { TypeIcon } from "./icons";
 import { partTitle, pct, reviewParts, reviewRows } from "./confidence";
+import { INSP_STR, kindLine, partName, propName } from "./inspText";
+import type { Lang } from "./lang";
 
-const SRC_WORD: Record<string, string> = { drawing: "drawing", assumption: "assumed", ocr: "OCR", model: "model", datasheet: "datasheet", reference: "reference", user: "you" };
+function useT() {
+  const lang = useApp((s) => s.lang);
+  return { lang, T: INSP_STR[lang] } as const;
+}
 
 /** Where a value came from (drawing, OCR, assumed, you...). */
 export function Badge({ src }: { src?: string }) {
+  const { T } = useT();
   if (!src) return null;
-  return <span className={`badge src-${src}`} title={`source: ${src}`}>{SRC_WORD[src] ?? src}</span>;
+  return <span className={`badge src-${src}`} title={src}>{T.src[src] ?? src}</span>;
 }
 
 /** Key figures shown as tiles under the title. */
@@ -31,7 +37,6 @@ function Specs({ items }: { items: { k: string; v: ReactNode; src?: string }[] }
 }
 
 const ROLE_ORDER = ["suction", "upstream", "discharge", "downstream", "tap", "connected"];
-const ROLE_TITLE: Record<string, string> = { suction: "Suction side", upstream: "Upstream", discharge: "Discharge side", downstream: "Downstream", tap: "Instrument taps", connected: "Connected" };
 
 function Row({ k, children, src, wide, cls }: { k: string; children: ReactNode; src?: string; wide?: boolean; cls?: string }) {
   return (
@@ -46,10 +51,11 @@ function Row({ k, children, src, wide, cls }: { k: string; children: ReactNode; 
 /** One-line monospace value with ellipsis and a copy button (line numbers). */
 function LineValue({ text }: { text: string }) {
   const [done, setDone] = useState(false);
+  const { T } = useT();
   return (
     <span className="line-val">
-      <span className="mono ell" title={text}>{text}</span>
-      <button className="icon-btn xs" title="Copy" onClick={() => { navigator.clipboard?.writeText(text); setDone(true); setTimeout(() => setDone(false), 1200); }}>{done ? "✓" : "⧉"}</button>
+      <span className="mono ell" title={text} dir="ltr">{text}</span>
+      <button className="icon-btn xs" title={T.copy} onClick={() => { navigator.clipboard?.writeText(text); setDone(true); setTimeout(() => setDone(false), 1200); }}>{done ? "✓" : "⧉"}</button>
     </span>
   );
 }
@@ -68,8 +74,10 @@ function roleOf(g: Graph, id: string, edge: GEdge): string {
 }
 
 const fmt = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
+const nps = (v: unknown, unit?: string) => `NPS ${v}${unit === undefined || unit === "in" ? "″" : ""}`;
 
-function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string, NameInfo> }) {
+function NodeInspector({ g, n, names, lang }: { g: Graph; n: GNode; names: Map<string, NameInfo>; lang: Lang }) {
+  const T = INSP_STR[lang];
   const select = useApp((s) => s.select);
   const valve = useApp((s) => valveStateOf(s, n.id));
   const pump = useApp((s) => pumpStateOf(s, n.id));
@@ -84,10 +92,10 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
   const sizes = uniqueProps(pipes.map((c) => c.edge.props.nps));
   const extra = Object.entries(n.props ?? {}).filter(([k]) => k !== "gt_label") as [string, Prop<unknown>][];
   const review = shownReviewReasons(g, n);
-  const title = names.get(n.id)?.name ?? nodeTitle(n);
+  const pn = partName(lang, g, names, n.id);
   const specs = [
-    ...(sizes.length ? [{ k: "Size", v: sizes.map((s) => `NPS ${s.value}${s.unit === "in" ? "″" : ""}`).join(" · "), src: sizes[0]?.source }] : []),
-    ...extra.slice(0, sizes.length ? 2 : 3).map(([k, p]) => ({ k: human(k), v: fmt(p.value), src: p.source })),
+    ...(sizes.length ? [{ k: T.size, v: sizes.map((s) => nps(s.value, s.unit)).join(" · "), src: sizes[0]?.source }] : []),
+    ...extra.slice(0, sizes.length ? 2 : 3).map(([k, p]) => ({ k: propName(lang, k), v: fmt(p.value), src: p.source })),
   ];
   const rest = extra.slice(specs.length - (sizes.length ? 1 : 0));
   const groups = ROLE_ORDER.map((r) => ({ r, items: near.filter((c) => roleOf(g, n.id, c.edge) === r) })).filter((x) => x.items.length);
@@ -96,30 +104,30 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
       <header className="insp-head">
         <span className="insp-ic"><TypeIcon n={n} size={26} /></span>
         <div>
-          <small>{typeTitle(n.type)}{subtypeLabel(n) ? ` · ${subtypeLabel(n)}` : ""}</small>
-          <h2>{title}</h2>
-          {names.get(n.id)?.qualifier && <span className="qual">{names.get(n.id)!.qualifier}</span>}
+          <small>{kindLine(lang, n)}</small>
+          <h2 dir="auto">{pn.name}</h2>
+          {pn.qualifier && <span className="qual">{pn.qualifier}</span>}
         </div>
       </header>
-      {review.length > 0 && <div className="insp-review"><b>Needs review</b><ul>{review.map((r) => <li key={r}>{r}</li>)}</ul></div>}
+      {review.length > 0 && <div className="insp-review"><b>{T.needsReview}</b><ul>{review.map((r) => <li key={r}>{r}</li>)}</ul></div>}
       <Specs items={specs} />
 
       {(n.type === "valve" || n.type === "pump") && (
         <div className="card">
-          <h4>State</h4>
+          <h4>{T.state}</h4>
           {n.type === "valve" ? (
             <div className="state-row">
               <div className="seg big">
-                <button className={valve === "open" ? "on" : ""} onClick={() => valve !== "open" && toggleValve(n.id)}>Open</button>
-                <button className={`danger${valve === "closed" ? " on" : ""}`} onClick={() => valve !== "closed" && toggleValve(n.id)}>Closed</button>
+                <button className={valve === "open" ? "on" : ""} onClick={() => valve !== "open" && toggleValve(n.id)}>{T.open}</button>
+                <button className={`danger${valve === "closed" ? " on" : ""}`} onClick={() => valve !== "closed" && toggleValve(n.id)}>{T.closed}</button>
               </div>
               <Badge src={userValve ? "user" : n.state?.source} />
             </div>
           ) : (
             <div className="state-row">
               <div className="seg big">
-                <button className={`run${pump === "running" ? " on" : ""}`} onClick={() => pump !== "running" && togglePump(n.id)}>Running</button>
-                <button className={pump === "stopped" ? "on" : ""} onClick={() => pump !== "stopped" && togglePump(n.id)}>Stopped</button>
+                <button className={`run${pump === "running" ? " on" : ""}`} onClick={() => pump !== "running" && togglePump(n.id)}>{T.running}</button>
+                <button className={pump === "stopped" ? "on" : ""} onClick={() => pump !== "stopped" && togglePump(n.id)}>{T.stopped}</button>
               </div>
               <Badge src={userPump ? "user" : n.state?.source} />
             </div>
@@ -128,81 +136,98 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
       )}
 
       <div className="card">
-        <h4>Identification</h4>
-        <Row k="Type" src="drawing">{typeTitle(n.type)}</Row>
-        <Row k="Subtype" src={subtypeLabel(n) ? n.subtype?.source : undefined}>{subtypeLabel(n) ?? <i className="muted">not identified</i>}</Row>
-        <Row k="Tag" src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">not on drawing</i>}</Row>
-        <Row k="Line no." wide src={lines[0]?.source}>{lines.length ? lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />) : <i className="muted">—</i>}</Row>
-        {rest.map(([k, p]) => <Row key={k} k={human(k)} src={p.source}>{fmt(p.value)}</Row>)}
+        <h4>{T.identification}</h4>
+        <Row k={T.tag} src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">{T.notOnDrawing}</i>}</Row>
+        {lines.length > 0 && <Row k={T.lineNo} wide src={lines[0]?.source}>{lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />)}</Row>}
+        {rest.map(([k, p]) => <Row key={k} k={propName(lang, k)} src={p.source}>{fmt(p.value)}</Row>)}
       </div>
 
-      <div className="card">
-        <h4>Connected <span className="cnt">{near.length}</span></h4>
-        {groups.map(({ r, items }) => (
-          <div className="conn-grp" key={r}>
-            {(groups.length > 1 || r !== "connected") && <span className="conn-h">{ROLE_TITLE[r] ?? r}</span>}
-            <ul className="conns">
-              {items.map(({ node: other, edge }) => (
-                <li key={other.id}>
-                  <button onClick={() => select({ kind: "node", id: other.id })}>
-                    <TypeIcon n={other} />
-                    <span className="conn-name">{names.get(other.id)?.full ?? nodeTitle(other)}</span>
-                  </button>
-                  <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title="Select the pipe">
-                    NPS {fmt(edge.props.nps?.value)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {near.length > 0 && (
+        <div className="card">
+          <h4>{T.connected} <span className="cnt">{near.length}</span></h4>
+          {groups.map(({ r, items }) => (
+            <div className="conn-grp" key={r}>
+              {(groups.length > 1 || r !== "connected") && <span className="conn-h">{T.role[r] ?? r}</span>}
+              <ul className="conns">
+                {items.map(({ node: other, edge }) => (
+                  <li key={other.id}>
+                    <button onClick={() => select({ kind: "node", id: other.id })}>
+                      <TypeIcon n={other} />
+                      <span className="conn-name">{partName(lang, g, names, other.id).full}</span>
+                    </button>
+                    <button className="via" onClick={() => select({ kind: "edge", id: edge.id })} title={T.selectPipe} dir="ltr">
+                      NPS {fmt(edge.props.nps?.value)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      <SimCard text={T.simNode(n.type)} />
       <MoreDetails rows={[["Graph id", n.id], ["Type (raw)", `${n.type}${n.subtype?.value ? ` / ${n.subtype.value}` : ""}`], ["Ports", n.ports.map((p) => `${p.id}:${p.role?.value ?? "?"}`).join("  ")], ["Box (px)", n.bbox_px.map((v) => Math.round(v)).join(", ")]]} />
     </>
   );
 }
 
-function MoreDetails({ rows }: { rows: [string, string][] }) {
+function SimCard({ text }: { text: string }) {
+  const { T } = useT();
   return (
-    <div className="card more">
-      <h4>Technical</h4>
-      {rows.map(([k, v]) => <Row key={k} k={k}><span className="mono">{v}</span></Row>)}
+    <div className="card sim">
+      <h4>{T.simTitle}</h4>
+      <div className="sim-empty"><span>{text}</span></div>
     </div>
   );
 }
 
-function EdgeInspector({ g, e, names }: { g: Graph; e: GEdge; names: Map<string, NameInfo> }) {
+/** Ids and pixel boxes: collapsed, for whoever debugs the graph. */
+function MoreDetails({ rows }: { rows: [string, string][] }) {
+  const { T } = useT();
+  return (
+    <details className="card more">
+      <summary>{T.technical}</summary>
+      {rows.map(([k, v]) => <Row key={k} k={k}><span className="mono" dir="ltr">{v}</span></Row>)}
+    </details>
+  );
+}
+
+function EdgeInspector({ g, e, names, lang }: { g: Graph; e: GEdge; names: Map<string, NameInfo>; lang: Lang }) {
+  const T = INSP_STR[lang];
   const select = useApp((s) => s.select);
   const a = g.nodes.find((n) => n.id === e.from), b = g.nodes.find((n) => n.id === e.to);
+  const role = String(e.props.role?.value ?? "");
+  const flow = e.props.flow?.value as string | undefined;
   return (
     <>
       <header className="insp-head">
         <span className="insp-ic pipe-ic"><svg viewBox="0 0 26 26" width={26} height={26}><path d="M3 9 h20 M3 17 h20" /><path d="M10 13 l6 0 m-3 -3 l3 3 l-3 3" /></svg></span>
         <div>
-          <small>{e.kind === "signal" ? "Signal line" : e.props.role?.value === "instrument_tap" ? "Instrument tap" : "Process pipe"}</small>
-          <h2 className="mono-h" title={e.line_no?.value ?? ""}>{e.line_no?.value ?? "No line number"}</h2>
+          <small>{e.kind === "signal" ? T.signal : role === "instrument_tap" ? T.tap : T.pipe}</small>
+          <h2 className="mono-h" dir="ltr" title={e.line_no?.value ?? ""}>{e.line_no?.value ?? T.noLineNo}</h2>
         </div>
       </header>
       <Specs items={[
-        { k: "Size", v: e.props.nps ? `NPS ${e.props.nps.value}″` : "—", src: e.props.nps?.source },
-        { k: "Schedule", v: fmt(e.props.schedule?.value), src: e.props.schedule?.source },
+        { k: T.size, v: e.props.nps ? nps(e.props.nps.value) : "—", src: e.props.nps?.source },
+        { k: T.schedule, v: fmt(e.props.schedule?.value), src: e.props.schedule?.source },
       ]} />
       <div className="card">
-        <h4>Details</h4>
-        <Row k="Line no." wide src={e.line_no?.value ? e.line_no.source : undefined}>{e.line_no?.value ? <LineValue text={e.line_no.value} /> : <i className="muted">not on drawing</i>}</Row>
-        <Row k="Service" src={e.props.role?.source}>{human(String(e.props.role?.value ?? "")) || "—"}</Row>
-        <Row k="Flow" src={e.props.flow?.source}>{fmt(e.props.flow?.value)}{e.props.flow?.method ? <small className="method"> · {e.props.flow.method.replace(/_/g, " ")}</small> : null}</Row>
+        <h4>{T.details}</h4>
+        <Row k={T.lineNo} wide src={e.line_no?.value ? e.line_no.source : undefined}>{e.line_no?.value ? <LineValue text={e.line_no.value} /> : <i className="muted">{T.notOnDrawing}</i>}</Row>
+        <Row k={T.service} src={e.props.role?.source}>{T.roleWord[role] ?? (human(role) || "—")}</Row>
+        <Row k={T.flow} src={e.props.flow?.source}>{flow ? T.flowWord[flow] ?? flow : "—"}</Row>
       </div>
       <div className="card">
-        <h4>Connects</h4>
+        <h4>{T.connects}</h4>
         <ul className="conns">
           {[a, b].map((n, i) => n && (
             <li key={i}>
-              <button onClick={() => select({ kind: "node", id: n.id })}><TypeIcon n={n} /><span className="conn-name">{names.get(n.id)?.full ?? nodeTitle(n)}</span><em className="role">{i === 0 ? "from" : "to"}</em></button>
+              <button onClick={() => select({ kind: "node", id: n.id })}><TypeIcon n={n} /><span className="conn-name">{partName(lang, g, names, n.id).full}</span><em className="role">{i === 0 ? T.from : T.to}</em></button>
             </li>
           ))}
         </ul>
       </div>
+      <SimCard text={T.simEdge} />
       <MoreDetails rows={[["Graph id", e.id], ["From", `${e.from}.${e.from_port}`], ["To", `${e.to}.${e.to_port}`]]} />
     </>
   );
@@ -239,19 +264,16 @@ export function Inspector() {
   const selected = useApp((s) => s.selected);
   const select = useApp((s) => s.select);
   const reviewing = useApp((s) => s.reviewOpen);          // Properties stay closed while the Review card is open
+  const { lang, T } = useT();
   const names = useMemo(() => (graph ? nameIndex(graph) : new Map<string, NameInfo>()), [graph]);
   const node = !reviewing && selected?.kind === "node" ? graph?.nodes.find((n) => n.id === selected.id) : undefined;
   const edge = !reviewing && selected?.kind === "edge" ? graph?.edges.find((e) => e.id === selected.id) : undefined;
   return (
-    <aside className={`props${node || edge ? " open" : ""}`} aria-hidden={!(node || edge)}>
+    <aside className={`props${node || edge ? " open" : ""}`} aria-hidden={!(node || edge)} dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
       {graph && (node || edge) && (
         <div className="insp" key={`${selected!.kind}:${selected!.id}`}>
-          <div className="props-bar"><span>Properties</span><button className="icon-btn sm" onClick={() => select(null)} title="Close (Esc)">✕</button></div>
-          {node ? <NodeInspector g={graph} n={node} names={names} /> : <EdgeInspector g={graph} e={edge!} names={names} />}
-          <div className="card sim">
-            <h4>Simulation results</h4>
-            <div className="sim-empty"><span>Pressure, flow, head and NPSH appear here once the simulation is connected.</span></div>
-          </div>
+          <div className="props-bar"><span>{T.properties}</span><button className="icon-btn sm" onClick={() => select(null)} title={T.close}>✕</button></div>
+          {node ? <NodeInspector g={graph} n={node} names={names} lang={lang} /> : <EdgeInspector g={graph} e={edge!} names={names} lang={lang} />}
         </div>
       )}
     </aside>

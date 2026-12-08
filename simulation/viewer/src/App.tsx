@@ -233,7 +233,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="stage" onPointerMove={(e) => setMouse([e.clientX, e.clientY])}>
+      <main className="stage" onPointerMove={(e) => setMouse((e.target as HTMLElement).tagName === "CANVAS" ? [e.clientX, e.clientY] : [-1, -1])}>
         {s.status === "vision" ? (
           <div className="vision">
             <div className="vision-card">
@@ -284,7 +284,7 @@ export function App() {
             <Icon name="fit" size={15} /><span>Back to overview</span><kbd>Esc</kbd>
           </button>
         )}
-        {hoverText && !s.drawingOpen && (
+        {hoverText && !s.drawingOpen && mouse[0] >= 0 && (
           <div className="tooltip" style={{ left: mouse[0] + 14, top: mouse[1] + 16 }}><b>{hoverText.title}</b><span>{hoverText.sub}</span></div>
         )}
         {drag && <div className="dropzone"><Icon name="upload" size={28} /><b>Drop a P&amp;ID to load it</b><small>OPEN100 images are matched by hash; others need the vision models</small></div>}
