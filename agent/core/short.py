@@ -256,7 +256,7 @@ def check_lines(rows: list[dict]) -> list[str]:
     return out
 
 
-def deep_reason(results: list[dict], n_fields: int, lang: str) -> str:
+def deep_reason(results: list[dict], n_fields: int, lang: str, checks: Optional[list[str]] = None) -> str:
     """'Velocity 10.1 m/s is above the 3.86 m/s limit, so the pump check needs 4 values.'"""
     fired = [r for r in results if r.get("tier") == "deep" and r["verdict"] == "NEEDS DATA" and r.get("trigger")]
     if not fired:
@@ -265,7 +265,12 @@ def deep_reason(results: list[dict], n_fields: int, lang: str) -> str:
     why = str(first["trigger"]).split("; ")
     pick = next((w for w in why if w.startswith("velocity")), why[0])
     m = re.fullmatch(rf"velocity {N} m/s above limit {N} m/s", pick)
-    name = check_name(first["name"], lang)
+    # every check the card's values are for (e.g. pump operating point and motor power on one card)
+    names = list(dict.fromkeys(check_name(c, lang) for c in (checks or [first["name"]])))
+    if lang == "ar":
+        name = names[0] if len(names) == 1 else "، ".join(names[:-1]) + " و" + names[-1]
+    else:
+        name = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     if m:
         cause = (f"السرعة {m.group(1)} m/s أعلى من الحد {m.group(2)} m/s" if lang == "ar"
                  else f"Velocity {m.group(1)} m/s is above the {m.group(2)} m/s limit")

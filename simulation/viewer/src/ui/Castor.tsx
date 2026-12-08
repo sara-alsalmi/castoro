@@ -32,11 +32,17 @@ interface Msg {
 interface CrStatus { id: string; state: string }
 
 type ActKey = keyof typeof STR.en.act;
-/** Next steps the engineer can take for a CR, by state. The commands sent are the same in both languages. */
-const ACTIONS: Record<string, { key: ActKey; msg: (cr: string) => string; fill?: boolean }[]> = {
-  AWAITING_CONFIRMATION: [{ key: "confirm", msg: (c) => `confirm ${c}` }, { key: "correction", msg: () => "", fill: true }, { key: "reject", msg: (c) => `reject ${c}` }],
-  AWAITING_DATA: [{ key: "status", msg: (c) => `status ${c}` }, { key: "reject", msg: (c) => `reject ${c}` }],
-  CHECKED: [{ key: "approve", msg: (c) => `approve ${c}` }, { key: "reject", msg: (c) => `reject ${c}` }, { key: "status", msg: (c) => `status ${c}` }],
+/** Next steps the engineer can take for a CR, by state. Each button sends its command in the chat language
+ *  (the agent understands both), so the chat reads in one language. */
+const CMD: Record<"confirm" | "reject" | "approve" | "status", { en: string; ar: string }> = {
+  confirm: { en: "confirm", ar: "أكّد" }, reject: { en: "reject", ar: "ارفض" },
+  approve: { en: "approve", ar: "اعتمد" }, status: { en: "status", ar: "الحالة" },
+};
+const cmd = (k: keyof typeof CMD) => (c: string, l: Lang) => `${CMD[k][l === "ar" ? "ar" : "en"]} ${c}`;
+const ACTIONS: Record<string, { key: ActKey; msg: (cr: string, l: Lang) => string; fill?: boolean }[]> = {
+  AWAITING_CONFIRMATION: [{ key: "confirm", msg: cmd("confirm") }, { key: "correction", msg: () => "", fill: true }, { key: "reject", msg: cmd("reject") }],
+  AWAITING_DATA: [{ key: "status", msg: cmd("status") }, { key: "reject", msg: cmd("reject") }],
+  CHECKED: [{ key: "approve", msg: cmd("approve") }, { key: "reject", msg: cmd("reject") }, { key: "status", msg: cmd("status") }],
 };
 
 /** The "Next: 'confirm CR-xxx' ..." lines: the buttons under the chat do that. */
@@ -468,7 +474,6 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
                         <span className="cr-name"><Bidi text={c.name} rtl={m.lang === "ar"} /></span>
                         <span className={`verdict ${VERDICT_CLASS[c.verdict] ?? "nr"}`}>{c.verdict_label}</span>
                         <small className="cr-why"><Bidi text={deg(c.reason)} rtl={m.lang === "ar"} /></small>
-                        {c.source && <small className="cr-src"><Bidi text={c.source} rtl={m.lang === "ar"} /></small>}
                       </li>
                     );
                     const ran = checks.filter((c) => c.verdict !== "NOT RUN");
@@ -476,6 +481,18 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
                     return (
                       <>
                         {ran.length > 0 && <ul className="castor-rows checks">{ran.map(row)}</ul>}
+                        {ran.some((c) => c.source) && (
+                          // where each check's values come from: one click away, so the rows stay short
+                          <details className="castor-details castor-more">
+                            <summary>{STR[m.lang].sources}</summary>
+                            <ul className="castor-rows sources">
+                              {ran.filter((c) => c.source).map((c) => (
+                                <li key={c.id}><span className="cr-name"><Bidi text={c.name} rtl={m.lang === "ar"} /></span>
+                                  <small className="cr-src"><Bidi text={c.source!} rtl={m.lang === "ar"} /></small></li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                         {nr.length > 0 && (
                           <details className="castor-details castor-more">
                             <summary>{STR[m.lang].notRun(nr.length)}</summary>
@@ -530,10 +547,10 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
               : t.state[cr.state] ?? cr.state.replace(/_/g, " ").toLowerCase()}</span>
             {ACTIONS[cr.state].filter((a) => !(blocked && a.key === "approve")).map((a) => (
               <button key={a.key} className={`chip act-${a.key}`} disabled={busy}
-                onClick={() => (a.fill ? (setText(t.correctionPrefill), inputRef.current?.focus()) : void send(a.msg(cr.id)))}>{t.act[a.key]}</button>
+                onClick={() => (a.fill ? (setText(t.correctionPrefill), inputRef.current?.focus()) : void send(a.msg(cr.id, lang)))}>{t.act[a.key]}</button>
             ))}
             {import.meta.env.DEV && cr.state === "AWAITING_DATA" && demo[key] && (
-              <button className="chip demo" disabled={busy} title={t.loadDemoTitle} onClick={() => void send("load demo data")}>{t.loadDemo}</button>
+              <button className="chip demo" disabled={busy} title={t.loadDemoTitle} onClick={() => void send(lang === "ar" ? "حمّل بيانات العرض" : "load demo data")}>{t.loadDemo}</button>
             )}
           </div>
         )}

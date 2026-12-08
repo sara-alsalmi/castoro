@@ -24,10 +24,9 @@ DEEP = """F01 = 0:62, 80:56, 120:50, 160:41
 F02 = 30
 F03 = 25
 F04 = 70
-F05 = yes"""
-
-MOTOR = """F01 = 70
-F02 = 30"""
+F05 = yes
+F06 = 70
+F07 = 30"""
 
 
 VALUES = {"flow_rate": "80", "length": "35", "fluid": "water 20 degC", "elbows": "0",
@@ -121,10 +120,8 @@ def test_main_scenario_end_to_end(tmp_path: Path):
     r = o.handle("CR-001 F01 = 80; F03 = water 20 degC; F04 = 0")
     assert r.card["stage"] == "deep" and r.card["card_id"] == "CR-001-card-2", r.text
     assert [f["field"] for f in r.card["fields"]] == ["pump_curve", "static_head", "min_continuous_flow", "required_flow",
-                                                     "pump_carries_line_flow"]
+                                                     "pump_carries_line_flow", "pump_efficiency", "motor_rating"]
     r = o.handle("CR-001 " + DEEP)
-    assert [f["field"] for f in r.card["fields"]] == ["pump_efficiency", "motor_rating"]
-    r = o.handle("CR-001 " + MOTOR)
     assert r.state == "CHECKED", r.text
     verdicts = {c["id"]: c["verdict"] for c in cr.results}
     assert verdicts == {"C01": "PASS", "C02": "PASS", "C03": "PASS", "C04": "NOT RUN", "C05": "NOT RUN", "C06": "NOT RUN"}

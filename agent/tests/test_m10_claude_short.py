@@ -127,7 +127,7 @@ def test_after_confirm_one_line_and_card_without_internal_names(tmp_path: Path):
     assert "NEEDS DATA |" not in r.text and not INTERNAL.search(r.full) and not INTERNAL.search(r.details)
     assert r.card and len(r.card["fields"]) == 4
     r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
-    assert r.extra["next"].startswith("Line loss rose ") and r.extra["next"].endswith("so I need 5 values to check the pump operating point.")
+    assert r.extra["next"].startswith("Line loss rose ") and r.extra["next"].endswith("so I need 7 values to check the pump operating point and motor power.")
     rows = {c["id"]: c for c in r.extra["checks"]}
     assert rows["C01"]["verdict"] == "PASS" and rows["C01"]["reason"].startswith("velocity ")
     assert "formula" not in r.full and "Swamee" in r.details                 # formulas and sources in Details
@@ -139,9 +139,9 @@ def test_unknown_answer_is_never_used_and_not_asked_again(tmp_path: Path):
     o.handle(RESIZE)
     o.handle("confirm CR-001")
     r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
-    assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 5
-    r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown\nF05 = unknown")
-    assert r.text.startswith("CR-001 is not decided yet: 1 check needs data.\nNoted: 5 values left as unknown.")
+    assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 7      # pump and motor data
+    r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown\nF05 = unknown\nF06 = unknown\nF07 = unknown")
+    assert r.text.startswith("CR-001 is not decided yet: 1 check needs data.\nNoted: 7 values left as unknown.")
     assert r.card is None and r.state == "CHECKED"                       # the same values are not asked again
     assert "cannot be approved yet" in r.extra["next"]
     rows = {c["id"]: c for c in r.extra["checks"]}

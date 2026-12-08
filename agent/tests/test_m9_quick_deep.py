@@ -54,7 +54,8 @@ def test_pump_trigger_asks_pump_data(tmp_path):
     c01 = o.crs["CR-001"].results[0]
     assert c01["verdict"] == "PASS" and c01["outputs"]["loss_increase_pct"] > 20     # the trigger condition
     assert r.card["stage"] == "deep"
-    assert _fields(r) == ["pump_curve", "static_head", "min_continuous_flow", "required_flow", "pump_carries_line_flow"]
+    assert _fields(r) == ["pump_curve", "static_head", "min_continuous_flow", "required_flow", "pump_carries_line_flow",
+                          "pump_efficiency", "motor_rating"]   # motor data on the same card
     assert all(f["item_tag"] == "ACW-PU-211A" for f in r.card["fields"])
 
 
@@ -70,8 +71,7 @@ def test_not_run_is_shown_with_its_reason_and_does_not_block(tmp_path):
         row = next(x for x in r.extra["checks"] if x["id"] == c["id"])
         assert row["verdict"] == "NOT RUN" and row["reason"]          # one short line per check in the reply
     assert "PASS" not in {c["verdict"] for c in not_run}
-    r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70; F05 = yes")
-    r = o.handle("CR-001 F01 = 70; F02 = 30")
+    r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70; F05 = yes; F06 = 70; F07 = 30")
     assert r.state == "CHECKED"
     not_run = [c for c in o.crs["CR-001"].results if c["verdict"] == "NOT RUN"]
     assert {c["name"].split()[0] for c in not_run} == {"NPSH", "Instrument", "Tank"}
@@ -158,12 +158,12 @@ def test_demo_data_is_labelled_everywhere_and_not_stored(tmp_path):
 
 
 def test_field_counts_with_and_without_demo(tmp_path):
-    """Sheet 7 resize: 4 quick + 5 deep fields typed without demo data; 0 typed with it."""
+    """Sheet 7 resize: 4 quick + 7 deep fields (pump and motor on one card) typed without demo data; 0 typed with it."""
     o = Orchestrator(G7, tmp_path / "a")
     o.handle(RESIZE)
     n_quick = len(o.handle("confirm CR-001").card["fields"])
     n_deep = len(o.handle(QUICK).card["fields"])
-    assert (n_quick, n_deep) == (4, 5)
+    assert (n_quick, n_deep) == (4, 7)
     o = Orchestrator(G7, tmp_path / "b")
     o.handle(RESIZE)
     o.handle("confirm CR-001")

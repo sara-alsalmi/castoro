@@ -128,11 +128,11 @@ def test_resize_runs_pump_and_motor_checks_with_named_assumptions(tmp_path: Path
     c = o.handle(RESIZE).cr_id
     o.handle(f"confirm {c}")
     r = _answer(o, c, {"flow_rate": "80", "length": "35", "fluid": "water 20 degC", "elbows": "2"})
-    assert _fields(r) == ["pump_curve", "static_head", "min_continuous_flow", "required_flow", "pump_carries_line_flow"]
+    assert _fields(r) == ["pump_curve", "static_head", "min_continuous_flow", "required_flow", "pump_carries_line_flow",
+                          "pump_efficiency", "motor_rating"]   # motor data on the same card
     r = _answer(o, c, {"pump_curve": "0:62, 80:55, 150:41", "static_head": "20", "min_continuous_flow": "30",
-                       "required_flow": "50", "pump_carries_line_flow": "yes"})
-    assert _fields(r) == ["pump_efficiency", "motor_rating"]
-    _answer(o, c, {"pump_efficiency": "70", "motor_rating": "15"})
+                       "required_flow": "50", "pump_carries_line_flow": "yes",
+                       "pump_efficiency": "70", "motor_rating": "15"})
     res = {x["name"]: x for x in o.crs[c].results}
     op = res["Pump head at the new operating point (system curve vs pump curve)"]
     assert op["verdict"] == PASS and any("calibrated" in n for n in op["notes"]) and op["limit"]
@@ -152,7 +152,7 @@ def test_pump_sharing_the_line_is_not_modelled_and_says_so(tmp_path: Path):
     o.handle(f"confirm {c}")
     _answer(o, c, {"flow_rate": "80", "length": "35", "fluid": "water 20 degC", "elbows": "0"})
     _answer(o, c, {"pump_curve": "0:62, 80:55, 150:41", "static_head": "20", "min_continuous_flow": "30",
-                   "required_flow": "50", "pump_carries_line_flow": "no"})
+                   "required_flow": "50", "pump_carries_line_flow": "no", "pump_efficiency": "70", "motor_rating": "30"})
     op = next(x for x in o.crs[c].results if x["name"].startswith("Pump head"))
     assert op["verdict"] == NEEDS_DATA and "hydraulic network model" in op["reason"]
     assert "cannot be approved" in o.handle(f"approve {c}").text

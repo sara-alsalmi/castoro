@@ -119,6 +119,7 @@ const EN = {
   stepBlocked: "cannot be approved yet",
   steps: { AWAITING_CONFIRMATION: "confirm the change", AWAITING_DATA: "fill the data", CHECKED: "approve or reject" } as Record<string, string>,
   notRun: (n: number) => (n === 1 ? "1 check not run" : `${n} checks not run`),
+  sources: "Where the values come from",
 };
 type Strings = typeof EN;
 
@@ -209,6 +210,7 @@ const AR: Strings = {
   earlier: "تغيير مفتوح من قبل",
   stepBlocked: "لا يمكن اعتماده بعد",
   steps: { AWAITING_CONFIRMATION: "أكّد التغيير", AWAITING_DATA: "أكمل البيانات", CHECKED: "اعتمد أو ارفض" },
+  sources: "مصادر القيم",
   notRun: (n: number) => (n === 1 ? "فحص واحد لم يُشغَّل" : n === 2 ? "فحصان لم يُشغَّلا" : n <= 10 ? `${n} فحوص لم تُشغَّل` : `${n} فحصاً لم يُشغَّل`),
 };
 

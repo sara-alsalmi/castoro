@@ -642,7 +642,8 @@ class Orchestrator:
                 nxt = render.t(lang, "values_needed_1" if len(needs) == 1 else "values_needed", n=len(needs),
                                check=qn[1] if lang == "ar" else qn[0])
             else:
-                nxt = (short.deep_reason(results, len(needs), lang)
+                names = list(dict.fromkeys(c.split(" ", 1)[1] for n in needs for c in n.checks if " " in c))
+                nxt = (short.deep_reason(results, len(needs), lang, names)
                        or render.t(lang, "next_card_deep", n=len(needs)))
         else:
             cr.state = "CHECKED"

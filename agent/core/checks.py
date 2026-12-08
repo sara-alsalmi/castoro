@@ -72,6 +72,8 @@ class Deep:
     trigger: Callable[[Ctx], tuple[bool, str]]
     build: Callable[[str], Spec]
     what_if: Optional[str] = None
+    after: Optional[str] = None   # name of the deep check whose result alone triggers this one: while that check
+                                  # still waits for data, this one's data is asked on the same card
 
 
 class Values:
@@ -633,6 +635,9 @@ def _tank_deeps(ctx: Ctx, what: str) -> list[Deep]:
     return out
 
 
+OP_POINT = "Pump head at the new operating point (system curve vs pump curve)"
+
+
 def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
     """Deep check candidates, in run order (later triggers may use earlier results)."""
     kind = ctx.intent.kind
@@ -653,10 +658,11 @@ def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
             def b_op(cid: str, pump: str = pump) -> Spec:
                 op_holder["cid"] = cid
                 return spec_pump_operating_point(ctx, cid, pump, "")
-            out.append(Deep("Pump head at the new operating point (system curve vs pump curve)", gi.label(pump),
+            out.append(Deep(OP_POINT, gi.label(pump),
                             trg.pump_operating_point, b_op))
             out.append(Deep("Motor power at the new operating point", gi.label(pump), trg.motor_power,
-                            lambda cid, pump=pump: spec_motor_power(ctx, cid, pump, op_holder["cid"], "")))
+                            lambda cid, pump=pump: spec_motor_power(ctx, cid, pump, op_holder["cid"], ""),
+                            after=OP_POINT))
             out.append(Deep("NPSH available vs required at the new flow", gi.label(pump), trg.npsh,
                             lambda cid, pump=pump: spec_npsh(ctx, cid, pump, op_holder["cid"], "")))
         for inst in line.instruments:
@@ -815,11 +821,16 @@ def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
     if needs:
         return results, needs, "quick"
     fired: list[Spec] = []
+    early: list[Spec] = []                    # not run yet, but certain to run once the check before it has its data
+    waiting: set[str] = set()                 # deep checks that ran and still miss data
     for d in plan_deep(ctx, ids):
         ok, why = d.trigger(ctx)
         cid = ids.wid() if d.what_if else ids.cid()
         if not ok:
             results.append(not_run(cid, d, why))
+            if d.after and d.after in waiting:
+                b = d.build(cid)
+                early += b if isinstance(b, list) else [b]
             continue
         built = d.build(cid)
         for s in (built if isinstance(built, list) else [built]):
@@ -827,7 +838,9 @@ def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
             s.tier = "deep"
             fired.append(s)
             results.append(run_spec(s, ctx))
-    return results, collect_needs(fired, ctx), "deep"
+            if collect_needs([s], ctx):
+                waiting.add(d.name)
+    return results, collect_needs(fired + early, ctx), "deep"
 
 
 VERDICTS = (PASS, FAIL, NEEDS_DATA, NOT_RUN)

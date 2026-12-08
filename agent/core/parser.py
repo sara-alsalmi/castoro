@@ -15,6 +15,7 @@ from .graph_model import AR_DIGITS, GraphIndex
 from .intent import ChangeIntent
 
 CR_RE = r"CR\s*-?\s*(\d{1,4})"
+TASHKEEL = re.compile("[ً-ْـ]")   # Arabic short vowels, shadda, sukun and tatweel
 
 
 @dataclass
@@ -132,7 +133,7 @@ def parse(text: str, gi: GraphIndex) -> Parsed:
     lang = detect_lang(text)
     raw = text.strip()
     t = normalize_text(raw)
-    low = t.lower()
+    low = TASHKEEL.sub("", t.lower())          # "أكّد" and "أكد" are the same command
     m = re.match(r"^\s*(?:CR-?\d+\s*[:,]?\s*)?(?=(F\d{1,3}|\d{1,3})\s*[=:])", raw.translate(AR_DIGITS), re.IGNORECASE)
     if m:
         return Parsed("answers", cr=_cr(raw[:m.end()]), answers=parse_answers(raw[m.end():]), lang=lang)
@@ -143,13 +144,13 @@ def parse(text: str, gi: GraphIndex) -> Parsed:
         return Parsed("demo", cr=_cr(t), lang=lang)
     if re.match(r"^\s*valves open confirmed\b|^\s*(أؤكد أن الصمامات مفتوحة|الصمامات مفتوحة)", low):
         return Parsed("assume_ok", cr=_cr(t), lang=lang)
-    if re.match(r"^\s*(confirm(ed)?|yes,? confirm)\b|^\s*(أؤكد|اؤكد|تأكيد|أكد|اكد)", low):
+    if re.match(r"^\s*(confirm(ed)?|yes,? confirm)\b|^\s*((نعم|ايوه)[،,]?\s*)?(أؤكد|اؤكد|تأكيد|أكد|اكد)", low):
         return Parsed("confirm", cr=_cr(t), lang=lang)
     if re.match(r"^\s*approve\b|^\s*(اعتماد|اعتمد|أعتمد|موافقة)", low):
         return Parsed("approve", cr=_cr(t), lang=lang)
     if re.match(r"^\s*reject\b|^\s*(رفض|ارفض|أرفض)", low):
         return Parsed("reject", cr=_cr(t), lang=lang)
-    if re.match(r"^\s*(status|state)\b|^\s*الحالة", low):
+    if re.match(r"^\s*(status|state)\b|^\s*((وش|ما)\s+)?(الحالة|حالة الطلب)", low):
         return Parsed("status", cr=_cr(t), lang=lang)
     if re.match(r"^\s*(show )?card\b|^\s*البطاقة", low):
         return Parsed("card", cr=_cr(t), lang=lang)

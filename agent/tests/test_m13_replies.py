@@ -95,11 +95,11 @@ def test_pass_reply_shape_ar(tmp_path: Path):
     o = _o(tmp_path, "ar")
     o.handle(RESIZE_AR)
     o.handle("أؤكد")
-    for _ in range(3):
+    for _ in range(2):                                                  # line card, then pump and motor card
         r = o.handle("load demo data")
     assert r.state == "CHECKED"
     assert r.text.splitlines()[0].startswith("CR-001 يجتاز الفحص الأولي")
-    assert "قيمتان توضيحيتان" in r.text                                # Arabic dual, not "2 قيمة"
+    assert "7 قيم توضيحية" in r.text                                    # Arabic plural for 3-10, not "7 قيمة"
     _checks_have_source(r)
     assert all("computed by" not in c["source"] for c in r.extra["checks"])
     assert NEXT.match(_last(r)) and "اعتماد CR-001" in _last(r)
