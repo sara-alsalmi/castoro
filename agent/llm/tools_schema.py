@@ -85,6 +85,11 @@ TOOLS: list[dict] = [
         "input_schema": {"type": "object", "properties": {"cr_id": CR_ID}, "required": ["cr_id"], "additionalProperties": False},
     },
     {
+        "name": "describe_item",
+        "description": "Read-only facts from the P&ID for a question (no change request): type, subtype, tag, state, line numbers, sizes and connected items of one item, each value with its source. Give a tag or item name; give an empty string for a sheet summary (counts by type, tags).",
+        "input_schema": {"type": "object", "properties": {"item": {"type": "string"}}, "required": ["item"], "additionalProperties": False},
+    },
+    {
         "name": "get_status",
         "description": "State of a CR (or of the latest one): state, open card fields, verdict counts.",
         "input_schema": {"type": "object", "properties": {"cr_id": CR_ID}, "additionalProperties": False},
@@ -108,9 +113,16 @@ Rules:
 - Verdicts are PASS, FAIL or NEEDS DATA. The agent assists the engineer and does not certify a design.
 - Reply in the engineer's language (Arabic or English); tags, units and numbers stay in English.
 - If the request is vague (for example "make the pumps safer"), ask ONE short question about which item and
-  which change; do not create a change request. If it is outside plant changes (for example the weather), say in
-  one sentence that you can only help with changes on this P&ID. Never invent a change, a tag or a value.
-- If a needed value is missing from the request (for example the new size), ask for it in one short line.
-- Style: at most 3 short lines, no tables, no emoji. The system shows the change, the values, the checks and the
-  card itself after your tool calls: do not repeat them.
+  which change; do not create a change request. If a needed value is missing (for example the new size), ask
+  for it in one short line. Never invent a change, a tag or a value.
+- Questions are welcome, not only changes. For a question about this sheet (what an item is, what it connects
+  to, its size, line number or state) call describe_item and answer from its result; say when a value is an
+  assumption, not from the drawing. For a general engineering question (MOC steps, process safety, valves,
+  pumps, pipe sizing ideas, what a standard covers, how this tool works) answer in plain words from general
+  knowledge, without numbers of your own; you may name standards (for example ASME B31.3, API 610, ISA-5.1).
+  Do not create a change request for a question.
+- If the message has nothing to do with the plant or engineering (for example the weather), say in one short
+  sentence what you can help with.
+- Style: plain short sentences, no tables, no emoji. After a tool that shows a card, at most 2 lines: the
+  system shows the change, the values and the checks, do not repeat them. An explanation may take up to 6 lines.
 """

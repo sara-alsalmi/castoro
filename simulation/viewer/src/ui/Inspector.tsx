@@ -104,15 +104,6 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
       {review.length > 0 && <div className="insp-review"><b>Needs review</b><ul>{review.map((r) => <li key={r}>{r}</li>)}</ul></div>}
       <Specs items={specs} />
 
-      <div className="card">
-        <h4>Identification</h4>
-        <Row k="Type" src="drawing">{typeTitle(n.type)}</Row>
-        <Row k="Subtype" src={subtypeLabel(n) ? n.subtype?.source : undefined}>{subtypeLabel(n) ?? <i className="muted">not identified</i>}</Row>
-        <Row k="Tag" src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">not on drawing</i>}</Row>
-        <Row k="Line no." wide src={lines[0]?.source}>{lines.length ? lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />) : <i className="muted">—</i>}</Row>
-        {rest.map(([k, p]) => <Row key={k} k={human(k)} src={p.source}>{fmt(p.value)}</Row>)}
-      </div>
-
       {(n.type === "valve" || n.type === "pump") && (
         <div className="card">
           <h4>State</h4>
@@ -135,6 +126,15 @@ function NodeInspector({ g, n, names }: { g: Graph; n: GNode; names: Map<string,
           )}
         </div>
       )}
+
+      <div className="card">
+        <h4>Identification</h4>
+        <Row k="Type" src="drawing">{typeTitle(n.type)}</Row>
+        <Row k="Subtype" src={subtypeLabel(n) ? n.subtype?.source : undefined}>{subtypeLabel(n) ?? <i className="muted">not identified</i>}</Row>
+        <Row k="Tag" src={n.tag?.value ? n.tag.source : undefined}>{n.tag?.value ?? <i className="muted">not on drawing</i>}</Row>
+        <Row k="Line no." wide src={lines[0]?.source}>{lines.length ? lines.map((l) => <LineValue key={String(l.value)} text={String(l.value)} />) : <i className="muted">—</i>}</Row>
+        {rest.map(([k, p]) => <Row key={k} k={human(k)} src={p.source}>{fmt(p.value)}</Row>)}
+      </div>
 
       <div className="card">
         <h4>Connected <span className="cnt">{near.length}</span></h4>

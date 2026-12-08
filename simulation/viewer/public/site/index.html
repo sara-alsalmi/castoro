@@ -30,16 +30,16 @@
 }
 [data-theme="dark"]{
   --zone-ring:rgba(255,255,255,.06);
-  --bg:#0D0F12;--surface:#13161A;--raised:#1E2329;--text:#F3EEE2;--muted:rgba(243,238,226,.62);--faint:rgba(243,238,226,.4);
+  --bg:#0E0E10;--surface:#151518;--raised:#1F1F23;--text:#F3EEE2;--muted:rgba(243,238,226,.62);--faint:rgba(243,238,226,.4);
   --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
   --azure-ink:#BBD3E0;--azure-t:rgba(187,211,224,.1);--yellow-t:rgba(254,240,182,.07);
   --warn:#E8866C;--warn-t:rgba(232,134,108,.14);
-  --header:rgba(13,15,18,.82);
-  --zone:#13161A;--grid:rgba(187,211,224,.09);--chip:#1E2329;--sgrid:rgba(255,255,255,.04);
+  --header:rgba(14,14,16,.84);
+  --zone:#121214;--grid:rgba(187,211,224,.09);--chip:#1F1F23;--sgrid:rgba(255,255,255,.04);
   --btn:#FEF0B6;--btn-ink:#2B1C16;
   --brand-card:#472F26;--brand-ink:#FEF0B6;--brand-muted:rgba(254,240,182,.72);
   --shadow:rgba(0,0,0,.6);--part-shadow:rgba(0,0,0,.6);
-  --plate:#181C21;--plate-edge:#2A3038;--plate-side:#20252B;--plate-grid:rgba(187,211,224,.09);--sketch:rgba(243,238,226,.7);
+  --plate:#1A1A1E;--plate-edge:#2E2E34;--plate-side:#232327;--plate-grid:rgba(187,211,224,.09);--sketch:rgba(243,238,226,.7);
   --tank-side:#8FB2C6;--tank-top:#DDEBF2;--tank-dark:#5F8499;
   --box-top:#FEF0B6;--box-l:#B39478;--box-r:#7A5A48;
   --hx-top:#DDEBF2;--hx-l:#8FB2C6;--hx-r:#5F8499;
@@ -153,7 +153,7 @@ h2{font-size:clamp(34px,3.8vw,54px);line-height:1.04;font-weight:700;letter-spac
 .asm .label::before{content:"";width:22px;height:2px;background:currentColor}
 .asm h2{font-size:clamp(28px,2.8vw,40px)}
 .steps{list-style:none;margin-top:34px;border-left:1px solid var(--line2);counter-reset:st}
-.steps li{position:relative;padding:12px 0 12px 22px;counter-increment:st;opacity:.38;transition:opacity .4s}
+.steps li{position:relative;padding:12px 0 12px 22px;counter-increment:st;opacity:.6;transition:opacity .4s}
 .steps li::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--azure-ink);transform:scaleY(0);transform-origin:top;transition:transform .5s var(--ease)}
 .steps li.on{opacity:1}.steps li.on::before{transform:scaleY(1)}
 .steps b{display:block;font-size:17px;font-weight:600}
@@ -447,6 +447,7 @@ html[dir="rtl"] .sp-t em{font-family:"IBM Plex Sans Arabic",sans-serif!important
 .pidclean .i1{font-size:9.5px;font-weight:600}.pidclean .i2{font-size:8px}.pidclean .o1{font-size:8.5px;font-weight:600}.pidclean .o2{font-size:7px;opacity:.75}
 .pidclean .ln{font-size:9px;opacity:.6}.pidclean .mm{font-size:12px;font-weight:600}
 .pidclean text[text-anchor="start"]{text-anchor:start}
+section[id],[id].sec{scroll-margin-top:84px}
 </style>
 </head>
 <body id="top">
@@ -666,7 +667,7 @@ html[dir="rtl"] .sp-t em{font-family:"IBM Plex Sans Arabic",sans-serif!important
 <footer><div class="wrap fgrid">
   <div><img class="logo-img sm" src="assets/castoro.webp" alt="Castoro" /><p>From P&amp;ID to a living 3D twin, with an assistant that reviews every change.</p></div>
   <div><h4>Product</h4><a href="#parts">3D twin</a><a href="#library">Equipment library</a><a href="#sundok">Sundok</a><a href="#faq">FAQ</a></div>
-</div><div class="wrap fbot"><span>© 2026 Castoro</span>\1-ar.html">العربية</a></div></footer>
+</div><div class="wrap fbot"><span>© 2026 Castoro</span><a href="ar.html">العربية</a></div></footer>
 
 <script>
 document.getElementById("tg").onclick=()=>{const r=document.documentElement,t=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=t;localStorage.setItem("cst-theme10",t)};

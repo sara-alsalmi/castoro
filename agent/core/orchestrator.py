@@ -26,7 +26,7 @@ from .guard import invented_numbers
 from .card import answer_ops, build_card, now, open_fields, validate_answer, validate_card
 from .checks import NOT_RUN, Ctx, Values, evaluate, plan_quick, _Ids, source_text
 from .confidence import low_confidence
-from .graph_model import GraphIndex, load_graph, usable
+from .graph_model import GraphIndex, load_graph, usable, TYPE_WORDS
 from .plantdata import PLANT_LEVEL, PlantData
 from .requirements import FIELDS
 from .resolver import Resolver
@@ -364,6 +364,49 @@ class Orchestrator:
         if cr.state == "AWAITING_CONFIRMATION":
             return {"ok": False, "message": "the change is not confirmed by the engineer yet"}
         return {"state": cr.state, "what_if": cr.whatif}
+
+    def tool_describe_item(self, item: str = "") -> dict:
+        """Read-only facts from the drawing for questions (no change request): one item, or a sheet summary.
+        Values carry their source; assumed values are marked, nothing is computed."""
+        gi = self.base_gi
+
+        def prop(pv: Optional[dict]) -> Optional[dict]:
+            if not pv or pv.get("value") in (None, ""):
+                return None
+            out = {"value": pv["value"], "source": pv.get("source", "?")}
+            if pv.get("unit"):
+                out["unit"] = pv["unit"]
+            return out
+
+        if not item.strip():
+            counts: dict[str, int] = {}
+            for nid in gi.nodes:
+                w = TYPE_WORDS.get(gi.node_type(nid), gi.node_type(nid))
+                counts[w] = counts.get(w, 0) + 1
+            return {"sheet": gi.sheet_id, "items_by_type": counts, "tags": sorted({t for t, _ in gi.tags()}),
+                    "pipe_segments": sum(1 for e in gi.edges.values() if e["kind"] == "pipe")}
+        m = gi.find(item)
+        ids = m.exact or gi.find_in_text(item).exact
+        if not ids:
+            return {"found": False, "close_tags": [t for t, _ in m.suggestions]}
+        out = []
+        for nid in ids[:3]:
+            n = gi.nodes[nid]
+            conns = []
+            for e in gi.adj.get(nid, [])[:12]:
+                o = gi.other(e, nid)
+                conns.append({"item": gi.label(o), "type": TYPE_WORDS.get(gi.node_type(o), gi.node_type(o)),
+                              "line_no": (e.get("line_no") or {}).get("value"),
+                              "nps": prop(e["props"].get("nps")), "role": gi.port_role(nid, gi.port_of(e, nid))})
+            st = n.get("state") or {}
+            out.append({"item": gi.label(nid), "type": TYPE_WORDS.get(gi.node_type(nid), gi.node_type(nid)),
+                        "subtype": prop(n.get("subtype")), "tag": prop(n.get("tag")),
+                        "state": prop(st) if st.get("value") else None,
+                        "properties": {k: prop(v) for k, v in (n.get("props") or {}).items()
+                                       if k != "gt_label" and isinstance(v, dict) and prop(v)},
+                        "connected": conns})
+        return {"found": True, "items": out,
+                "note": "source 'assumption' means not on the drawing; say so when you use it"}
 
     def tool_get_status(self, cr_id: Optional[str] = None) -> dict:
         cr = self._cr(cr_id)
@@ -901,6 +944,8 @@ class Orchestrator:
                 out = self.tool_run_checks(args["cr_id"])
             elif name == "run_what_if":
                 out = self.tool_run_what_if(args["cr_id"])
+            elif name == "describe_item":
+                out = self.tool_describe_item(args.get("item", ""))
             else:
                 out = self.tool_get_status(args.get("cr_id"))
         except KeyError as exc:
@@ -984,7 +1029,7 @@ class Orchestrator:
         else:
             bad = invented_numbers(final_text, sources)
             lines = [x for x in final_text.strip().splitlines() if x.strip()]
-            if final_text.strip() and not bad and len(lines) <= 5:
+            if final_text.strip() and not bad and len(lines) <= 8:
                 shown = "claude"
                 r = Reply("\n".join(lines), cur.id if cur else None, cur.state if cur else None)
             else:

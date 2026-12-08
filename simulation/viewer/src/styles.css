@@ -317,7 +317,8 @@ code, .mono { font-family: var(--font-mono); font-size: 11.5px; }
 .seg.big button { padding: 7px 18px; font-weight: 500; }
 .seg button.on { background: var(--amber); color: var(--amber-ink); }
 .seg.big button.danger.on { background: var(--red); color: #fff; }
-.seg.big button.run.on { background: var(--green); color: #fff; }
+.seg.big button.run.on { background: var(--green); color: #06140d; }
+[data-theme="light"] .seg.big button.run.on { color: #fff; }
 
 .label-layer { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
 .label-layer .tag3d { position: absolute; left: 0; top: 0; will-change: transform, opacity; margin-top: -4px; }
@@ -489,7 +490,7 @@ details.more[open] summary::before { content: "▾ "; }
 .castor-msgs { flex: 1; min-height: 0; overflow: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: thin; }
 .bubble { max-width: 86%; padding: 8px 11px; border-radius: 12px; font-size: 13px; line-height: 1.45; animation: rise .22s var(--ease); }
 .bubble.agent { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; color: var(--ink); }
-.bubble.user { align-self: flex-end; background: var(--amber); color: #1a1d21; border-bottom-right-radius: 4px; }
+.bubble.user { align-self: flex-end; background: var(--amber); color: var(--amber-ink); border-bottom-right-radius: 4px; }
 .bubble.typing { display: inline-flex; gap: 4px; padding: 11px 12px; }
 .bubble.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); animation: castor-dot 1s ease-in-out infinite; }
 .bubble.typing i:nth-child(2) { animation-delay: .15s; }
@@ -543,13 +544,13 @@ details.more[open] summary::before { content: "▾ "; }
 .cc-seg button { flex: 1 1 0; min-width: 0; min-height: 28px; padding: 3px 4px; border: 0; background: none; color: var(--ink-2); font: 11.5px/1.15 var(--font-body); transition: background-color .15s, color .15s; }
 .cc-seg button + button { border-inline-start: 1px solid var(--line-2); }
 .cc-seg button:hover:not(:disabled) { background: var(--amber-soft); color: var(--ink); }
-.cc-seg button.on { background: var(--amber); color: #1a1d21; font-weight: 600; }
+.cc-seg button.on { background: var(--amber); color: var(--amber-ink); font-weight: 600; }
 .cc-details { grid-column: 1 / -1; display: flex; flex-direction: column; margin: 2px 0 0; padding: 7px 9px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); animation: rise .18s var(--ease); }
 .cc-details dt { color: var(--ink-3); font-size: 10.5px; }
 .cc-details dd + dt { margin-top: 5px; }
 .cc-details dd { margin: 0; overflow-wrap: anywhere; }
 .cc-err { grid-column: 1 / -1; color: var(--red); font-size: 11.5px; }
-.cc-send { position: sticky; bottom: 0; margin: 8px -10px 0; height: 38px; border-radius: 0 0 11px 11px; border: 0; background: var(--amber); color: #1a1d21; font-weight: 600; font-size: 13px; }
+.cc-send { position: sticky; bottom: 0; margin: 8px -10px 0; height: 38px; border-radius: 0 0 11px 11px; border: 0; background: var(--amber); color: var(--amber-ink); font-weight: 600; font-size: 13px; }
 .cc-send:disabled { background: var(--raise); color: var(--ink-3); box-shadow: inset 0 1px 0 var(--line-2); cursor: not-allowed; }
 .castor-card-done { align-self: stretch; display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 10px; border: 1px solid color-mix(in oklab, var(--green) 40%, var(--line)); background: var(--panel-2); color: var(--ink-2); font-size: 12.5px; text-align: start; }
 .castor-card-done:hover { color: var(--ink); }
@@ -566,7 +567,7 @@ details.more[open] summary::before { content: "▾ "; }
 .castor-input textarea { flex: 1; min-width: 0; min-height: 34px; max-height: 120px; padding: 8px 11px; resize: none; line-height: 1.35; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--ink); font: 13px var(--font-body); outline: none; }
 .castor-input textarea:focus { border-color: var(--amber); }
 .castor-mic:disabled { opacity: .45; cursor: not-allowed; }
-.castor-send { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 0; background: var(--amber); color: #1a1d21; transition: opacity .15s; }
+.castor-send { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; border: 0; background: var(--amber); color: var(--amber-ink); transition: opacity .15s; }
 .castor-send:disabled { opacity: .35; }
 
 @keyframes castor-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
@@ -683,7 +684,7 @@ details.more[open] summary::before { content: "▾ "; }
 /* ---------------------------------------------------------------- Review mode: the site theme (same as the Castor panel), IBM Plex */
 :root, [data-theme="dark"], [data-theme="light"] {
   --rc-bg: color-mix(in oklab, var(--panel) 96%, transparent); --rc-ink: var(--ink); --rc-ink-2: var(--ink-2); --rc-line: var(--line-2);
-  --rc-field: var(--panel-2); --rc-hover: var(--raise); --rc-primary: var(--amber); --rc-primary-ink: #1a1d21; --rc-frame: var(--amber);
+  --rc-field: var(--panel-2); --rc-hover: var(--raise); --rc-primary: var(--amber); --rc-primary-ink: var(--amber-ink); --rc-frame: var(--amber);
 }
 .review-bar, .review-card { font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif; }
 .review-bar kbd, .review-card kbd, .rc-pos { font-family: "IBM Plex Mono", ui-monospace, monospace; }
@@ -810,27 +811,15 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 .specs .src-note { grid-column: 1 / -1; margin: 0; }
 
 /* ---- Castoro brand palette (template: cream #FEF0B6, azure #BBD3E0, brown #472F26).
-   Graphite dark shared with the Castoro site; accents move from amber/cyan to cream/azure (dark) and brown/steel (light). */
-:root, [data-theme="dark"] {
-  --amber: #fef0b6; --amber-ink: #2b1c16; --amber-soft: rgba(254, 240, 182, .12); --amber-text: #fef0b6;
-  --cyan: #bbd3e0; --cyan-soft: rgba(187, 211, 224, .14);
-  --shadow: 0 10px 30px rgba(0, 0, 0, .5);
-}
-[data-theme="light"] {
-  --bg: #f4efe2; --panel: #fffcf2; --panel-2: #fffdf8; --raise: #ffffff;
-  --line: #e6dcc6; --line-2: #d4c7ab;
-  --ink: #2b1c16; --ink-2: #5e4c42; --ink-3: #75645a;
-  --amber: #472f26; --amber-ink: #fef0b6; --amber-soft: rgba(71, 47, 38, .09); --amber-text: #472f26;
-  --cyan: #3e6a82; --cyan-soft: rgba(62, 106, 130, .1);
-  --shadow: 0 10px 30px rgba(71, 47, 38, .12);
-}
+   Fonts and layout only: brand colours stay on the logo; the simulation keeps its amber/cyan meaning colours. */
 :root {
   --font-display: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 [data-theme="light"] .seg button.on { background: var(--amber); color: var(--amber-ink); }
-.seg.big button.run.on { background: var(--green); color: #fff; }
+.seg.big button.run.on { background: var(--green); color: #06140d; }
+[data-theme="light"] .seg.big button.run.on { color: #fff; }
 .seg.big button.danger.on { background: var(--red); color: #fff; }
 /* header: same feel as the site nav */
 .top { padding: 0 14px 0 18px; }
@@ -859,3 +848,16 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
   .top-actions [aria-label="Screenshot"] { display: none; }
   .lang-btn { padding: 0 7px; }
 }
+/* source tags: "assumed" must stand out (amber pill), "drawing" stays quiet */
+.badge.src-assumption { padding: 1px 7px; border-radius: 999px; border: 1px dashed var(--amber) !important; background: var(--amber-soft) !important; color: var(--amber-text); font-weight: 600; }
+.badge.src-assumption::before { display: none; }
+.badge.src-drawing { color: var(--ink-3); }
+.badge.src-drawing::before { background: var(--cyan); }
+/* agent panel: step line on its own row, clear primary action, assumptions in amber */
+.castor-cr { gap: 6px 6px; padding: 9px 10px 2px; }
+.castor-cr > span { flex: 1 0 100%; margin: 0 0 2px; color: var(--ink-2); }
+.castor-cr > span code { color: var(--ink); font-weight: 600; }
+.castor-cr .chip.act-confirm, .castor-cr .chip.act-approve { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); font-weight: 600; }
+.castor-cr .chip.act-reject { margin-inline-start: auto; color: var(--red); border-color: color-mix(in oklab, var(--red) 45%, var(--line-2)); }
+.castor-rows .cr-tag { font: 600 10.5px var(--font-body); letter-spacing: 0; color: var(--amber-text); background: var(--amber-soft); border: 1px dashed var(--amber); border-radius: 999px; padding: 0 7px; }
+.cc-head b, .castor-card > b:first-child { color: var(--ink); }

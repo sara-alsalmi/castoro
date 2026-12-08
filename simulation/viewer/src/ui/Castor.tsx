@@ -510,7 +510,7 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
               ? fmt(t.stepOf, { i: STEP[cr.state], what: blocked ? t.stepBlocked : t.steps[cr.state] })
               : t.state[cr.state] ?? cr.state.replace(/_/g, " ").toLowerCase()}</span>
             {ACTIONS[cr.state].filter((a) => !(blocked && a.key === "approve")).map((a) => (
-              <button key={a.key} className="chip" disabled={busy}
+              <button key={a.key} className={`chip act-${a.key}`} disabled={busy}
                 onClick={() => (a.fill ? (setText(t.correctionPrefill), inputRef.current?.focus()) : void send(a.msg(cr.id)))}>{t.act[a.key]}</button>
             ))}
             {import.meta.env.DEV && cr.state === "AWAITING_DATA" && demo[key] && (
