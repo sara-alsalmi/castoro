@@ -532,6 +532,18 @@ html[dir="rtl"] .aseg{left:auto;right:16px}
 /* switch in a bar above the shot (as before); only the shot darkens and opens the app */
 .ashotw{border:1px solid var(--line2);border-radius:26px;overflow:hidden;background:var(--surface);box-shadow:0 50px 90px -55px var(--shadow)}
 .ashotw .ashot{border:0;border-radius:0;box-shadow:none}
+/* see it in action: staged, soft entrance (overlay, then the button, then the label) */
+.ashot::after{transition:opacity .7s cubic-bezier(.22,.61,.36,1)}
+.ashot img{transition:transform 1.6s cubic-bezier(.22,.61,.36,1),opacity .5s}
+.aplay{opacity:1!important;transform:none!important;transition:none}
+.aplay .aring{opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .6s cubic-bezier(.34,1.45,.64,1)}
+.aplay b{opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .5s cubic-bezier(.22,.61,.36,1)}
+.ashot:hover .aring,.aplay:focus-visible .aring{opacity:1;transform:scale(1);transition-delay:.12s}
+.ashot:hover .aplay b,.aplay:focus-visible b{opacity:1;transform:none;transition-delay:.24s}
+.ashot:hover .aring:hover,.aplay:hover .aring{box-shadow:0 0 0 14px rgba(254,240,182,.16),0 18px 40px -12px rgba(0,0,0,.5)}
+.ashot:active .aring{transform:scale(.94);transition-delay:0s}
+@media (hover:none){.aplay .aring,.aplay b{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.aplay .aring,.aplay b{transform:none!important}}
 </style>
 </head>
 <body id="top">
