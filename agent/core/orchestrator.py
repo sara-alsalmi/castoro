@@ -553,7 +553,8 @@ class Orchestrator:
                render.t(lang, "area_short", n=cr.area["n_items"])]
         w = cr.plan.words
         if w.get("from_mismatch"):              # the stated size is not what the graph holds: say so up front
-            msg.insert(2, render.t(lang, "from_mismatch", stated=w["stated_from"], frm=w["from"]))
+            msg.insert(2, render.t(lang, "from_mismatch", stated=w["stated_from"], frm=w["from"]) + " "
+                       + render.t(lang, "from_used_" + w.get("from_used", "stated")))
         if low:
             msg.append(render.t(lang, "conf_first", n=len({(r["kind"], r["id"]) for r in low})))
         values = short.value_rows(cr.stored_list, lang)
@@ -863,6 +864,11 @@ class Orchestrator:
 
     def _problem_text(self, prob: dict) -> str:
         args = {k: (", ".join(v) if isinstance(v, list) else v) for k, v in prob.items() if k != "key"}
+        if self._lang == "ar":
+            from .labels import words_ar
+            args = {k: (words_ar(v) if k in ("line", "src") and isinstance(v, str) else v) for k, v in args.items()}
+            if "state" in args:
+                args["state"] = {"closed": "مغلق", "open": "مفتوح"}.get(args["state"], args["state"])
         return render.t(self._lang, prob.get("key", "not_understood"), **args)
 
     def _status_text(self, cr: Optional[CR]) -> str:

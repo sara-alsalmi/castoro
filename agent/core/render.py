@@ -11,6 +11,8 @@ T: dict[str, dict[str, str]] = {
         "confirm_head": "{cr} - please confirm the change ({cls})",
         "resize": "Change the {line} from {frm} to {to}, from {start} to {end}.",
         "from_mismatch": "Note: you stated {stated}; the graph holds {frm}.",
+        "from_used_graph": "The checks use the graph value.",
+        "from_used_stated": "The checks use the size you stated.",
         "pipes": "Pipes in the line: {n}.",
         "inline": "Items on the line: {items}.",
         "insts": "Instruments on the line: {items}.",
@@ -59,6 +61,8 @@ T: dict[str, dict[str, str]] = {
         "need_new_size": "No change request yet: the new size is missing. What is the new size of the line of {target} (for example 'to 4 in')?",
         "no_port": "{target} has no {side} port on the drawing; name the line through one of its valves instead.",
         "no_line": "No process line found at {target}.",
+        "already_size": "Nothing to change: the {line} is already {size} ({src}). No change request was opened.",
+        "already_state": "Nothing to change: {target} is already {state} ({src}). No change request was opened.",
         "not_a_valve": "{target} is a {type}, not a valve.",
         "unsupported_kind": "Change type '{kind}' is not supported yet.",
         "confirmed": "{cr} confirmed by {who}.",
@@ -123,6 +127,8 @@ T: dict[str, dict[str, str]] = {
         "confirm_head": "{cr} - يرجى تأكيد التغيير ({cls})",
         "resize": "تغيير {line} من {frm} إلى {to}، من {start} إلى {end}.",
         "from_mismatch": "ملاحظة: ذكرت {stated}؛ والقيمة في المخطط {frm}.",
+        "from_used_graph": "الفحوصات تعتمد قيمة المخطط.",
+        "from_used_stated": "الفحوصات تعتمد القطر الذي ذكرته.",
         "pipes": "عدد الأنابيب في الخط: {n}.",
         "inline": "العناصر على الخط: {items}.",
         "insts": "الأجهزة على الخط: {items}.",
@@ -179,6 +185,8 @@ T: dict[str, dict[str, str]] = {
         "need_new_size": "لم يُنشأ طلب تغيير بعد: القطر الجديد غير مذكور. ما القطر الجديد لخط {target} (مثلاً 'إلى 4 in')؟",
         "no_port": "{target} ليس له منفذ {side} في المخطط؛ حدد الخط عبر أحد صماماته.",
         "no_line": "لا يوجد خط عملية عند {target}.",
+        "already_size": "لا يوجد تغيير: {line} مقاسه الحالي {size} ({src}). لم يُفتح طلب تغيير.",
+        "already_state": "لا يوجد تغيير: {target} حالته الحالية {state} ({src}). لم يُفتح طلب تغيير.",
         "not_a_valve": "{target} هو {type} وليس صماماً.",
         "unsupported_kind": "نوع التغيير '{kind}' غير مدعوم بعد.",
         "confirmed": "تم تأكيد {cr} بواسطة {who}.",
@@ -293,7 +301,7 @@ STATE_WORDS = {
 def change_text(words: dict, cls: str, lang: str) -> str:
     if lang == "ar":     # Arabic phrases for the agent's English item words (tags and sizes unchanged)
         from .labels import words_ar
-        w = {k: (words_ar(v) if isinstance(v, str) and k not in ("action", "valve", "type", "stated_from") else
+        w = {k: (words_ar(v) if isinstance(v, str) and k not in ("action", "valve", "type", "stated_from", "from_used") else
                  [words_ar(x) for x in v] if isinstance(v, list) and k in ("inline",) else v) for k, v in words.items()}
         words = w
     a = words["action"]
@@ -302,7 +310,8 @@ def change_text(words: dict, cls: str, lang: str) -> str:
         line = words["line"] + (f" ({', '.join(words['line_numbers'])})" if words["line_numbers"] else "")
         out.append(t(lang, "resize", line=line, frm=words["from"], to=words["to"], start=words["start"], end=words["end"]))
         if words.get("from_mismatch"):
-            out.append(t(lang, "from_mismatch", stated=words["stated_from"], frm=words["from"]))
+            out.append(t(lang, "from_mismatch", stated=words["stated_from"], frm=words["from"]) + " "
+                       + t(lang, "from_used_" + ("graph" if words.get("from_used") == "graph" else "stated")))
         out.append(t(lang, "pipes", n=words["n_pipes"]))
         if words["inline"]:
             out.append(t(lang, "inline", items=("، " if lang == "ar" else ", ").join(words["inline"])))
@@ -393,7 +402,7 @@ def change_line(words: dict, lang: str) -> str:
     a = words["action"]
     if a == "resize_line":
         line = words["line"] if lang == "en" else _line_ar(words["line"])
-        frm = words["stated_from"] or words["from"].split(" (")[0]
+        frm = (words["stated_from"] if words.get("from_used") != "graph" else None) or words["from"].split(" (")[0]
         return t(lang, "resize_short", line=line, frm=frm, to=words["to"])
     if a in ("close_valve", "open_valve"):
         verb = {("close_valve", "en"): "Close", ("open_valve", "en"): "Open",

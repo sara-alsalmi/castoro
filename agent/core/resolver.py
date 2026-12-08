@@ -125,14 +125,17 @@ class Resolver:
         return p
 
     def _ref_existing_nps(self, ref: tuple) -> Optional[dict]:
+        """The size the line has today: a known graph value (drawing or an approved change) first, then the
+        size the engineer stated in the request (the drawing's own sizes are assumptions)."""
         it = self.intent
-        if it.kind == "resize_line" and it.from_nps is not None:
-            return {"value": nps_key(it.from_nps), "unit": "in", "source": "engineer",
-                    "method": "stated in the change request"}
         if ref[0] == "line":
             p = self.base.edge_prop(ref[1][0], "nps")
             if usable(p):
-                return {"value": nps_key(p["value"]), "unit": "in", "source": p["source"]}
+                return {"value": nps_key(p["value"]), "unit": "in", "source": p["source"],
+                        **({"method": p["method"]} if p.get("method") else {})}
+        if it.kind == "resize_line" and it.from_nps is not None:
+            return {"value": nps_key(it.from_nps), "unit": "in", "source": "engineer",
+                    "method": "stated in the change request"}
         return None
 
     def _id_from(self, nps_prop: Optional[dict]) -> Optional[dict]:
