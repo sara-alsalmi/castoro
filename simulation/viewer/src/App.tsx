@@ -13,6 +13,8 @@ import { LabelLayer } from "./three/labels";
 import { Castor } from "./ui/Castor";
 import { ReviewBar, ReviewPanel } from "./ui/ReviewPanel";
 import { agentHealth } from "./agent/agent";
+import { sendUpload, uploadsChanged, type Upload } from "./agent/uploads";
+import { MyDrawings } from "./ui/MyDrawings";
 import { swapOut } from "./three/swap";
 import type { Graph } from "./data/types";
 
@@ -71,6 +73,7 @@ export function App() {
   const [drag, setDrag] = useState(false);
   const [mouse, setMouse] = useState<[number, number]>([0, 0]);
   const fileInput = useRef<HTMLInputElement>(null);
+  const [upload, setUpload] = useState<string | null>(null);
   const names = useMemo(() => {
     const m = s.graph ? nameIndex(s.graph) : new Map();
     (window as unknown as Record<string, unknown>).__names = [...m.entries()];
@@ -99,6 +102,31 @@ export function App() {
       else useApp.getState().set({ status: "error", message: String(e) });
     }
   }, []);
+
+  /** An upload from the history: a known sheet opens its twin; anything else waits for the models. */
+  const openUpload = useCallback((u: Upload) => {
+    setUpload(u.id);
+    if (u.status === "ready" && u.sheet_id) {
+      void load({ kind: "sheet", id: u.sheet_id });
+      return;
+    }
+    ++loadSeq.current;
+    setTwin(null);
+    useApp.getState().set({ status: "vision", graph: null, sheetId: null, uploadName: u.name, message: u.sha256, selected: null, reviewOpen: false });
+  }, [load]);
+
+  /** New file: stored on the agent server (history); if the server is down, the old in-browser match is used. */
+  const onFile = useCallback(async (file: File) => {
+    try {
+      const u = await sendUpload(file);
+      uploadsChanged();
+      openUpload(u);
+    } catch (e) {
+      setUpload(null);
+      if (e instanceof TypeError) void load({ kind: "upload", file });
+      else useApp.getState().set({ status: "error", graph: null, message: (e as Error).message });
+    }
+  }, [load, openUpload]);
 
   useEffect(() => { document.documentElement.dataset.theme = s.theme; }, [s.theme]);
 
@@ -201,15 +229,16 @@ export function App() {
     <div className={`app${drag ? " is-drag" : ""}`}
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setDrag(false); }}
-      onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) load({ kind: "upload", file: f }); }}>
+      onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) void onFile(f); }}>
       <header className="top">
         <a className="brand" href="/site/index.html" title="Castoro"><img className="brand-logo" src={castoroLogo} alt="Castoro" /><span className="bar" /><span className="brand-sub">{s.lang === "ar" ? "التوأم الرقمي" : "Digital twin"}</span></a>
         <span className="vsep" />
-        <SheetPicker sheets={sheets} current={s.sheetId} onPick={(id) => load({ kind: "sheet", id })} />
+        <SheetPicker sheets={sheets} current={s.sheetId} onPick={(id) => { setUpload(null); void load({ kind: "sheet", id }); }} />
         <button className="btn-ghost" onClick={() => fileInput.current?.click()} title="Upload a P&ID (or drop it anywhere)">
           <Icon name="upload" size={16} /><span>Upload</span>
         </button>
-        <input ref={fileInput} type="file" accept="image/*,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) load({ kind: "upload", file: f }); e.target.value = ""; }} />
+        <input ref={fileInput} type="file" accept="image/*,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f); e.target.value = ""; }} />
+        <MyDrawings current={upload} onOpen={openUpload} />
         <div className="top-actions">
           <IconButton icon="fit" label="Fit view" kbd="F" onClick={() => s.fit()} />
           <IconButton icon="labels" label="Labels" kbd="L" on={s.labels} onClick={() => s.set({ labels: !s.labels })} />
@@ -240,6 +269,7 @@ export function App() {
               <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="8" width="44" height="48" rx="3" /><path d="M18 22 h28 M18 30 h20 M18 38 h24" /><circle cx="46" cy="46" r="11" className="v-dot" /><path d="M42 46 h8" className="v-dash" /></svg>
               <h2>Vision models not connected yet</h2>
               <p><b>{s.uploadName}</b> is not one of the 12 OPEN100 reference sheets, so there is no graph for it. Symbol, line and text detection will turn uploads like this into a graph.json in the next integration step.</p>
+              {upload && <p className="vision-saved" dir="auto">{s.lang === "ar" ? "محفوظة في «رسوماتي». بعد ربط النماذج اضغط «إعادة المحاولة» هناك." : "Saved in My drawings. Once the models are connected, use Try again there."}</p>}
               <code>sha256 {s.message?.slice(0, 16)}…</code>
               <button className="btn" onClick={() => load({ kind: "sheet", id: "open100_7_pumps" })}>Open the sheet 7 demo instead</button>
             </div>

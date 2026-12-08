@@ -903,3 +903,48 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 .plant-row.bad input, .plant-row.bad select { border-color: var(--red, #c0392b); }
 .plant-err { color: var(--red, #c0392b); }
 .plant-actions { position: sticky; bottom: -16px; display: flex; align-items: center; gap: 10px; padding: 10px 0 4px; background: var(--panel); }
+
+/* My drawings: upload history (agent/store), soft delete + restore */
+.drawings { position: relative; }
+.btn-ghost.on { border-color: var(--ink-3); color: var(--ink); }
+.dcount { font: 500 10px var(--font-mono); font-style: normal; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--amber-soft); color: var(--amber); }
+.drawings-menu { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 40; width: 400px; max-width: calc(100vw - 24px); max-height: min(72vh, calc(100vh - 92px)); overflow: auto; padding: 6px; border-radius: 10px; background: var(--raise); border: 1px solid var(--line-2); box-shadow: var(--shadow); animation: rise .18s var(--ease); scrollbar-width: thin; }
+.dhead { padding: 6px 8px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.dhead b { display: block; font-weight: 600; font-size: 13px; }
+.dhead small { color: var(--ink-3); font-size: 11px; }
+.dempty { margin: 0; padding: 18px 10px; color: var(--ink-3); font-size: 12px; text-align: center; display: grid; place-items: center; }
+.dlist { display: grid; gap: 2px; }
+.drow { position: relative; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 0; border-radius: 8px; transition: background .15s; }
+.drow:hover, .drow:focus-within { background: var(--panel-2); }
+.drow.on { background: var(--amber-soft); }
+.drow.busy { opacity: .55; pointer-events: none; }
+.drow.gone .dthumb { filter: var(--drawing-filter) grayscale(1); opacity: .6; }
+.dmain { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 3px 6px; border: 0; background: none; text-align: start; border-radius: 7px; }
+.dmain:disabled { cursor: default; }
+.dthumb { width: 58px; height: 40px; flex: none; border-radius: 4px; background: #fff center / cover; filter: var(--drawing-filter); border: 1px solid var(--line); }
+.dthumb.pdf { display: grid; place-items: center; align-content: center; gap: 0; background: var(--panel-2); filter: none; color: var(--ink-3); }
+.dthumb.pdf small { font: 600 8px var(--font-mono); letter-spacing: .1em; }
+.dmeta { min-width: 0; flex: 1; }
+.dmeta b { display: block; font-weight: 500; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dmeta small { color: var(--ink-3); font: 10.5px var(--font-mono); }
+.dchip { flex: none; font-size: 10.5px; padding: 2px 7px; border-radius: 10px; border: 1px solid var(--line-2); color: var(--ink-3); white-space: nowrap; }
+.dchip.ok { color: var(--green); border-color: color-mix(in oklab, var(--green) 40%, transparent); }
+.dchip.wait { color: var(--amber); border-color: color-mix(in oklab, var(--amber) 45%, transparent); }
+.dchip.bad { color: var(--red); border-color: color-mix(in oklab, var(--red) 45%, transparent); }
+.drow:not(.gone):hover .dchip, .drow:not(.gone):focus-within .dchip { display: none; }
+.dacts { display: none; flex: none; gap: 2px; }
+.drow:hover .dacts, .drow:focus-within .dacts, .drow.gone .dacts { display: inline-flex; }
+.dbtn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 26px; min-width: 26px; padding: 0 6px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink-3); font-size: 11.5px; text-decoration: none; }
+.dbtn:hover { color: var(--ink); background: var(--raise); border-color: var(--line-2); }
+.dbtn.danger:hover { color: var(--red); }
+.dbtn.txt { border-color: var(--line-2); color: var(--ink-2); }
+.dbtn.txt.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.dedit { position: absolute; inset-inline-start: 74px; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); display: flex; gap: 5px; }
+.dedit input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--amber); background: var(--panel); color: var(--ink); font: 12.5px var(--font-body); outline: none; box-shadow: 0 0 0 3px var(--amber-soft); }
+.dconfirm { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 8px; background: var(--raise); border: 1px solid color-mix(in oklab, var(--red) 40%, var(--line-2)); animation: rise .14s var(--ease); }
+.dconfirm span { flex: 1; font-size: 11.5px; color: var(--ink-2); line-height: 1.3; }
+.dgone-toggle { display: flex; align-items: center; gap: 5px; width: 100%; margin-top: 4px; padding: 8px 8px 6px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink-3); font-size: 11.5px; text-align: start; }
+.dgone-toggle:hover { color: var(--ink); }
+[dir="rtl"] .dgone-toggle .ic { transform: scaleX(-1); }
+.vision-saved { font-size: 12.5px; padding: 7px 10px; border-radius: 7px; background: var(--amber-soft); }
+@media (max-width: 760px) { .drawings .btn-ghost span { display: none; } .drawings-menu { position: fixed; top: 52px; inset-inline: 12px; width: auto; } }

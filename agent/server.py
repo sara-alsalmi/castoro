@@ -30,6 +30,14 @@ simulation/data/graphs/<sheet_id>.json; all sheets share the output folder (CR n
                           -> {"ok", "version", "entries", "graph", "low_count"}: drawing Review mode; each action is
                           logged (who, when, old, new) and written as a new graph version, never over the original.
 
+Uploaded drawings (history per browser session, header X-Castoro-Session or ?s= for the file):
+  GET  /api/agent/uploads[?deleted=1]           -> {"uploads": [...]} newest first (deleted=1: the deleted ones)
+  POST /api/agent/uploads?name=<file name>      raw PNG/JPEG/PDF body -> {"upload": {...}} (status ready | failed)
+  GET  /api/agent/uploads/<id>                  -> {"upload": {...}}
+  GET  /api/agent/uploads/<id>/file             -> the stored original
+  POST /api/agent/uploads/<id>/rename {"name"} | /delete | /restore | /retry  -> {"upload": {...}}
+  Delete is soft (hidden, kept on disk, restorable).
+
 Test fixtures (agent/tests/fixtures/fixture_*.json) are served for their exact id only; they are never listed.
 """
 from __future__ import annotations
@@ -50,11 +58,14 @@ from .core import short as short_text
 from .core.labels import CHOICES_AR, SHORT, VALVE_AR, item_ar
 from .core.orchestrator import REPO, Orchestrator
 from .settings import Settings, load_settings
+from .store import MAX_UPLOAD, UploadError, UploadStore, valid_session
 
 log = logging.getLogger("agent.server")
 
 GRAPHS_DIR = REPO / "simulation" / "data" / "graphs"
 FIXTURES_DIR = REPO / "agent" / "tests" / "fixtures"
+SHEET_INDEX = REPO / "simulation" / "viewer" / "public" / "graphs" / "index.json"
+UPLOAD_ROUTE = re.compile(r"^/api/agent/uploads(?:/(up_[0-9a-f]{16})(?:/(file|rename|delete|restore|retry))?)?$")
 SHEET_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 MAX_BODY = 64 * 1024
 MAX_MESSAGE = 8000
@@ -88,7 +99,8 @@ class AgentService:
     """Holds one Orchestrator per sheet. Calls are serialised (one lock): the agent is single-user."""
 
     def __init__(self, out_dir: Path, settings: Settings, offline: bool, graphs_dir: Path = GRAPHS_DIR,
-                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR, fake_stt: Optional[str] = None):
+                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR, fake_stt: Optional[str] = None,
+                 sheet_index: Path = SHEET_INDEX):
         self.out_dir = Path(out_dir)
         self.fixtures_dir = Path(fixtures_dir)
         self.settings = settings
@@ -96,6 +108,7 @@ class AgentService:
         self.engineer = engineer
         self.lock = threading.Lock()
         self.sessions: dict[str, Orchestrator] = {}
+        self.uploads = UploadStore(self.out_dir, sheet_index=sheet_index, versions_dir=self.out_dir / "graphs")
         self.llm = None
         from .speech.service import make_transcriber
 
@@ -321,6 +334,9 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
 
         def do_GET(self) -> None:  # noqa: N802
             route, _, query = self.path.partition("?")
+            if UPLOAD_ROUTE.match(route):
+                self._uploads("GET", route, parse_qs(query))
+                return
             if route == "/api/agent/health":
                 self._send(HTTPStatus.OK, service.health())
             elif route == "/api/agent/suggest":
@@ -367,6 +383,9 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
             route, _, query = self.path.partition("?")
             if route == "/api/agent/transcribe":
                 self._transcribe(parse_qs(query))
+                return
+            if UPLOAD_ROUTE.match(route):
+                self._uploads("POST", route, parse_qs(query))
                 return
             if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize",
                              "/api/agent/plant"):
@@ -424,6 +443,58 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
             except Exception:  # keep the server up; details go to the log (never the key)
                 log.exception("chat failed")
                 self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "the agent failed on this message; see the server log"})
+
+        def _send_file(self, data: bytes, ctype: str, name: str) -> None:
+            ascii_name = re.sub(r"[^A-Za-z0-9._ -]", "_", name)[:100] or "drawing"
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition", f'inline; filename="{ascii_name}"')
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "private, max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _uploads(self, method: str, route: str, q: dict[str, list[str]]) -> None:
+            """Upload history; every call is scoped to the caller's session id."""
+            m = UPLOAD_ROUTE.match(route)
+            uid, action = m.group(1), m.group(2)
+            session = self.headers.get("X-Castoro-Session") or q.get("s", [""])[0]
+            if not valid_session(session):
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "missing session id"})
+                return
+            store = service.uploads
+            try:
+                if method == "GET":
+                    if uid is None:
+                        self._send(HTTPStatus.OK, {"uploads": store.list(session, q.get("deleted", ["0"])[0] == "1")})
+                    elif action is None:
+                        self._send(HTTPStatus.OK, {"upload": store.get(session, uid)})
+                    elif action == "file":
+                        self._send_file(*store.file(session, uid))
+                    else:
+                        self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                    return
+                if uid is None:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    if n <= 0 or n > MAX_UPLOAD:
+                        self._send(HTTPStatus.BAD_REQUEST, {"error": "expected a drawing up to 25 MB"})
+                        return
+                    data = self.rfile.read(n)
+                    self._send(HTTPStatus.OK, {"upload": store.add(session, q.get("name", ["drawing"])[0], data)})
+                elif action == "rename":
+                    body = self._body() or {}
+                    self._send(HTTPStatus.OK, {"upload": store.rename(session, uid, str(body.get("name") or ""))})
+                elif action in ("delete", "restore", "retry"):
+                    self._send(HTTPStatus.OK, {"upload": getattr(store, action)(session, uid)})
+                else:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+            except UploadError as exc:
+                code = HTTPStatus.NOT_FOUND if str(exc) in ("unknown upload", "file missing") else HTTPStatus.BAD_REQUEST
+                self._send(code, {"error": str(exc)})
+            except Exception:
+                log.exception("upload request failed")
+                self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "upload failed; see the server log"})
 
         def _transcribe(self, q: dict[str, list[str]]) -> None:
             """Raw audio body (audio/webm, audio/ogg or audio/wav); ?sheet_id=..&lang=.. ."""
