@@ -20,8 +20,21 @@ Design: `docs/agent_design.md`. Code: `agent/`. Outputs: `outputs/agent/` (git-i
 | M9 (Part A) | quick check (at most 3 fields) then deep checks on deterministic triggers (`agent/data/triggers.yaml`: pump operating point, NPSH, deadhead, flange rating, thermal relief, tank level, instrument range); close valve uses a graph path search; NOT RUN with a reason (never PASS, does not block approval, "Checks not run" in the report); plant data store (`outputs/agent/plant_data/<plant>.json`, survives a rejected CR, `S1 = value`); off-page connectors listed; short replies with Details, diff after a correction, no internal ids; demo data labelled everywhere | `test_m9_quick_deep.py` (18 tests), updated `test_m3`, `test_m4`, `test_m5`, `test_m8` |
 | M10 | Claude mode end to end: number guard on Claude's own text (`agent/core/guard.py`), metering (`agent/core/metering.py`), API failure -> one line + offline answer, prompt caching, history trim; short replies (one line per value with Change, assumptions with one click, one line per check, Details for formulas and sources); missing new size asked in a card; browser voice (hold or tap the mic, server Whisper or browser speech recognition, never sent by itself); calm Review mode (one card, one part at a time, 3D swap preview) | `test_m10_claude_short.py` (17 tests), `test_m8` (transcribe, normalize), `test_m7` (Arabic compound numbers) |
 | M9 (Part B) | drawing confidence: fixture graph, `alternatives` in the graph schema, confidence gate before confirm, `POST /api/agent/review` (correct / fix / undo, log, new graph version), `GET /api/agent/graph`; viewer: red / amber outlines, Confidence toggle, review bar, Review mode, Castor "Review now" | `test_m9` (fixture, gate, review, connection ends), `test_m8` (fixture served by exact id only, review endpoint, chat on fixture) |
+| M16 | core screening by default (`agent/data/triggers.yaml` `scope.mode: core`): resize = line velocity and pressure drop + pump operating point; close valve = pump deadhead; open valve = line check (run-out shown as not calculated); like-for-like = no data. Other checks that apply are listed in the report under "Not covered by this screening" (never a result row). Plant data form once per sheet (`agent/core/plantform.py`, `GET/POST /api/agent/plant`, viewer "Plant data" in the Castor header): fluid, each pump's curve and duty values, its discharge line flow, length and elbows; a later change asks only what is empty. A demo approval says the twin is not updated; an old size stated by the engineer is shown as the engineer's | `test_m16_core_scope.py`; `test_m15` on the core flow; older modules run in full scope (`conftest._scope`) |
 
 Test run (repo root, no key): see "Last test run" below.
+
+## Scope: core screening and future work (M16)
+
+Core (runs by default): line velocity and pressure drop, pump operating point, pump deadhead on a closed valve,
+equipment identification when the type is unknown. `scope.mode: full` in `agent/data/triggers.yaml` turns the
+rest back on (all tested).
+
+Future work (in the code, off by default, listed in the report when they apply): motor power, NPSH, instrument
+range and set points, control valve capacity, orifice plates, tank level, fail position, flange rating, thermal
+relief, check valves on parallel pumps. Outside Castor entirely: HAZOP / PHA, PSSR execution, multi-person
+approval, temporary changes and close-out, analysis beyond off-page connectors, surge / water hammer.
+
 
 ## Last test run (2026-12-07, M10)
 

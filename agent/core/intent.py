@@ -107,6 +107,8 @@ def _plan_resize(gi: GraphIndex, it: ChangeIntent, nid: str, cr_id: str) -> Plan
                                                          "method": f"{cr_id} change request"}})
     cur = currents[0] if currents else None
     cur_txt = f"{_fmt_nps(cur['value'])} in ({cur['source']})" if cur else "not on the drawing"
+    if it.from_nps is not None and (cur is None or float(cur["value"]) == float(it.from_nps)):
+        cur_txt = f"{_fmt_nps(it.from_nps)} in (engineer)"     # the engineer stated the old size; the checks use it
     words = {
         "action": "resize_line",
         "line": f"{it.side or 'discharge'} line of {gi.label(nid)}" if gi.node_type(nid) == "pump" else f"line through {gi.label(nid)}",

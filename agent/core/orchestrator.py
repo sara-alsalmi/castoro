@@ -19,7 +19,7 @@ import yaml
 from ..llm.base import LLMCallFailed, LLMClient
 from ..llm.tools_schema import SYSTEM_PROMPT, TOOLS
 from . import affected as aff
-from . import scope, terms
+from . import labels, scope, terms
 from . import render
 from . import short
 from . import metering
@@ -85,6 +85,7 @@ class CR:
     demo_used: bool = False
     stored_list: list[dict] = field(default_factory=list)          # S1.. values listed at confirmation
     not_run: list[dict] = field(default_factory=list)
+    outside: list[dict] = field(default_factory=list)      # checks outside the core screening
     stage: str = ""
     graph_search: str = ""
     valves_open_confirmed: bool = False
@@ -502,8 +503,11 @@ class Orchestrator:
         cr.log.event("decision", who, decision="approved", version=self._rel(written), applied_on=latest_src)
         cr.state = "APPROVED"
         self.active = None
-        return Reply(render.t(lang, "approved", cr=cr.id, who=who, path=self._rel(written), report=self._rel(rpath)),
-                     cr.id, cr.state, data={"version": str(written), "report": str(rpath)})
+        text = render.t(lang, "approved", cr=cr.id, who=who, path=self._rel(written), report=self._rel(rpath))
+        if cr.demo_used:                         # the viewer skips demo versions: say so instead of a silent no-change
+            head, _, nxt = text.rpartition("\n")
+            text = "\n".join([head, render.t(lang, "approved_demo"), nxt])
+        return Reply(text, cr.id, cr.state, data={"version": str(written), "report": str(rpath)})
 
     def reject(self, cr: Optional[CR], who: str) -> Reply:
         if cr is None:
@@ -623,6 +627,7 @@ class Orchestrator:
         cr.results = [r for r in shown if not r["what_if"]]
         cr.whatif = [r for r in shown if r["what_if"]]
         cr.not_run = [r for r in shown if r["verdict"] == NOT_RUN]
+        cr.outside = list({(r["name"], r["item"]): r for r in results if r.get("scope") == "future"}.values())
         cr.log.event("verdict", "agent", verdicts={r["id"]: r["verdict"] for r in shown}, stage=stage)
         lang = cr.lang
         # short reply: at most a few lines; one row per check (structured); everything else in Details
@@ -682,7 +687,7 @@ class Orchestrator:
             "lang": cr.lang, "report_path": self._rel(self.reports_dir / f"{cr.id}.md"),
             # the surge note on closing a valve applies only to a valve with an actuator (fail position check ran)
             "actuated": any(r["name"].startswith("Fail position") and r["verdict"] != "NOT RUN" for r in cr.results),
-            "demo": cr.demo_used, "not_run": cr.not_run, "graph_search": cr.graph_search,
+            "demo": cr.demo_used, "not_run": cr.not_run, "outside": cr.outside, "graph_search": cr.graph_search,
             "continues": cr.area.get("continues", []), "values_used": cr.stored_list,
             "unknowns": [{"item_tag": f["item_tag"], "field": f["field"], "unit": f["unit"], "card_id": c["card_id"],
                           "ts": f["answer"]["at"]} for c in cr.cards for f in c["fields"]
@@ -693,6 +698,7 @@ class Orchestrator:
                   d["version"] or "", d["report_path"]]
         idents += [gi.label(n) for n in gi.nodes] + list(gi.nodes) + list(gi.edges)
         idents += [c["card_id"] for c in cr.cards]
+        idents += [labels.field_name(x["key"], cr.lang) for x in cr.stored_list]     # e.g. "90 degree elbows" is a name
         idents += [e["line_no"]["value"] for e in self.base["edges"] if e["line_no"].get("value")]
         bad = verify_report(text, cr.log.events(), idents)
         path = self.reports_dir / f"{cr.id}.md"

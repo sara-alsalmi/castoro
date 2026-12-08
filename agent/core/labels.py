@@ -95,7 +95,7 @@ WORDS_AR = {"tee (branch)": "وصلة T (فرع)", "tee": "وصلة T", "line en
 def words_ar(x: str) -> str:
     """Arabic form of a short agent phrase: line names, 'X discharge', 'tee (branch)', untagged valve labels,
     '(assumption)'. Tags, sizes and numbers stay as they are."""
-    s = x.replace(" (assumption)", " (افتراض)")
+    s = x.replace(" (assumption)", " (افتراض)").replace(" (engineer)", " (المهندس)")
     m = re.match(r"^(.+?) (discharge|suction)$", s)
     if m:
         return f"{'طرد' if m.group(2) == 'discharge' else 'سحب'} {m.group(1)}"

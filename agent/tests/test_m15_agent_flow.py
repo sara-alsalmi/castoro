@@ -17,6 +17,7 @@ from .conftest import GRAPHS
 from .test_m11_physics import PUMPS, _answer, _blocking_gate
 
 G7 = GRAPHS / "open100_7.json"
+CORE_SCOPE = True                     # the default core screening
 RESIZE = {"en": "Reduce the discharge line of ACW-PU-211A from 6 in to 4 in",
           "ar": "قلل خط الطرد للمضخة ACW-PU-211A من 6 in إلى 4 in"}
 CMD = {"en": {"confirm": "confirm", "demo": "load demo data", "approve": "approve", "reject": "reject"},
@@ -57,8 +58,8 @@ def test_resize_end_to_end_with_two_data_cards(tmp_path: Path, lang: str):
     assert r.state == "AWAITING_DATA" and r.card is not None          # card 1: line data for the quick check
     r = o.handle(CMD[lang]["demo"])
     assert r.state == "AWAITING_DATA"
-    keys = {f["field"] for f in r.card["fields"]}                         # card 2: pump curve and motor together
-    assert {"pump_efficiency", "motor_rating"} <= keys and "pump_curve" in keys
+    keys = {f["field"] for f in r.card["fields"]}                         # card 2: the pump operating point only
+    assert {"pump_curve", "static_head", "required_flow"} <= keys and "motor_rating" not in keys
     r = o.handle(CMD[lang]["demo"])
     assert r.state == "CHECKED", r.text
     assert len(o.crs[c].cards) == 2
@@ -66,12 +67,12 @@ def test_resize_end_to_end_with_two_data_cards(tmp_path: Path, lang: str):
     assert r.state == "APPROVED"
 
 
-def test_deep_card_reason_names_every_check_it_is_for(tmp_path: Path):
+def test_deep_card_reason_names_the_check_it_is_for(tmp_path: Path):
     o = _o(G7, tmp_path, "ar")
     o.handle(RESIZE["ar"])
     o.handle("أكّد")
     r = o.handle("حمّل بيانات العرض")
-    assert "نقطة تشغيل المضخة" in r.extra["next"] and "قدرة المحرك" in r.extra["next"]
+    assert "نقطة تشغيل المضخة" in r.extra["next"] and "قدرة المحرك" not in r.extra["next"]
 
 
 # ---------------------------------------------------------------- valves and like-for-like on the pump bank

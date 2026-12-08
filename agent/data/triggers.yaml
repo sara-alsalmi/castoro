@@ -6,6 +6,13 @@
 #
 # STATUS: thresholds to be reviewed with a process engineer before use on a real plant.
 
+scope:
+  # core: only the core screening runs (line velocity and pressure drop, pump operating point, pump
+  # deadhead when a valve closes, equipment identification). Every other check that would have been
+  # considered is listed in the report as "not covered by this screening" (future work), never as PASS.
+  # full: every check in agent/core/checks.py.
+  mode: core
+
 pump_operating_point:
   # Run the pump operating-point check after a line resize when the line friction loss at the design
   # flow rises by more than this share of the old loss (new loss > old loss * (1 + pct/100)) ...

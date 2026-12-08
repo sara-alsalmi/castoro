@@ -176,3 +176,31 @@ export async function normalizeSpoken(sheetId: string, text: string): Promise<Vo
   } catch { /* server down: keep the text as heard */ }
   return { raw: text, text, unknown: [] };
 }
+
+/** Plant data form: the values the core checks need, filled once per sheet (stored by the agent). */
+export interface PlantField {
+  field_id: string; item_tag: string; field: string; label: string; unit: string;
+  input_type: "number" | "choice" | "text"; choices: string[] | null; format: string | null;
+  range: { min: number | null; max: number | null } | null;
+  stored: { value: string | number; unit: string | null; by: string | null; at: string } | null;
+}
+export interface PlantForm { plant: string; fields: PlantField[]; filled: number; total: number; saved?: number; errors?: Record<string, string> }
+
+export async function plantForm(sheetId: string, lang: AgentLang): Promise<PlantForm | null> {
+  try {
+    const r = await fetch(`${API}/plant?sheet_id=${encodeURIComponent(sheetId)}&lang=${lang}`, { cache: "no-store" });
+    return r.ok ? ((await r.json()) as PlantForm) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function savePlant(sheetId: string, answers: Record<string, string>, lang: AgentLang): Promise<PlantForm | null> {
+  try {
+    const r = await fetch(`${API}/plant`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sheet_id: sheetId, lang, answers }) });
+    return r.ok ? ((await r.json()) as PlantForm) : null;
+  } catch {
+    return null;
+  }
+}

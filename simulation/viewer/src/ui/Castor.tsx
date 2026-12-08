@@ -3,6 +3,7 @@ import { useApp } from "../store";
 import { agentGraph, agentHealth, agentReport, agentSuggestions, askAgent, type AgentContext, type AgentHealth, type AskRow, type LowConfidence, type ReplyExtra, type VoiceText } from "../agent/agent";
 import { POSES, POSE_FOR_STATE, type AgentState, type Pose } from "../agent/poses";
 import { CastorButton } from "./CastorButton";
+import { PlantForm } from "./PlantForm";
 import { AgentText, Bidi, CardForm, fmt, ReportView, HAS_ARABIC, STR, type Card, type FieldLabels, type Lang } from "./CastorMessage";
 import { useVoice } from "./useVoice";
 import type { Graph } from "../data/types";
@@ -316,6 +317,7 @@ export function Castor() {
   };
 
   const [report, setReport] = useState<{ cr: string; text: string; lang: Lang } | null>(null);
+  const [plantOpen, setPlantOpen] = useState(false);
   const openReport = async (crId: string, l: Lang) => {
     const text = await agentReport(crId);
     setReport({ cr: crId, text: text ?? STR[l].reportMissing, lang: HAS_ARABIC.test(text ?? "") ? "ar" : "en" });
@@ -372,11 +374,13 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
             <b>{rtl ? "كاستور" : "Castor"}</b>
             <small><Bidi text={status} rtl={rtl} /></small>
           </div>
+          {sheetId && health && <button className="chip xs plant-btn" onClick={() => setPlantOpen(true)} title={t.plantBtnTitle}>{t.plantBtn}</button>}
           <button className="icon-btn sm" onClick={() => setOpen(false)} title={t.close} aria-label={t.close}>
             <svg className="ic" width={14} height={14} viewBox="0 0 24 24" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </header>
 
+        {plantOpen && sheetId && <PlantForm sheetId={sheetId} lang={lang} onClose={() => setPlantOpen(false)} />}
         {report && (
           <div className="castor-report" role="dialog" aria-label={fmt(t.reportTitle, { cr: report.cr })}>
             <header>

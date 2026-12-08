@@ -95,6 +95,8 @@ S = {
         "checks": "Checks", "th_checks": "| id | check | item | result | reason |",
         "not_run_h": "### Checks not run",
         "not_run_note": "A deep check runs only when its trigger fires. NOT RUN is not a pass; it does not block approval.",
+        "outside_h": "### Not covered by this screening",
+        "outside_note": "Castor runs the core screening only. These checks apply to this change and are left to a process engineer (future work in Castor):",
         "none": "None.", "values_h": "### Stored and reference values used",
         "sources_h": "### Sources of the numbers used", "no_inputs": "no numeric inputs",
         "criterion": "Criterion", "assumed": "Assumptions and simplifications",
@@ -124,6 +126,8 @@ S = {
         "checks": "الفحوص", "th_checks": "| الرقم | الفحص | العنصر | النتيجة | السبب |",
         "not_run_h": "### فحوص لم تُشغَّل",
         "not_run_note": "الفحص المعمّق يُشغَّل فقط عند تحقق شرطه. «لم يُشغَّل» لا يعني مقبول، ولا يمنع الاعتماد.",
+        "outside_h": "### خارج نطاق هذا الفحص",
+        "outside_note": "كاستور يشغّل الفحص الأساسي فقط. هذه الفحوص تخص هذا التغيير ويراجعها مهندس عمليات (عمل مستقبلي في كاستور):",
         "none": "لا يوجد.", "values_h": "### القيم المخزنة والمرجعية المستخدمة",
         "sources_h": "### مصادر الأرقام المستخدمة", "no_inputs": "لا مدخلات رقمية",
         "criterion": "المعيار", "assumed": "الافتراضات والتبسيطات",
@@ -337,6 +341,11 @@ def build_report(d: dict) -> str:
     else:
         L.append(s["none"])
     L.append("")
+    if d.get("outside"):
+        L += [s["outside_h"], "", s["outside_note"], ""]
+        for r in d["outside"]:
+            L.append(f"- {_md(nm(r['name']))} ({_md(it_(r['item']))})")
+        L.append("")
     if d.get("values_used"):
         L += [s["values_h"], ""]
         for x in d["values_used"]:

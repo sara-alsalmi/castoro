@@ -20,6 +20,9 @@ simulation/data/graphs/<sheet_id>.json; all sheets share the output folder (CR n
                           Also "details" (long part, collapsed in the panel), "stage" (quick | deep), "low_confidence"
                           (items of the area still to review), "values_used" (S1.. stored / reference values),
                           "demo_available" (sheet has illustrative demo data).
+  GET  /api/agent/plant?sheet_id=...&lang=..  -> {"plant", "fields", "filled", "total"}: plant data form (the values
+                          the core checks need, once per sheet; each field has "stored" or null)
+  POST /api/agent/plant   {"sheet_id", "lang", "answers": {field_id: text}} -> the form plus "saved", "errors"
   POST /api/agent/reset   {"sheet_id": "open100_7"} -> forget the chat for that sheet (logs stay on disk)
   GET  /api/agent/graph?sheet_id=...  -> {"graph", "version", "thresholds"}: the graph the agent works on (latest
                           non-demo version under outputs/agent/graphs, review fixes included; else the original)
@@ -208,6 +211,21 @@ class AgentService:
             g, version = self.session(sheet_id).latest_graph()
         return {"graph": g, "version": version, "thresholds": thresholds()}
 
+    def plant_form(self, sheet_id: str, lang: str) -> dict[str, Any]:
+        """Plant data form of the sheet: fields the core checks need, with the stored value of each."""
+        from .core import plantform
+
+        with self.lock:
+            o = self.session(sheet_id)
+            return plantform.form(o.base_gi, o.plant, lang)
+
+    def plant_save(self, sheet_id: str, answers: dict[str, Any], lang: str) -> dict[str, Any]:
+        from .core import plantform
+
+        with self.lock:
+            o = self.session(sheet_id)
+            return plantform.save(o.base_gi, o.plant, answers, lang)
+
     def compare(self, sheet_id: str, cr_id: str) -> Optional[dict[str, Any]]:
         """The graph before and after one change request (the Before / After switch of the twin)."""
         with self.lock:
@@ -329,6 +347,13 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                     self._send(HTTPStatus.NOT_FOUND, {"error": "no such change request"})
                 else:
                     self._send(HTTPStatus.OK, body)
+            elif route == "/api/agent/plant":
+                q = parse_qs(query)
+                sheet, lang = q.get("sheet_id", [""])[0], q.get("lang", ["en"])[0]
+                if service.graph_path(sheet) is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                else:
+                    self._send(HTTPStatus.OK, service.plant_form(sheet, lang if lang in LANGS else "en"))
             elif route == "/api/agent/graph":
                 sheet = parse_qs(query).get("sheet_id", [""])[0]
                 if service.graph_path(sheet) is None:
@@ -343,7 +368,8 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
             if route == "/api/agent/transcribe":
                 self._transcribe(parse_qs(query))
                 return
-            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize"):
+            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize",
+                             "/api/agent/plant"):
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
                 return
             body = self._body()
@@ -360,6 +386,14 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                     self._send(HTTPStatus.BAD_REQUEST, {"error": "text must be a string"})
                 else:
                     self._send(HTTPStatus.OK, service.normalize(sheet, text))
+                return
+            if route == "/api/agent/plant":
+                answers = body.get("answers")
+                lang = body.get("lang")
+                if not isinstance(answers, dict) or len(answers) > 500 or                         not all(isinstance(v, (str, int, float)) and len(str(v)) <= 500 for v in answers.values()):
+                    self._send(HTTPStatus.BAD_REQUEST, {"error": "answers must be an object of short values"})
+                else:
+                    self._send(HTTPStatus.OK, service.plant_save(sheet, answers, lang if lang in LANGS else "en"))
                 return
             if route == "/api/agent/reset":
                 service.reset(sheet)

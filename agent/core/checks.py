@@ -10,6 +10,9 @@ Quick check (every change, minimum data):
 Deep checks run only when their deterministic trigger (agent/core/triggers.py, thresholds in
 agent/data/triggers.yaml) fires; otherwise they appear as NOT RUN with the reason, never PASS.
 
+Scope (triggers.yaml scope.mode): 'core' (default) keeps only CORE_DEEP and drops the thermal relief question;
+every other deep check that applies is kept as a hidden 'future' row and listed in the report as not covered.
+
 Every check declares the fields it needs (Need). A value is used only if its source is not
 'assumption'/'unknown'. Values come from, in order: this CR's answers (sandbox), the plant data store,
 cited reference tables (water properties, pipe sizes, roughness, API RP 14E limit). Anything else is
@@ -617,7 +620,8 @@ def plan_quick(ctx: Ctx, ids: _Ids) -> list[Spec]:
         out = [spec_answer_only(ctx, "Q", node(p), "min_flow_protection",
                                 f"{ctx.gi.label(p)} loses every discharge path")
                for p in trg.blocked_pumps(ctx)]
-        out.append(spec_answer_only(ctx, "Q", node(v), "can_be_blocked_in", "blocked-in section"))
+        if not core_only():                    # thermal relief is outside the core screening
+            out.append(spec_answer_only(ctx, "Q", node(v), "can_be_blocked_in", "blocked-in section"))
         return out
     return []
 
@@ -810,11 +814,29 @@ def not_run(cid: str, d: Deep, reason: str) -> dict:
             "limit": "", "notes": [], "tier": "deep", "trigger": reason, "show": True, "nodes": [], "edges": []}
 
 
+IDENTIFY = "Equipment identification (type unknown on the drawing)"
+DEADHEAD = "Pump minimum flow / deadhead"
+RUN_OUT = "Pump flow after opening (run-out)"
+CORE_DEEP = {OP_POINT, DEADHEAD, IDENTIFY, RUN_OUT}       # deep checks of the core screening
+OUTSIDE = "not covered by this screening (future work); review by a process engineer"
+
+
+def core_only() -> bool:
+    """Core screening only (agent/data/triggers.yaml scope.mode), the default."""
+    return (trg.config().get("scope") or {}).get("mode", "core") == "core"
+
+
+def outside(d: Deep) -> dict:
+    """A check outside the core screening: kept for the report, never shown as a result row."""
+    return {**not_run("-", d, OUTSIDE), "show": False, "scope": "future"}
+
+
 def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
     """Run the quick check; if its data is complete, evaluate the deep triggers in order.
 
     Returns (results, needs, stage) with stage 'quick' (quick data missing; deep not evaluated yet) or 'deep'."""
     ids = _Ids()
+    core = core_only()
     quick = plan_quick(ctx, ids)
     results = [run_spec(s, ctx) for s in quick]
     needs = collect_needs(quick, ctx)
@@ -824,6 +846,9 @@ def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
     early: list[Spec] = []                    # not run yet, but certain to run once the check before it has its data
     waiting: set[str] = set()                 # deep checks that ran and still miss data
     for d in plan_deep(ctx, ids):
+        if core and d.name not in CORE_DEEP:
+            results.append(outside(d))
+            continue
         ok, why = d.trigger(ctx)
         cid = ids.wid() if d.what_if else ids.cid()
         if not ok:
