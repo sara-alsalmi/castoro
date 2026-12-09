@@ -948,3 +948,57 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 [dir="rtl"] .dgone-toggle .ic { transform: scaleX(-1); }
 .vision-saved { font-size: 12.5px; padding: 7px 10px; border-radius: 7px; background: var(--amber-soft); }
 @media (max-width: 760px) { .drawings .btn-ghost span { display: none; } .drawings-menu { position: fixed; top: 52px; inset-inline: 12px; width: auto; } }
+
+/* ===================================================================== phones and small tablets
+   Panels become bottom sheets over the 3D view; the view keeps the top of the screen. */
+@media (max-width: 640px) {
+  .app { height: 100dvh; }
+  .top { padding-top: env(safe-area-inset-top); }
+  .status { padding-bottom: env(safe-area-inset-bottom); }
+  .status .st-cell:not(:first-child):not(.sel) { display: none; }
+  .status { overflow: hidden; }
+
+  .props, .castor-panel, .tree, .review-card {
+    top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100% !important; --castor-w: 100%;
+    border-radius: 16px 16px 0 0; border-width: 1px 0 0 0;
+    transform: translateY(105%);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, .22);
+  }
+  .props, .castor-panel, .tree { height: 70dvh; max-height: 70dvh; }
+  .review-card { max-height: 62dvh; }
+  .props.open, .castor-panel.open, .tree.open, .review-card.open { transform: none; }
+  .props::before, .castor-panel::before, .tree::before, .review-card::before {
+    content: ""; display: block; width: 38px; height: 4px; margin: 8px auto 2px; border-radius: 4px; background: var(--line-2); flex: none;
+  }
+
+  /* one sheet at a time: the drawing inset, Súndoq and the review bar step aside */
+  .minimap { width: 128px; left: 10px; bottom: 10px; }
+  .minimap .mm-head, .minimap header { font-size: 10px; }
+  .stage:has(.props.open) .minimap, .stage:has(.castor-panel.open) .minimap, .stage:has(.tree.open) .minimap,
+  .stage:has(.review-card.open) .minimap { opacity: 0; pointer-events: none; }
+  .castor-btn { width: 70px; height: 70px; right: 8px; bottom: 8px; }
+  .castor-btn.beside-props, .castor-btn.beside-chat { transform: none; opacity: 0; pointer-events: none; }
+  .review-bar { top: auto; bottom: 120px; height: 36px; font-size: 12.5px; max-width: calc(100% - 24px); }
+  .stage:has(.props.open) .review-bar, .stage:has(.castor-panel.open) .review-bar, .stage:has(.tree.open) .review-bar { display: none; }
+  .tree-tab { top: 10px; left: 10px; }
+
+  /* touch: bigger targets, no zoom-on-focus in the chat (iOS zooms inputs under 16 px) */
+  .top-actions .icon-btn { width: 32px; height: 32px; }
+  .castor-panel textarea, .castor-input textarea, .castor-mirror, .review-card input, .review-card select { font-size: 16px !important; }
+  .castor-panel .chip, .review-card button { min-height: 34px; }
+}
+@media (max-width: 420px) {
+  .top-actions [aria-label="Labels"], .top-actions .vsep { display: none; }
+  .brand-logo { height: 20px; }
+}
+@media (max-width: 640px) {
+  /* the 3D view fits the space above an open sheet, so the selected part stays in sight */
+  .stage:has(.props.open, .castor-panel.open, .tree.open, .review-card.open) > div:has(> div > canvas),
+  .stage:has(.props.open, .castor-panel.open, .tree.open, .review-card.open) > .label-layer { height: calc(100% - 70dvh + 16px) !important; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* tablets: one side panel at a time, the part panel wins over the model tree */
+  .stage:has(.props.open, .castor-panel.open) .tree { transform: translateX(-110%); opacity: 0; pointer-events: none; }
+  .minimap { width: 180px; }
+}
