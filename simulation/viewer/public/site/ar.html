@@ -563,15 +563,15 @@ html[dir="rtl"] .aseg{left:auto;right:16px}
 /* buttons: hand cursor, no text selection, the arrow slides forward on hover */
 a,button,summary,.btn,.tg,label[for]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 img,svg{-webkit-user-drag:none}
-/* Get started: the arrow is hidden, then slides in on hover and keeps nudging forward */
-.btn-go{gap:0}
-.btn-go svg{width:0;height:18px;flex:none;opacity:0;margin-inline-start:0;transform:translateX(-8px);transition:width .3s cubic-bezier(.2,.8,.2,1),margin .3s cubic-bezier(.2,.8,.2,1),opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
-.btn-go:hover svg,.btn-go:focus-visible svg{width:18px;margin-inline-start:10px;opacity:1;transform:none;animation:go-nudge 1.1s ease-in-out .35s infinite}
-[dir="rtl"] .btn-go svg{transform:translateX(8px)}
-[dir="rtl"] .btn-go:hover svg,[dir="rtl"] .btn-go:focus-visible svg{transform:none;animation-name:go-nudge-rtl}
-@keyframes go-nudge{50%{transform:translateX(4px)}}
-@keyframes go-nudge-rtl{50%{transform:translateX(-4px)}}
-@media (prefers-reduced-motion:reduce){.btn-go:hover svg{animation:none}}
+/* Start Building: on hover the arrow flies out ahead, comes back in and keeps nudging forward */
+.btn-go svg{width:18px;height:18px;flex:none}
+.btn-go:hover svg,.btn-go:focus-visible svg{animation:go-fly .55s cubic-bezier(.2,.8,.2,1),go-nudge 1.1s ease-in-out .55s infinite}
+[dir="rtl"] .btn-go:hover svg,[dir="rtl"] .btn-go:focus-visible svg{animation-name:go-fly-rtl,go-nudge-rtl}
+@keyframes go-fly{45%{transform:translateX(14px);opacity:0}46%{transform:translateX(-12px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes go-fly-rtl{45%{transform:translateX(-14px);opacity:0}46%{transform:translateX(12px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes go-nudge{50%{transform:translateX(5px)}}
+@keyframes go-nudge-rtl{50%{transform:translateX(-5px)}}
+@media (prefers-reduced-motion:reduce){.btn-go:hover svg,.btn-go:focus-visible svg{animation:none}}
 /* Why Castoro: read, not copied: no text cursor, no selection */
 #why{cursor:default;-webkit-user-select:none;user-select:none}
 .btn:active{transform:translateY(0) scale(.98)}
@@ -606,8 +606,8 @@ img,svg{-webkit-user-drag:none}
       <h1>حوّل مخطط P&amp;ID إلى مصنع ثلاثي الأبعاد.</h1>
       <p class="lede">ارفع المخطط، ويبني Castoro مصنعك بالأبعاد الثلاثية. وقبل تنفيذ أي تعديل، يراجعه سُندُق بالحسابات الهندسية.</p>
       <div class="ctas">
-        <a class="btn btn-p btn-go" href="signup-ar.html">ابدأ الآن <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-        <a class="btn btn-o" href="/app">ابدأ البناء <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+        <a class="btn btn-p" href="signup-ar.html">ابدأ الآن</a>
+        <a class="btn btn-o btn-go" href="/app">ابدأ البناء <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
       </div>
       <div class="facts">
         <div><b>من المخطط إلى توأم 3D</b>رسمة واحدة تصبح مصنعاً تتجول فيه</div>
