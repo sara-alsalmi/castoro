@@ -110,6 +110,10 @@
         "$ref": "#/$defs/edge"
       }
     },
+    "recognition": {
+      "description": "Only in predicted graphs: how the graph was read from the image (models, timings, counts, what the confidence values mean). Optional; added without a version bump because it only widens the format.",
+      "type": "object"
+    },
     "repairs": {
       "description": "Fixes applied to the input graph (snapped taps, dropped leaders, split crossings). Lets you audit what the converter changed.",
       "type": "array",

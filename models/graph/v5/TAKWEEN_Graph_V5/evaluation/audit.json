@@ -1,0 +1,59 @@
+{
+  "n_drawings": 12,
+  "development_data_note": "OPEN100 is development/training data, not an unseen end-to-end test set.",
+  "schema_top_keys_example": [
+    "nodes",
+    "edges",
+    "text",
+    "conversion"
+  ],
+  "schema_node_keys_example": [
+    "class",
+    "confidence",
+    "h",
+    "id",
+    "properties",
+    "source",
+    "w",
+    "x",
+    "y"
+  ],
+  "unmapped_graph_classes": [],
+  "unmapped_reference_classes": [],
+  "candidate_recall_pooled": 0.8202479338842975,
+  "equipment_f1_upper_bound_from_candidates": 0.9012485811577752,
+  "v4_metrics_reproduced_pooled": {
+    "equipment_link": {
+      "tp": 352,
+      "fp": 203,
+      "fn": 132,
+      "precision": 0.6342342342342342,
+      "recall": 0.7272727272727273,
+      "f1": 0.6775745909528393
+    },
+    "reachability": {
+      "tp": 1296,
+      "fp": 444,
+      "fn": 330,
+      "precision": 0.7448275862068966,
+      "recall": 0.7970479704797048,
+      "f1": 0.770053475935829
+    },
+    "isolated_equipment": 226,
+    "n_links": 555,
+    "self_loops": 0
+  },
+  "v4_node_metrics_pooled": {
+    "tp": 3799,
+    "fp": 385,
+    "fn": 782,
+    "precision": 0.9079827915869981,
+    "recall": 0.8292949137742851,
+    "f1": 0.8668568168853393
+  },
+  "coordinate_node_match_rate_pooled": 0.9154081207328043,
+  "duplicate_ids_renamed_total": 0,
+  "self_loops_v4_total": 0,
+  "v4_isolated_equipment": 226,
+  "note_candidate_bottleneck": "Candidate recall is not the bottleneck at the 0.70 level."
+}

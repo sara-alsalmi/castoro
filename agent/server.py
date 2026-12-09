@@ -108,7 +108,10 @@ class AgentService:
         self.engineer = engineer
         self.lock = threading.Lock()
         self.sessions: dict[str, Orchestrator] = {}
-        self.uploads = UploadStore(self.out_dir, sheet_index=sheet_index, versions_dir=self.out_dir / "graphs")
+        from .store.recognition import make_runner
+
+        self.uploads = UploadStore(self.out_dir, sheet_index=sheet_index, versions_dir=self.out_dir / "graphs",
+                                   run_models=make_runner(self.out_dir / "recognition"), background=True)
         self.llm = None
         from .speech.service import make_transcriber
 
@@ -147,6 +150,8 @@ class AgentService:
     def graph_path(self, sheet_id: str) -> Optional[Path]:
         if not SHEET_ID.match(sheet_id or ""):
             return None
+        if sheet_id.startswith("up_"):              # a drawing recognised from an upload
+            return self.uploads.graph_file(sheet_id)
         folder = self.fixtures_dir if sheet_id.startswith("fixture_") else self.graphs_dir
         p = folder / f"{sheet_id}.json"
         return p if p.is_file() else None

@@ -3,6 +3,8 @@
 Status flow on upload:
   processing -> ready   (the drawing is a known sheet, matched by SHA-256, or the models produced a graph)
              -> failed  (models not connected / model error; "retry" runs recognition again)
+With background=True (the server) recognition runs on a worker thread: the upload answers "processing" at once and
+the viewer polls. A recognised drawing gets sheet_id = its upload id; its graph is files/graphs/<id>.json.
 Delete only sets deleted_at (restore clears it); the file stays on disk.
 """
 from __future__ import annotations
@@ -147,7 +149,7 @@ class UploadStore:
     """SQLite at <root>/castoro.db, files under <root>/files. One lock: writes are serialised."""
 
     def __init__(self, root: Path, sheet_index: Optional[Path] = None, versions_dir: Optional[Path] = None,
-                 run_models: ModelRunner = no_models):
+                 run_models: ModelRunner = no_models, background: bool = False):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.db_path = self.root / "castoro.db"
@@ -155,9 +157,13 @@ class UploadStore:
         self.sheet_index = Path(sheet_index) if sheet_index else None
         self.versions_dir = Path(versions_dir) if versions_dir else None
         self.run_models = run_models
+        self.background = background
         self.lock = threading.Lock()
         with self._db() as db:
             db.executescript(SCHEMA)
+            if background:  # a run cut off by a server restart will never finish: let the user retry it
+                db.execute("UPDATE uploads SET status = 'failed', error = 'model_error', updated_at = ?"
+                           " WHERE status = 'processing'", (now(),))
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -268,27 +274,53 @@ class UploadStore:
         with self._db() as db:
             r = self._row(db, session, uid)
         sheet = self.known_sheet(r["sha256"])
-        status, error, graph_key = "ready", None, None
+        if sheet is None and self.background:
+            threading.Thread(target=self._recognise, args=(session, uid, r["file_key"]), daemon=True,
+                             name=f"recognise-{uid}").start()
+            return self.get(session, uid)
         if sheet is None:
-            started = now()
+            return self._recognise(session, uid, r["file_key"])
+        return self._finish(session, uid, "ready", None, sheet)
+
+    def _recognise(self, session: str, uid: str, file_key: str) -> dict[str, Any]:
+        started = now()
+        status, error, graph_key, sheet = "ready", None, None, None
+        try:
+            graph = self.run_models(self.files.path(file_key))
+            graph_key = f"graphs/{uid}.json"
+            self.files.put(graph_key, json.dumps(graph, ensure_ascii=False).encode("utf-8"))
+            run_status, sheet = "ok", uid
+        except ModelsNotConnected:
+            status, error, run_status = "failed", "models_not_connected", "not_connected"
+        except Exception:  # a model failure must not take the server down
+            log.exception("recognition failed for %s", uid)
+            status, error, run_status = "failed", "model_error", "error"
+        with self.lock, self._db() as db:
+            db.execute("INSERT INTO model_runs (upload_id, started_at, finished_at, status, error, graph_key)"
+                       " VALUES (?, ?, ?, ?, ?, ?)", (uid, started, now(), run_status, error, graph_key))
+        done = self._finish(session, uid, status, error, sheet)
+        add_text = getattr(self.run_models, "add_text", None)
+        if graph_key and add_text:
+            # second stage: the twin is already open; the text (tags, sizes) is read now and the graph replaced
             try:
-                graph = self.run_models(self.files.path(r["file_key"]))
-                graph_key = f"graphs/{uid}.json"
-                self.files.put(graph_key, json.dumps(graph, ensure_ascii=False).encode("utf-8"))
-                run_status = "ok"
-            except ModelsNotConnected:
-                status, error, run_status = "failed", "models_not_connected", "not_connected"
-            except Exception:  # a model failure must not take the server down
-                log.exception("recognition failed for %s", uid)
-                status, error, run_status = "failed", "model_error", "error"
-            with self.lock, self._db() as db:
-                db.execute("INSERT INTO model_runs (upload_id, started_at, finished_at, status, error, graph_key)"
-                           " VALUES (?, ?, ?, ?, ?, ?)", (uid, started, now(), run_status, error, graph_key))
+                self.files.put(graph_key, json.dumps(add_text(self.files.path(file_key)), ensure_ascii=False).encode("utf-8"))
+            except Exception:  # the graph without text stays usable
+                log.exception("text reading failed for %s", uid)
+        return done
+
+    def _finish(self, session: str, uid: str, status: str, error: Optional[str], sheet: Optional[str]) -> dict[str, Any]:
         with self.lock, self._db() as db:
             db.execute("UPDATE uploads SET status = ?, error = ?, sheet_id = ?, updated_at = ? WHERE id = ?",
                        (status, error, sheet, now(), uid))
             self._event(db, session, "processed", uid, {"status": status, "sheet_id": sheet, "error": error})
             return self._public(self._row(db, session, uid))
+
+    def graph_file(self, upload_id: str) -> Optional[Path]:
+        """The recognised graph of an upload (any session: the upload id is the secret), or None."""
+        if not UPLOAD_ID.match(upload_id or ""):
+            return None
+        p = self.files.path(f"graphs/{upload_id}.json")
+        return p if p.is_file() else None
 
     def rename(self, session: str, upload_id: str, name: str) -> dict[str, Any]:
         name = clean_name(name)
@@ -320,7 +352,7 @@ class UploadStore:
             r = self._row(db, session, upload_id)
             if r["deleted_at"] is not None:
                 raise UploadError("restore it first")
-            if r["status"] == "ready":
+            if r["status"] in ("ready", "processing"):
                 return self._public(r)
             db.execute("UPDATE uploads SET status = 'processing', error = NULL, updated_at = ? WHERE id = ?",
                        (now(), upload_id))

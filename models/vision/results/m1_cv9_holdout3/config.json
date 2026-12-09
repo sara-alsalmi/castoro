@@ -1,0 +1,83 @@
+{
+ "mode": "full",
+ "leakage_reviewed": false,
+ "seed": 42,
+ "train_subsets": [
+  "PID2Graph Synthetic",
+  "Dataset PID"
+ ],
+ "test_subset": "PID2Graph OPEN100",
+ "val_frac": 0.1,
+ "max_tiles_per_diagram": 25,
+ "unet_v3_folds": [
+  [
+   "4",
+   "7",
+   "9"
+  ],
+  [
+   "0",
+   "5",
+   "6"
+  ],
+  [
+   "1",
+   "2",
+   "11"
+  ],
+  [
+   "3",
+   "8",
+   "10"
+  ]
+ ],
+ "holdout_rule": "42:holdout_fold",
+ "expected_holdout": [
+  "3",
+  "8",
+  "10"
+ ],
+ "ft_epochs": 10,
+ "imgs_per_epoch": 2400,
+ "real_share": 0.5,
+ "hard_boost": 2.0,
+ "hard_ap50_below": 0.5,
+ "imgsz": 1024,
+ "batch": 8,
+ "workers": 4,
+ "optimizer": "AdamW",
+ "lr0": 0.0002,
+ "lrf": 0.01,
+ "cos_lr": true,
+ "warmup_epochs": 0.5,
+ "warmup_bias_lr": 0.0,
+ "weight_decay": 0.0005,
+ "aug": {
+  "fliplr": 0.5,
+  "flipud": 0.5,
+  "hsv_h": 0.0,
+  "hsv_s": 0.0,
+  "hsv_v": 0.2,
+  "mosaic": 1.0,
+  "close_mosaic": 0
+ },
+ "synth_val_tiles": 200,
+ "pred_conf": 0.001,
+ "nms_iou": 0.7,
+ "max_det": 300,
+ "score_thr": 0.25,
+ "cm_conf": 0.25,
+ "cm_iou": 0.5,
+ "dhash_max_dist": 3,
+ "min_ink": 0.002,
+ "leak2_stop_on_ambiguous": false,
+ "leak2_size": 512,
+ "leak2_tol_px": 2,
+ "leak2_dup_f1": 0.9,
+ "leak2_ambiguous_f1": 0.6,
+ "leak2_min_ink": 0.002,
+ "leak2_review_max": 200,
+ "sec_per_iter": 0.65,
+ "baseline_weights": "/kaggle/input/notebooks/fatimsss1111/notebook817e81b456/pid_yolo26m_pid2graph_best.pt",
+ "ultralytics": "8.4.227"
+}

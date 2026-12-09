@@ -1,0 +1,16 @@
+# recognition/.venv (Python 3.11, CPU). Versions as installed and tested here.
+# torch/torchvision CPU wheels: --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.230
+segmentation-models-pytorch==0.6.0
+timm==1.0.32
+opencv-python-headless==5.1.0.95
+scikit-image==0.26.0
+networkx==3.6.1
+scipy==1.17.1
+numpy==2.3.5
+pillow==13.0.0
+pyyaml==6.0.2
+paddlepaddle==3.3.1
+paddleocr==3.7.0

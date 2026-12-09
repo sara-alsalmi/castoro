@@ -598,7 +598,23 @@ def convert(graphml: Path, assumptions: dict, tags: dict | None = None,
     g = load_graphml(graphml)
     png = graphml.with_suffix(".png")
     img = np.array(Image.open(png).convert("L")) if png.exists() else None
+    rel_img = str(png.relative_to(repo_root)).replace("\\", "/") if repo_root and img is not None else (str(png) if img is not None else None)
+    return convert_graph(g, img, assumptions, tags, section, sheet_id or graphml.stem, rel_img)
 
+
+def prepare_graph(g: nx.Graph) -> nx.Graph:
+    """A graph built in memory (e.g. traced from model outputs): same node attributes as load_graphml."""
+    g.remove_nodes_from([n for n, d in g.nodes(data=True) if d["label"] == "background"])
+    for _, d in g.nodes(data=True):
+        d["cx"] = (d["xmin"] + d["xmax"]) / 2
+        d["cy"] = (d["ymin"] + d["ymax"]) / 2
+    return g
+
+
+def convert_graph(g: nx.Graph, img: np.ndarray | None, assumptions: dict, tags: dict | None = None,
+                  section: list[float] | None = None, sheet_id: str = "sheet",
+                  rel_img: str | None = None) -> tuple[dict, dict]:
+    """Steps 2-8 on a loaded graph (PID2Graph labels, bbox per node). Return (graph_json, stats)."""
     fix_log = apply_reference_fixes(g, (tags or {}).get("reference_fixes", {}))
     fix_log += merge_vessel_nozzles(g)
     dropped = drop_orphan_chains(g)
@@ -626,11 +642,10 @@ def convert(graphml: Path, assumptions: dict, tags: dict | None = None,
     if tags:
         apply_tags(nodes, edges, tags)
 
-    rel_img = str(png.relative_to(repo_root)).replace("\\", "/") if repo_root and img is not None else (str(png) if img is not None else None)
     graph = {
         "schema_version": "1.0",
         "source": "reference",
-        "sheet": {"id": sheet_id or graphml.stem, "image": rel_img,
+        "sheet": {"id": sheet_id, "image": rel_img,
                   "width_px": int(img.shape[1]) if img is not None else None,
                   "height_px": int(img.shape[0]) if img is not None else None,
                   "section_px": section},

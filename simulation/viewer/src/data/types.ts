@@ -58,6 +58,7 @@ export interface Graph {
   nodes: GNode[];
   edges: GEdge[];
   repairs: unknown[];
+  recognition?: { text?: unknown; [k: string]: unknown };   // predicted graphs only (recognition/)
 }
 
 export interface AssetPort {

@@ -12,8 +12,8 @@ import { buildTwin, type BuiltTwin } from "./three/buildTwin";
 import { LabelLayer } from "./three/labels";
 import { Castor } from "./ui/Castor";
 import { ReviewBar, ReviewPanel } from "./ui/ReviewPanel";
-import { agentHealth } from "./agent/agent";
-import { sendUpload, uploadsChanged, type Upload } from "./agent/uploads";
+import { agentGraph, agentHealth } from "./agent/agent";
+import { getUpload, sendUpload, uploadsChanged, type Upload } from "./agent/uploads";
 import { MyDrawings } from "./ui/MyDrawings";
 import { swapOut } from "./three/swap";
 import type { Graph } from "./data/types";
@@ -103,17 +103,53 @@ export function App() {
     }
   }, []);
 
-  /** An upload from the history: a known sheet opens its twin; anything else waits for the models. */
+  const [pending, setPending] = useState<Upload | null>(null);
+  const [failed, setFailed] = useState<Upload | null>(null);
+  /** An upload from the history: a known sheet opens its twin, a recognised drawing opens its predicted graph,
+   *  one still being read shows progress (and is checked again until the models finish). */
   const openUpload = useCallback((u: Upload) => {
     setUpload(u.id);
     if (u.status === "ready" && u.sheet_id) {
-      void load({ kind: "sheet", id: u.sheet_id });
+      void load(u.sheet_id === u.id ? { kind: "recognised", upload: u } : { kind: "sheet", id: u.sheet_id });
       return;
     }
     ++loadSeq.current;
     setTwin(null);
     useApp.getState().set({ status: "vision", graph: null, sheetId: null, uploadName: u.name, message: u.sha256, selected: null, reviewOpen: false });
+    setPending(u.status === "processing" ? u : null);
+    setFailed(u.status === "failed" ? u : null);
   }, [load]);
+
+  // a drawing being read by the models: ask the server every few seconds, open it when it is ready
+  useEffect(() => {
+    if (!pending) return;
+    const t = window.setInterval(async () => {
+      try {
+        const u = await getUpload(pending.id);
+        if (u.status === "processing") return;
+        setPending(null);
+        uploadsChanged();
+        if (upload === u.id) openUpload(u);
+      } catch { /* server busy or restarting: try again next tick */ }
+    }, 5000);
+    return () => window.clearInterval(t);
+  }, [pending, upload, openUpload]);
+
+  // a recognised drawing opens before its text is read (tags, sizes): check every 10 s and reload it with the text
+  const textPending = !!s.graph?.recognition && !s.graph.recognition.text && !!upload && s.sheetId === upload;
+  useEffect(() => {
+    if (!textPending || !upload) return;
+    const t = window.setInterval(async () => {
+      try {
+        const g = (await agentGraph(upload)) as Graph | null;
+        if (!g?.recognition?.text) return;
+        window.clearInterval(t);
+        const u = await getUpload(upload);
+        if (useApp.getState().sheetId === upload) void load({ kind: "recognised", upload: u });
+      } catch { /* try again next tick */ }
+    }, 10000);
+    return () => window.clearInterval(t);
+  }, [textPending, upload, load]);
 
   /** New file: stored on the agent server (history); if the server is down, the old in-browser match is used. */
   const onFile = useCallback(async (file: File) => {
@@ -170,7 +206,10 @@ export function App() {
     if (params.get("labels") === "1") useApp.getState().set({ labels: true });
     if (params.get("tree") === "1") useApp.getState().set({ treeOpen: true });
     const fx = import.meta.env.DEV ? FIXTURES[params.get("fixture") ?? ""] : undefined;
-    load(fx ? { kind: "agent", ...fx } : { kind: "sheet", id: params.get("sheet") ?? "open100_7_pumps" }).then(() => {
+    // the site starts empty: an engineer uploads a drawing; OPEN100 sheets stay in the picker as a backup
+    const start = params.get("sheet");
+    if (!fx && !start) return;
+    load(fx ? { kind: "agent", ...fx } : { kind: "sheet", id: start! }).then(() => {
       const st = useApp.getState();
       params.get("closed")?.split(",").forEach((id) => st.toggleValve(id));
       const sel = params.get("sel");
@@ -248,7 +287,7 @@ export function App() {
             <IconButton icon="info" label="Sheet info" on={s.infoOpen} onClick={() => s.set({ infoOpen: !s.infoOpen })} />
             {s.infoOpen && s.graph && (
               <div className="popover info-pop">
-                <div className="pop-h"><b>{entry?.drawing?.sheet_id ?? s.sheetId}</b><small>PID2Graph OPEN100 · CC BY-SA 4.0 · reference graph</small></div>
+                <div className="pop-h"><b>{entry?.drawing?.sheet_id ?? s.sheetId}</b><small>{s.graph.recognition ? "Read by the models (YOLO, U-Net, OCR) · confidence on every item" : "PID2Graph OPEN100 · CC BY-SA 4.0 · reference graph"}</small></div>
                 <SheetSummary g={s.graph} />
               </div>
             )}
@@ -267,11 +306,35 @@ export function App() {
           <div className="vision">
             <div className="vision-card">
               <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="8" width="44" height="48" rx="3" /><path d="M18 22 h28 M18 30 h20 M18 38 h24" /><circle cx="46" cy="46" r="11" className="v-dot" /><path d="M42 46 h8" className="v-dash" /></svg>
-              <h2>Vision models not connected yet</h2>
-              <p><b>{s.uploadName}</b> is not one of the 12 OPEN100 reference sheets, so there is no graph for it. Symbol, line and text detection will turn uploads like this into a graph.json in the next integration step.</p>
-              {upload && <p className="vision-saved" dir="auto">{s.lang === "ar" ? "محفوظة في «رسوماتي». بعد ربط النماذج اضغط «إعادة المحاولة» هناك." : "Saved in My drawings. Once the models are connected, use Try again there."}</p>}
+              {pending ? (<>
+                <h2 dir="auto">{s.lang === "ar" ? "جاري قراءة الرسمة" : "Reading the drawing"}</h2>
+                <p dir="auto"><b>{s.uploadName}</b>{s.lang === "ar"
+                  ? ": النماذج تقرأ الرسمة الآن: الرموز ثم الخطوط ثم تتبع الأنابيب ثم النصوص. تفتح هنا تلقائياً لما تخلص."
+                  : ": the models are reading the drawing now: symbols, lines, pipe tracing, then text. It opens here when done."}</p>
+                <div className="spinner" />
+              </>) : failed ? (<>
+                <h2 dir="auto">{s.lang === "ar" ? "ما قدرنا نقرأ الرسمة" : "The drawing could not be read"}</h2>
+                <p dir="auto"><b>{s.uploadName}</b>{failed.error === "models_not_connected"
+                  ? (s.lang === "ar" ? ": نماذج القراءة غير مثبتة على هذا الخادم (recognition/README.md)." : ": the recognition models are not installed on this server (recognition/README.md).")
+                  : (s.lang === "ar" ? ": توقفت القراءة بخطأ. التفاصيل في سجل الخادم؛ جرّب «إعادة المحاولة» في «رسوماتي»." : ": recognition stopped with an error. Details are in the server log; use Try again in My drawings.")}</p>
+              </>) : (<>
+                <h2>Vision models not connected yet</h2>
+                <p><b>{s.uploadName}</b> is not one of the 12 OPEN100 reference sheets, and the agent server is not running, so there is no graph for it.</p>
+              </>)}
               <code>sha256 {s.message?.slice(0, 16)}…</code>
               <button className="btn" onClick={() => load({ kind: "sheet", id: "open100_7_pumps" })}>Open the sheet 7 demo instead</button>
+            </div>
+          </div>
+        ) : s.status === "idle" && !s.graph ? (
+          <div className="vision">
+            <div className="vision-card">
+              <svg viewBox="0 0 64 64" aria-hidden><rect x="10" y="8" width="44" height="48" rx="3" /><path d="M18 22 h28 M18 30 h20 M18 38 h24" /></svg>
+              <h2 dir="auto">{s.lang === "ar" ? "لا توجد رسمة بعد" : "No drawing yet"}</h2>
+              <p dir="auto">{s.lang === "ar"
+                ? "ارفع رسمة P&ID (صورة أو PDF) أو اسحبها هنا. النماذج تقرأ الرموز والخطوط والنصوص وتبني التوأم الرقمي، ثم يراجع الوكيل التغييرات عليه."
+                : "Upload a P&ID (image or PDF) or drop it here. The models read symbols, lines and text and build the digital twin; the agent then reviews changes on it."}</p>
+              <button className="btn" onClick={() => fileInput.current?.click()}>{s.lang === "ar" ? "ارفع رسمة" : "Upload a drawing"}</button>
+              <small dir="auto" className="muted">{s.lang === "ar" ? "رسومات OPEN100 المرجعية متاحة من القائمة أعلاه كنسخة احتياطية." : "The OPEN100 reference sheets stay in the picker above as a backup."}</small>
             </div>
           </div>
         ) : s.status === "error" ? (

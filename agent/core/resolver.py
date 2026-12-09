@@ -30,6 +30,8 @@ from . import triggers as trg
 ROUGHNESS_STEEL_MM = 0.045
 REF_ROUGH = "commercial steel 0.045 mm, Moody (1944) Trans. ASME 66:671; ASME B36.10M sizes are steel pipe"
 REF_SIZES = "ASME B36.10M, STD wall"
+# materials the steel references above apply to (ASME B36.10M is wrought steel pipe)
+STEEL_NAMES = {"carbon steel", "cs", "steel", "a106", "a53", "astm a106", "astm a53"}
 
 # fields whose value comes from a cited reference when nothing better exists (shown at confirmation)
 REFERENCE_DEFAULTS = ("roughness", "velocity_limit")
@@ -119,7 +121,19 @@ class Resolver:
     def _ref_vapour_pressure(self, ref: tuple) -> Optional[dict]:
         return self._water(ref, "vapour_pressure", "bara", "vapour_pressure_bara")
 
+    def _line_not_carbon_steel(self) -> bool:
+        """True when the drawing gives the changed line a material the steel references do not cover (PVC,
+        stainless...): its roughness and inside diameter are then asked, never taken from the steel tables."""
+        line = self.plan.line
+        for e in (line.edges if line is not None else []):
+            m = self.base.edge_prop(e, "material")
+            if usable(m) and str(m["value"]).strip().lower() not in STEEL_NAMES:
+                return True
+        return False
+
     def _ref_roughness(self, ref: tuple) -> Optional[dict]:
+        if self._line_not_carbon_steel():
+            return None
         p = {"value": ROUGHNESS_STEEL_MM, "unit": "mm", "source": "reference", "method": REF_ROUGH}
         self.used_defaults["roughness"] = p
         return p
@@ -139,7 +153,7 @@ class Resolver:
         return None
 
     def _id_from(self, nps_prop: Optional[dict]) -> Optional[dict]:
-        if nps_prop is None:
+        if nps_prop is None or self._line_not_carbon_steel():
             return None
         d = std_inside_diameter_mm(nps_prop["value"])
         if d is None:

@@ -6,6 +6,7 @@ import json
 import sqlite3
 import struct
 import threading
+import time
 import urllib.error
 import urllib.request
 import zlib
@@ -200,8 +201,17 @@ def test_api_refuses_without_session_or_for_other_session(base, index):
 
 
 def test_api_unknown_drawing_and_bad_file(base):
+    # the server reads unknown drawings in the background: "processing" at once, then the outcome
+    # (a PDF is refused by the recognition step, or the models are missing on this machine)
     code, body, _ = call(f"{base}?name=x.pdf", PDF)
-    assert code == 200 and body["upload"]["status"] == "failed" and body["upload"]["error"] == "models_not_connected"
+    assert code == 200 and body["upload"]["status"] in ("processing", "failed")
+    uid = body["upload"]["id"]
+    for _ in range(100):
+        u = call(f"{base}/{uid}")[1]["upload"]
+        if u["status"] != "processing":
+            break
+        time.sleep(0.05)
+    assert u["status"] == "failed" and u["error"] in ("model_error", "models_not_connected") and u["sheet_id"] is None
     assert call(f"{base}?name=x.exe", b"MZ\x90\x00")[0] == 400
     assert call(f"{base}/up_0000000000000000/file")[0] == 404
 
@@ -210,3 +220,29 @@ def test_models_not_connected_is_the_default():
     from agent.store.uploads import no_models
     with pytest.raises(ModelsNotConnected):
         no_models(Path("x.png"))
+
+
+def test_background_run_gives_the_upload_its_own_graph(tmp_path):
+    store = UploadStore(tmp_path / "bg", run_models=lambda path: {"nodes": [], "edges": [], "src": path.stem},
+                        background=True)
+    u = store.add(SESSION, "plant.png", png(seed=7))
+    for _ in range(100):
+        u = store.get(SESSION, u["id"])
+        if u["status"] != "processing":
+            break
+        time.sleep(0.02)
+    assert u["status"] == "ready" and u["sheet_id"] == u["id"]
+    assert json.loads(store.graph_file(u["id"]).read_text())["src"] == u["id"]
+    assert store.graph_file("up_0000000000000000") is None and store.graph_file("../x") is None
+
+
+def test_a_run_cut_by_a_restart_can_be_retried(tmp_path):
+    import threading as th
+    gate = th.Event()
+    store = UploadStore(tmp_path / "rs", run_models=lambda p: gate.wait(5) and {}, background=True)
+    u = store.add(SESSION, "a.png", png(seed=8))
+    assert u["status"] == "processing"
+    again = UploadStore(tmp_path / "rs", background=True)       # the server restarted mid-run
+    assert again.get(SESSION, u["id"])["status"] == "failed"
+    gate.set()
+

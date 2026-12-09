@@ -1,12 +1,15 @@
 import { agentGraph } from "../agent/agent";
+import { uploadFileUrl, type Upload } from "../agent/uploads";
 import type { Graph } from "./types";
 
-/** Where a graph comes from. The app reads graph.json only; vision models are not connected yet. */
+/** Where a graph comes from. The app reads graph.json only: reference sheets, or a drawing the recognition
+ *  models turned into a graph on the agent server (an upload). */
 export type GraphSource =
   | { kind: "sheet"; id: string }                  // OPEN100 picker, e.g. "open100_7_pumps"
   | { kind: "url"; url: string }
   | { kind: "agent"; id: string; drawingOf: string }   // dev: test fixture served by the agent (never listed)
-  | { kind: "upload"; file: File };
+  | { kind: "upload"; file: File }
+  | { kind: "recognised"; upload: Upload };            // an uploaded drawing the models turned into a graph
 
 export interface SheetEntry {
   file: string;
@@ -91,6 +94,18 @@ async function loadGraphRaw(source: GraphSource): Promise<LoadedGraph> {
     case "agent": {
       const body = await fetchJson<{ graph: Graph }>(`/api/agent/graph?sheet_id=${encodeURIComponent(source.id)}`);
       return { id: source.id, graph: body.graph, entry: index.find((e) => e.id === source.drawingOf) ?? null, matchedBy: "picker" };
+    }
+    case "recognised": {
+      const u = source.upload;
+      const id = u.sheet_id ?? u.id;
+      const graph = (await agentGraph(id)) as Graph | null;
+      if (!graph) throw new Error(`No graph for ${u.name} on the agent server`);
+      const url = uploadFileUrl(u.id);
+      const entry: SheetEntry = {
+        file: "", id, nodes: graph.nodes.length, edges: graph.edges.length, sheet: null,
+        drawing: { url, thumb: url, sha256: u.sha256, width: u.width ?? 0, height: u.height ?? 0, section_px: null, sheet_id: u.name },
+      };
+      return { id, graph, entry, matchedBy: "picker" };
     }
     case "upload": {
       // demo mode: an upload is accepted only if it IS one of the OPEN100 reference images

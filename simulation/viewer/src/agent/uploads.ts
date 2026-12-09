@@ -26,6 +26,9 @@ const KEY = "castoro.session";
 
 /** Anonymous id of this browser (no accounts yet): it scopes the upload history. */
 export function sessionId(): string {
+  // ?session=<id> moves "My drawings" to another browser (the id is in the first browser's localStorage)
+  const fromUrl = new URLSearchParams(location.search).get("session");
+  if (fromUrl && /^[A-Za-z0-9_-]{8,64}$/.test(fromUrl)) localStorage.setItem(KEY, fromUrl);
   let s = localStorage.getItem(KEY);
   if (!s || !/^[A-Za-z0-9_-]{8,64}$/.test(s)) {
     s = crypto.randomUUID();
@@ -49,6 +52,7 @@ export const listUploads = (deleted = false) => call<{ uploads: Upload[] }>(dele
 export const sendUpload = (file: File) =>
   call<{ upload: Upload }>(`?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file }).then((b) => b.upload);
 
+export const getUpload = (id: string) => call<{ upload: Upload }>(`/${id}`).then((b) => b.upload);
 export const renameUpload = (id: string, name: string) => post(`/${id}/rename`, { name });
 export const deleteUpload = (id: string) => post(`/${id}/delete`);
 export const restoreUpload = (id: string) => post(`/${id}/restore`);

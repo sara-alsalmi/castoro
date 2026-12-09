@@ -1,0 +1,22 @@
+{
+  "chosen": {
+    "model": "fusion_w0.5",
+    "family": "fusion",
+    "backend": "fusion",
+    "params": "{\"gnn_weight\": 0.5}",
+    "calibration": "{\"calibration\": \"isotonic fitted on validation drawings only\", \"n_validation_drawings\": 2, \"n_heldout_drawings\": 10, \"ece_heldout_before\": 0.021452440281864146, \"ece_heldout_after\": 0.03028143573051547}",
+    "threshold": 0.4,
+    "eq_f1": 0.7026378896882495,
+    "eq_precision": 0.8371428571428572,
+    "eq_recall": 0.6053719008264463,
+    "reach_f1": 0.6713725490196079,
+    "n_links": 350,
+    "isolated": 347,
+    "optimizer": "cpsat",
+    "gnn_status": "run",
+    "selection_basis": "pooled equipment-link F1 on out-of-fold development predictions only",
+    "ortools_available": true
+  },
+  "gnn_status": "run",
+  "optimizer": "cpsat"
+}

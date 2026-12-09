@@ -51,7 +51,7 @@ function Row({ u, t, current, onOpen, onChange }: {
 
   return (
     <div className={`drow${current ? " on" : ""}${u.deleted_at ? " gone" : ""}${busy ? " busy" : ""}`}>
-      <button className="dmain" disabled={!!u.deleted_at || u.status !== "ready"} onClick={() => onOpen(u)}
+      <button className="dmain" disabled={!!u.deleted_at} onClick={() => onOpen(u)}
         title={u.status === "ready" && !u.deleted_at ? t.open : undefined}>
         <Thumb u={u} />
         <span className="dmeta">
