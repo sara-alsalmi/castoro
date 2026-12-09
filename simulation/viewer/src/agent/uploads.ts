@@ -1,4 +1,5 @@
 /** Uploaded drawings kept by the agent server (agent/store): history per browser session, soft delete. */
+import { API_BASE } from "./base";
 
 export interface Upload {
   id: string;
@@ -21,7 +22,7 @@ export interface Upload {
   duplicate?: boolean;
 }
 
-const API = "/api/agent/uploads";
+const API = `${API_BASE}/api/agent/uploads`;
 const KEY = "castoro.session";
 
 /** Anonymous id of this browser (no accounts yet): it scopes the upload history. */

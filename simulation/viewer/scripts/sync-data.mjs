@@ -24,7 +24,10 @@ const newer = (src, dst) => !existsSync(dst) || statSync(src).mtimeMs > statSync
 const gDir = join(pub, "graphs");
 mkdirSync(gDir, { recursive: true });
 const graphs = [];
-for (const f of readdirSync(join(sim, "data", "graphs")).filter((f) => f.endsWith(".json")).sort()) {
+// The public site (Vercel, or CASTORO_NO_SHEETS=1) ships no OPEN100 sheets: visitors upload their own drawings.
+const noSheets = !!process.env.VERCEL || process.env.CASTORO_NO_SHEETS === "1";
+if (noSheets) for (const f of readdirSync(gDir)) rmSync(join(gDir, f), { force: true });
+for (const f of noSheets ? [] : readdirSync(join(sim, "data", "graphs")).filter((f) => f.endsWith(".json")).sort()) {
   const src = join(sim, "data", "graphs", f);
   copyFileSync(src, join(gDir, f));
   const g = JSON.parse(readFileSync(src, "utf8"));
@@ -33,6 +36,7 @@ for (const f of readdirSync(join(sim, "data", "graphs")).filter((f) => f.endsWit
 // drawings: P&ID images (data/, CC BY-SA 4.0) -> webp + thumbnail; sha256 of the ORIGINAL file for upload matching
 const dwDir = join(pub, "drawings");
 mkdirSync(dwDir, { recursive: true });
+if (noSheets) for (const f of readdirSync(dwDir)) rmSync(join(dwDir, f), { force: true });
 const repo = resolve(sim, "..");
 for (const g of graphs) {
   const sheet = JSON.parse(readFileSync(join(sim, "data", "graphs", g.file), "utf8")).sheet ?? {};

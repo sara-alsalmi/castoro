@@ -200,7 +200,17 @@ def read_gray(path: Path) -> np.ndarray:
     return img
 
 
-def run_vision(image: Path, yolo_w: Path, unet_w: Path, device: str = "cpu") -> VisionResult:
+def default_device() -> str:
+    """CASTORO_DEVICE if set, else the GPU when torch sees one, else the CPU."""
+    import os
+    if os.environ.get("CASTORO_DEVICE"):
+        return os.environ["CASTORO_DEVICE"]
+    import torch
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def run_vision(image: Path, yolo_w: Path, unet_w: Path, device: str | None = None) -> VisionResult:
+    device = device or default_device()
     orig = read_gray(image)
     oh, ow = orig.shape
     s = min(MODEL_SHEET[0] / ow, MODEL_SHEET[1] / oh)

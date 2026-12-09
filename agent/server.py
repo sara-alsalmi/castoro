@@ -43,11 +43,14 @@ Test fixtures (agent/tests/fixtures/fixture_*.json) are served for their exact i
 from __future__ import annotations
 
 import argparse
+import collections
+import fnmatch
 import json
 import os
 import logging
 import re
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -70,6 +73,49 @@ SHEET_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 MAX_BODY = 64 * 1024
 MAX_MESSAGE = 8000
 LANGS = ("en", "ar")
+
+
+# ----------------------------------------------------------------------------- public deployment
+# All of these are off by default (local use). The hosted API sets them in its environment:
+#   CASTORO_ALLOWED_ORIGINS  comma-separated site origins allowed to call the API (fnmatch patterns,
+#                            e.g. "https://castoro.vercel.app,https://castoro-*.vercel.app")
+#   CASTORO_CHAT_PER_HOUR    agent requests (chat, normalize, transcribe) per visitor per hour; 0 = no limit
+#   CASTORO_UPLOADS_PER_HOUR drawings uploaded per visitor per hour; 0 = no limit
+#   CASTORO_TRUST_PROXY      1 = the visitor address is the first X-Forwarded-For entry (behind a proxy)
+def _origins() -> list[str]:
+    return [o.strip().rstrip("/") for o in os.environ.get("CASTORO_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+
+
+def _per_hour(name: str) -> int:
+    try:
+        return max(0, int(os.environ.get(name, "0")))
+    except ValueError:
+        return 0
+
+
+class RateLimit:
+    """At most `limit` hits per key in a sliding hour (in memory: one server process)."""
+
+    def __init__(self, limit: int, window_s: float = 3600.0):
+        self.limit, self.window = limit, window_s
+        self.hits: dict[str, collections.deque] = {}
+        self.lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+        if self.limit <= 0:
+            return True
+        now = time.monotonic()
+        with self.lock:
+            q = self.hits.setdefault(key, collections.deque())
+            while q and now - q[0] > self.window:
+                q.popleft()
+            if len(q) >= self.limit:
+                return False
+            q.append(now)
+            if len(self.hits) > 20000:                       # forget idle visitors
+                for k in [k for k, v in self.hits.items() if not v]:
+                    del self.hits[k]
+            return True
 
 def thresholds() -> dict[str, float]:
     from .core import triggers
@@ -312,8 +358,47 @@ def decision_summary(cr: Any, rel_report: str) -> Optional[dict[str, Any]]:
 
 
 def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
+    origins = _origins()
+    trust_proxy = os.environ.get("CASTORO_TRUST_PROXY") == "1"
+    chat_limit = RateLimit(_per_hour("CASTORO_CHAT_PER_HOUR"))
+    upload_limit = RateLimit(_per_hour("CASTORO_UPLOADS_PER_HOUR"))
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "TakweenAgent/1"
+
+        def _origin_ok(self) -> Optional[str]:
+            o = (self.headers.get("Origin") or "").rstrip("/")
+            return o if o and any(fnmatch.fnmatchcase(o, p) for p in origins) else None
+
+        def end_headers(self) -> None:
+            o = self._origin_ok()
+            if o:
+                self.send_header("Access-Control-Allow-Origin", o)
+                self.send_header("Vary", "Origin")
+            super().end_headers()
+
+        def do_OPTIONS(self) -> None:  # noqa: N802  (CORS preflight)
+            self.send_response(HTTPStatus.NO_CONTENT if self._origin_ok() else HTTPStatus.FORBIDDEN)
+            if self._origin_ok():
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Castoro-Session")
+                self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def _visitor(self) -> str:
+            if trust_proxy:
+                fwd = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+                if fwd:
+                    return fwd
+            return self.client_address[0]
+
+        def _limited(self, limit: RateLimit) -> bool:
+            if limit.allow(self._visitor()):
+                return False
+            self._send(HTTPStatus.TOO_MANY_REQUESTS, {"error": "rate_limited",
+                       "message": "Too many requests from this device; please try again later."})
+            return True
 
         def log_message(self, fmt: str, *args: Any) -> None:  # route to logging, not stderr spam
             log.info("%s - " + fmt, self.address_string(), *args)
@@ -386,10 +471,14 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
 
         def do_POST(self) -> None:  # noqa: N802
             route, _, query = self.path.partition("?")
+            if route in ("/api/agent/transcribe", "/api/agent/chat", "/api/agent/normalize") and self._limited(chat_limit):
+                return
             if route == "/api/agent/transcribe":
                 self._transcribe(parse_qs(query))
                 return
             if UPLOAD_ROUTE.match(route):
+                if route == "/api/agent/uploads" and self._limited(upload_limit):
+                    return
                 self._uploads("POST", route, parse_qs(query))
                 return
             if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize",

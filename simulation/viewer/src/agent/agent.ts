@@ -59,8 +59,10 @@ export type AgentLang = "en" | "ar";
 
 export interface AgentHealth { ok: boolean; mode: "claude" | "offline"; model: string | null; thresholds?: { review_below: number; needs_review_below: number }; stt?: "whisper" | "fake" | "none" }
 
-/** The MOC agent server (python -m agent.server), proxied by the Vite dev server. */
-const API = "/api/agent";
+import { API_BASE } from "./base";
+
+/** The MOC agent server (python -m agent.server): proxied by the Vite dev server, or VITE_API_URL when hosted. */
+const API = `${API_BASE}/api/agent`;
 
 const OFFLINE_TEXT: Record<AgentLang, string> = {
   en: "I can't reach the agent server. Start it with: python -m agent.server (npm run dev starts it too).",

@@ -1,3 +1,4 @@
+import { API_BASE } from "../agent/base";
 import { agentGraph } from "../agent/agent";
 import { uploadFileUrl, type Upload } from "../agent/uploads";
 import type { Graph } from "./types";
@@ -92,7 +93,7 @@ async function loadGraphRaw(source: GraphSource): Promise<LoadedGraph> {
     case "url":
       return { id: source.url, graph: await fetchJson<Graph>(source.url), entry: null };
     case "agent": {
-      const body = await fetchJson<{ graph: Graph }>(`/api/agent/graph?sheet_id=${encodeURIComponent(source.id)}`);
+      const body = await fetchJson<{ graph: Graph }>(`${API_BASE}/api/agent/graph?sheet_id=${encodeURIComponent(source.id)}`);
       return { id: source.id, graph: body.graph, entry: index.find((e) => e.id === source.drawingOf) ?? null, matchedBy: "picker" };
     }
     case "recognised": {

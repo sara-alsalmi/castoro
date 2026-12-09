@@ -44,7 +44,7 @@ class Reader:
                              use_textline_orientation=True, use_doc_orientation_classify=False,
                              use_doc_unwarping=False, text_det_limit_side_len=1536, text_det_limit_type="max",
                              text_rec_score_thresh=0.0, enable_mkldnn=CFG["mkldnn"], cpu_threads=os.cpu_count() or 4,
-                             device="cpu")
+                             device=os.environ.get("CASTORO_OCR_DEVICE", "cpu"))
 
     def read_many(self, imgs: list[np.ndarray]) -> list[list[tuple[np.ndarray, str, float]]]:
         out = []
