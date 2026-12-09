@@ -518,9 +518,17 @@ html[dir="rtl"] .aseg{left:auto;right:16px}
 /* buttons: hand cursor, no text selection, the arrow slides forward on hover */
 a,button,summary,.btn,.tg,label[for]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 img,svg{-webkit-user-drag:none}
-.btn svg{width:18px;height:18px;flex:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.btn:hover svg,.btn:focus-visible svg{transform:translateX(5px)}
-[dir="rtl"] .btn:hover svg,[dir="rtl"] .btn:focus-visible svg{transform:translateX(-5px)}
+/* Get started: the arrow is hidden, then slides in on hover and keeps nudging forward */
+.btn-go{gap:0}
+.btn-go svg{width:0;height:18px;flex:none;opacity:0;margin-inline-start:0;transform:translateX(-8px);transition:width .3s cubic-bezier(.2,.8,.2,1),margin .3s cubic-bezier(.2,.8,.2,1),opacity .2s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.btn-go:hover svg,.btn-go:focus-visible svg{width:18px;margin-inline-start:10px;opacity:1;transform:none;animation:go-nudge 1.1s ease-in-out .35s infinite}
+[dir="rtl"] .btn-go svg{transform:translateX(8px)}
+[dir="rtl"] .btn-go:hover svg,[dir="rtl"] .btn-go:focus-visible svg{transform:none;animation-name:go-nudge-rtl}
+@keyframes go-nudge{50%{transform:translateX(4px)}}
+@keyframes go-nudge-rtl{50%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){.btn-go:hover svg{animation:none}}
+/* Why Castoro: read, not copied: no text cursor, no selection */
+#why{cursor:default;-webkit-user-select:none;user-select:none}
 .btn:active{transform:translateY(0) scale(.98)}
 
 /* page changes: the old page fades up and out, the new one rises in (browsers without view transitions just switch) */
@@ -553,7 +561,7 @@ img,svg{-webkit-user-drag:none}
       <h1>Turn P&amp;ID drawings into a living 3D twin.</h1>
       <p class="lede">Upload a P&amp;ID and Castoro builds your plant in 3D. Before any change goes ahead, Súndoq reviews it with engineering checks.</p>
       <div class="ctas">
-        <a class="btn btn-p" href="signup.html">Get started <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-p btn-go" href="signup.html">Get started <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-o" href="/app">Start Building <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="facts">
@@ -742,7 +750,7 @@ img,svg{-webkit-user-drag:none}
   <div class="wrap"><div class="box reveal">
     <img class="ghost" src="assets/studio/centrifugal_pump_nps6.webp" alt="" />
     <div><h2>See a plant in 3D, then change it.</h2><p>Try it on a sample sheet: the twin and a live Súndoq check, in your browser.</p></div>
-    <div class="acts"><a class="btn btn-p" href="/app?demo=1">Try it live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-l" href="signup.html">Get started</a></div>
+    <div class="acts"><a class="btn btn-p" href="/app?demo=1">Try it live</a><a class="btn btn-l" href="signup.html">Get started</a></div>
   </div></div>
 </section>
 
