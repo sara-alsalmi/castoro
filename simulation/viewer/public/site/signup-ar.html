@@ -5,7 +5,7 @@
 <title>إنشاء حساب — Castoro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
-<script>(function(){var t="dark";try{t=localStorage.getItem("cst-theme10")||"dark"}catch(e){}document.documentElement.setAttribute("data-theme",t)})();</script>
+<script>(function(){var r=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme: light)"),s=function(){try{return localStorage.getItem("cst-theme10")}catch(e){return null}};r.setAttribute("data-theme",s()||(m&&m.matches?"light":"dark"));if(m&&m.addEventListener)m.addEventListener("change",function(e){if(!s())r.setAttribute("data-theme",e.matches?"light":"dark")})})();</script>
 <style>
 :root{--bg:#FFFCF2;--side:transparent;--psh:rgba(71,47,38,.28);--text:#2B1C16;--muted:rgba(43,28,22,.64);--faint:rgba(43,28,22,.42);--line:rgba(43,28,22,.1);--line2:rgba(43,28,22,.2);
 --field:#FFFFFF;--btn:#472F26;--btn-ink:#FEF0B6;--focus:#3E6A82;--kick:#3E6A82;--ease:cubic-bezier(.2,.8,.2,1);--sideshadow:none}
@@ -115,6 +115,18 @@ html[dir="rtl"] .read .k span:last-child{font-size:11.5px}
 @media (max-height:820px){h1{font-size:28px}.sso button,.f input{height:44px}.go{height:46px}form{gap:12px}.mid{padding:6px 0}.sw{margin-top:14px}.side{padding-top:20px;padding-bottom:16px}}
 @media (max-height:760px){.sso{margin-top:16px}.or{margin:14px 0 12px}form{gap:11px}.side{padding-top:20px;padding-bottom:18px}}
 @media (prefers-reduced-motion:reduce){.cam{animation:none}.tag,.read{animation:none;opacity:1}}
+
+/* buttons: hand cursor, no text selection, the arrow slides forward on hover */
+a,button,summary,.btn,.tg,label[for]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+img,svg{-webkit-user-drag:none}
+
+/* page changes: the old page fades up and out, the new one rises in (browsers without view transitions just switch) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.22s ease-in both vt-out}
+::view-transition-new(root){animation:.38s cubic-bezier(.2,.8,.2,1) both vt-in}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 </style>
 </head>
 <body>

@@ -57,7 +57,9 @@ export interface AppState {
 
 /** Shared with the Castoro site and sign-in pages, so the theme carries over between them. */
 const THEME_KEY = "cst-theme10";
-const savedTheme = ((localStorage.getItem(THEME_KEY) ?? localStorage.getItem("takween.theme")) as Theme | null) ?? "dark";
+/** A theme the visitor picked wins; otherwise the device's light or dark setting. */
+const systemTheme = (): Theme => (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark");
+const savedTheme = ((localStorage.getItem(THEME_KEY) ?? localStorage.getItem("takween.theme")) as Theme | null) ?? systemTheme();
 
 export const useApp = create<AppState>((set, get) => ({
   theme: savedTheme,

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
-<script>(function(){var t=localStorage.getItem("cst-theme10")||"dark";document.documentElement.setAttribute("data-theme",t)})();</script>
+<script>(function(){var r=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme: light)"),s=function(){try{return localStorage.getItem("cst-theme10")}catch(e){return null}};r.setAttribute("data-theme",s()||(m&&m.matches?"light":"dark"));if(m&&m.addEventListener)m.addEventListener("change",function(e){if(!s())r.setAttribute("data-theme",e.matches?"light":"dark")})})();</script>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -514,6 +514,23 @@ html[dir="rtl"] .aseg{left:auto;right:16px}
 .ashot:active .aring{transform:scale(.94);transition-delay:0s}
 @media (hover:none){.aplay .aring,.aplay b{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.aplay .aring,.aplay b{transform:none!important}}
+
+/* buttons: hand cursor, no text selection, the arrow slides forward on hover */
+a,button,summary,.btn,.tg,label[for]{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+img,svg{-webkit-user-drag:none}
+.btn svg{width:18px;height:18px;flex:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.btn:hover svg,.btn:focus-visible svg{transform:translateX(5px)}
+[dir="rtl"] .btn:hover svg,[dir="rtl"] .btn:focus-visible svg{transform:translateX(-5px)}
+.btn:active{transform:translateY(0) scale(.98)}
+
+/* page changes: the old page fades up and out, the new one rises in (browsers without view transitions just switch) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.22s ease-in both vt-out}
+::view-transition-new(root){animation:.38s cubic-bezier(.2,.8,.2,1) both vt-in}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+#hdr{view-transition-name:site-header}
 </style>
 </head>
 <body id="top">
@@ -536,7 +553,7 @@ html[dir="rtl"] .aseg{left:auto;right:16px}
       <h1>Turn P&amp;ID drawings into a living 3D twin.</h1>
       <p class="lede">Upload a P&amp;ID and Castoro builds your plant in 3D. Before any change goes ahead, Súndoq reviews it with engineering checks.</p>
       <div class="ctas">
-        <a class="btn btn-p" href="signup.html">Get started</a>
+        <a class="btn btn-p" href="signup.html">Get started <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-o" href="/app">Start Building <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="facts">
@@ -725,7 +742,7 @@ html[dir="rtl"] .aseg{left:auto;right:16px}
   <div class="wrap"><div class="box reveal">
     <img class="ghost" src="assets/studio/centrifugal_pump_nps6.webp" alt="" />
     <div><h2>See a plant in 3D, then change it.</h2><p>Try it on a sample sheet: the twin and a live Súndoq check, in your browser.</p></div>
-    <div class="acts"><a class="btn btn-p" href="/app?demo=1">Try it live</a><a class="btn btn-l" href="signup.html">Get started</a></div>
+    <div class="acts"><a class="btn btn-p" href="/app?demo=1">Try it live <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-l" href="signup.html">Get started</a></div>
   </div></div>
 </section>
 

@@ -204,6 +204,16 @@ export function App() {
   }, [onFile]);
 
   useEffect(() => { document.documentElement.dataset.theme = s.theme; }, [s.theme]);
+  // no theme picked: follow the device when it switches between light and dark
+  useEffect(() => {
+    const m = window.matchMedia?.("(prefers-color-scheme: light)");
+    if (!m) return;
+    const on = (e: MediaQueryListEvent) => {
+      if (!localStorage.getItem("cst-theme10")) useApp.setState({ theme: e.matches ? "light" : "dark" });
+    };
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
 
   // the graph was replaced in place (Review-mode fix or undo): rebuild the twin, keep the old one on screen
   // until the new one is ready, and keep the camera where it is
