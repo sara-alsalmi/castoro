@@ -995,7 +995,7 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
   .stage:has(.review-card.open) .minimap { opacity: 0; pointer-events: none; }
   .castor-btn { width: 70px; height: 70px; right: 10px; bottom: 16px; }
   .castor-btn.beside-props, .castor-btn.beside-chat { transform: none; opacity: 0; pointer-events: none; }
-  .review-bar { top: auto; bottom: 168px; left: 10px; transform: none; height: 36px; font-size: 12.5px; max-width: calc(100% - 100px); }
+  .review-bar { top: auto; bottom: 182px; left: 10px; transform: none; height: 36px; font-size: 12.5px; max-width: calc(100% - 100px); }
   .stage:has(.props.open) .review-bar, .stage:has(.castor-panel.open) .review-bar, .stage:has(.tree.open) .review-bar { display: none; }
   .tree-tab { top: 10px; left: 10px; }
 
