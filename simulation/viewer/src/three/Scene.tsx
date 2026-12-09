@@ -412,6 +412,13 @@ function nearPick(e: MouseEvent, layout: TwinLayout, graph: Graph): boolean {
   return !!best;
 }
 
+// a tall (portrait) view fits the plant from further back; the fog moves back by the same factor so the plant
+// is not washed out on phones
+function SceneFog({ color, span }: { color: string; span: number }) {
+  const k = useThree((s) => Math.max(1, s.size.height / Math.max(1, s.size.width)));
+  return <fog attach="fog" args={[color, span * 1.1 * k, span * 2.6 * k]} />;
+}
+
 // ------------------------------------------------------------------ scene
 export function Scene({ layout, lib, graph, view = "overview", theme }: { layout: TwinLayout; lib: LoadedLib; graph: Graph; view?: ViewPreset; theme: Theme3D }) {
   const size = useMemo(() => layout.bounds.getSize(new Vector3()), [layout]);
@@ -428,7 +435,7 @@ export function Scene({ layout, lib, graph, view = "overview", theme }: { layout
       onPointerMissed={(e) => { if (e.type === "click" && !nearPick(e as MouseEvent, layout, graph)) select(null); }}
     >
       <color attach="background" args={[theme.background]} />
-      <fog attach="fog" args={[theme.background, span * 1.1, span * 2.6]} />
+      <SceneFog color={theme.background} span={span} />
       <Suspense fallback={null}>
         <Environment files="hdri/studio.exr" environmentIntensity={1.05} />
       </Suspense>
