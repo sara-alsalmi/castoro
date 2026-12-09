@@ -15,6 +15,7 @@ const P: Record<string, ReactNode> = {
   down: <path d="m6 9 6 6 6-6" />,
   expand: <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   confidence: <><path d="M12 3.5 19.5 6v5.5c0 4.4-3.1 7.9-7.5 9-4.4-1.1-7.5-4.6-7.5-9V6Z" /><path d="M12 8v4.5M12 15.6v.4" /></>,
   drawings: <><rect x="4" y="3.5" width="13" height="16" rx="1.5" /><path d="M8 8h6M8 11.5h6M8 15h3.5" /><path d="M20 7.5v13H8.5" /></>,
   pencil: <><path d="M4 20h4L19 9l-4-4L4 16Z" /><path d="m13.5 6.5 4 4" /></>,

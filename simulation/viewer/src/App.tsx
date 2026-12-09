@@ -24,6 +24,7 @@ const FIXTURES: Record<string, { id: string; drawingOf: string }> = {
 };
 
 const params = new URLSearchParams(location.search);
+const SHOW_SHEETS = params.get("sheets") === "1";
 
 function sheetLabel(e: SheetEntry): { title: string; sub: string } {
   const n = e.id.split("_")[1];
@@ -71,6 +72,8 @@ export function App() {
   const [entry, setEntry] = useState<SheetEntry | null>(null);
   const [twin, setTwin] = useState<{ t: BuiltTwin; g: Graph } | null>(null);
   const [drag, setDrag] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const ar = s.lang === "ar";
   const [mouse, setMouse] = useState<[number, number]>([0, 0]);
   const fileInput = useRef<HTMLInputElement>(null);
   const [upload, setUpload] = useState<string | null>(null);
@@ -272,7 +275,8 @@ export function App() {
       <header className="top">
         <a className="brand" href="/site/index.html" title="Castoro"><img className="brand-logo" src={castoroLogo} alt="Castoro" /><span className="bar" /><span className="brand-sub">{s.lang === "ar" ? "التوأم الرقمي" : "Digital twin"}</span></a>
         <span className="vsep" />
-        <SheetPicker sheets={sheets} current={s.sheetId} onPick={(id) => { setUpload(null); void load({ kind: "sheet", id }); }} />
+        {/* the OPEN100 reference sheets are off the public site; ?sheets=1 shows the picker for development */}
+        {SHOW_SHEETS && <SheetPicker sheets={sheets} current={s.sheetId} onPick={(id) => { setUpload(null); void load({ kind: "sheet", id }); }} />}
         <button className="btn-ghost" onClick={() => fileInput.current?.click()} title="Upload a P&ID (or drop it anywhere)">
           <Icon name="upload" size={16} /><span>Upload</span>
         </button>
@@ -298,8 +302,30 @@ export function App() {
             {s.lang === "ar" ? "English" : "عربي"}
           </button>
           <IconButton icon={s.theme === "dark" ? "sun" : "moon"} label={s.theme === "dark" ? "Light theme" : "Dark theme"} kbd="T" onClick={() => s.set({ theme: s.theme === "dark" ? "light" : "dark" })} />
+          <button type="button" className="icon-btn m-menu" aria-label={ar ? "القائمة" : "Menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+            <Icon name="menu" />
+          </button>
         </div>
       </header>
+      {menuOpen && (
+        <div className="m-sheet-back" onClick={() => setMenuOpen(false)}>
+          <nav className="m-sheet" dir={ar ? "rtl" : "ltr"} lang={ar ? "ar" : "en"} onClick={(e) => e.stopPropagation()} aria-label={ar ? "القائمة" : "Menu"}>
+            <div className="m-grip" />
+            {s.graph && (<>
+              <div className="m-group">{ar ? "العرض" : "View"}</div>
+              <button className="m-item" onClick={() => { s.fit(); setMenuOpen(false); }}><Icon name="fit" /><span>{ar ? "ملاءمة العرض" : "Fit view"}</span></button>
+              <button className={`m-item${s.labels ? " on" : ""}`} onClick={() => s.set({ labels: !s.labels })}><Icon name="labels" /><span>{ar ? "الأسماء على القطع" : "Labels"}</span><i className="m-sw" /></button>
+              <button className={`m-item${s.confidence ? " on" : ""}`} onClick={() => s.set({ confidence: !s.confidence })}><Icon name="confidence" /><span>{ar ? "ثقة القراءة" : "Reading confidence"}</span><i className="m-sw" /></button>
+              <button className="m-item" onClick={() => { setMenuOpen(false); screenshot(); }}><Icon name="camera" /><span>{ar ? "لقطة للعرض" : "Screenshot"}</span></button>
+              <div className="m-group">{ar ? "عن الرسمة" : "This drawing"}</div>
+              <div className="m-info"><SheetSummary g={s.graph} /></div>
+            </>)}
+            <div className="m-group">{ar ? "الإعدادات" : "Settings"}</div>
+            <button className="m-item" onClick={() => s.set({ lang: ar ? "en" : "ar" })}><span className="m-glyph">{ar ? "En" : "ع"}</span><span>{ar ? "English" : "عربي"}</span></button>
+            <button className="m-item" onClick={() => s.set({ theme: s.theme === "dark" ? "light" : "dark" })}><Icon name={s.theme === "dark" ? "sun" : "moon"} /><span>{s.theme === "dark" ? (ar ? "الوضع الفاتح" : "Light theme") : (ar ? "الوضع الداكن" : "Dark theme")}</span></button>
+          </nav>
+        </div>
+      )}
 
       <main className="stage" onPointerMove={(e) => setMouse((e.target as HTMLElement).tagName === "CANVAS" ? [e.clientX, e.clientY] : [-1, -1])}>
         {s.status === "vision" ? (
@@ -319,10 +345,9 @@ export function App() {
                   : (s.lang === "ar" ? ": توقفت القراءة بخطأ. التفاصيل في سجل الخادم؛ جرّب «إعادة المحاولة» في «رسوماتي»." : ": recognition stopped with an error. Details are in the server log; use Try again in My drawings.")}</p>
               </>) : (<>
                 <h2>Vision models not connected yet</h2>
-                <p><b>{s.uploadName}</b> is not one of the 12 OPEN100 reference sheets, and the agent server is not running, so there is no graph for it.</p>
+                <p dir="auto"><b>{s.uploadName}</b>{s.lang === "ar" ? ": خادم القراءة غير متاح الآن. جرّب بعد قليل." : ": the reading server is not available right now. Please try again in a moment."}</p>
               </>)}
               <code>sha256 {s.message?.slice(0, 16)}…</code>
-              <button className="btn" onClick={() => load({ kind: "sheet", id: "open100_7_pumps" })}>Open the sheet 7 demo instead</button>
             </div>
           </div>
         ) : s.status === "idle" && !s.graph ? (
@@ -334,7 +359,6 @@ export function App() {
                 ? "ارفع رسمة P&ID (صورة أو PDF) أو اسحبها هنا. النماذج تقرأ الرموز والخطوط والنصوص وتبني التوأم الرقمي، ثم يراجع الوكيل التغييرات عليه."
                 : "Upload a P&ID (image or PDF) or drop it here. The models read symbols, lines and text and build the digital twin; the agent then reviews changes on it."}</p>
               <button className="btn" onClick={() => fileInput.current?.click()}>{s.lang === "ar" ? "ارفع رسمة" : "Upload a drawing"}</button>
-              <small dir="auto" className="muted">{s.lang === "ar" ? "رسومات OPEN100 المرجعية متاحة من القائمة أعلاه كنسخة احتياطية." : "The OPEN100 reference sheets stay in the picker above as a backup."}</small>
             </div>
           </div>
         ) : s.status === "error" ? (
@@ -380,7 +404,7 @@ export function App() {
         {hoverText && !s.drawingOpen && mouse[0] >= 0 && (
           <div className="tooltip" style={{ left: mouse[0] + 14, top: mouse[1] + 16 }}><b>{hoverText.title}</b><span>{hoverText.sub}</span></div>
         )}
-        {drag && <div className="dropzone"><Icon name="upload" size={28} /><b>Drop a P&amp;ID to load it</b><small>OPEN100 images are matched by hash; others need the vision models</small></div>}
+        {drag && <div className="dropzone"><Icon name="upload" size={28} /><b>Drop a P&amp;ID to load it</b><small>{s.lang === "ar" ? "صورة أو PDF" : "Image or PDF"}</small></div>}
       </main>
 
       <footer className="status">
