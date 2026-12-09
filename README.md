@@ -38,7 +38,7 @@ The final version of each team model, with its notebook and results, is in [`mod
 |---|---|---|
 | Symbols | YOLO26m v5 | held-out drawings 3, 8, 10: mAP50 0.911, F1 0.907 |
 | Lines and points | Structure U-Net v3 | 4-fold CV: line tolerance-F1 0.945, point F1 0.819 |
-| Text | OCR v7 (PaddleOCR 3.7) | not measured (the dataset has no text labels) |
+| Text | OCR v7 (PaddleOCR 3.7) + NLP rules, changed here (see `recognition/README.md`) | not measured (the dataset has no text labels) |
 | Graph | Graph Builder V5 | equipment link F1 0.703, node F1 0.872 |
 
 The site uses YOLO v5 and U-Net v3, with its own pipe tracing (the twin needs the pipe path) and V5's rules.

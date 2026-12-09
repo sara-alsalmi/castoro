@@ -22,6 +22,19 @@ No model is trained in this repository.
 | 7 | Meaning | `nlp.py` | v7 rules (ISA-5.1 tags, line numbers, equipment tags, values with SI units) plus: DN/material/PN line specs, off-page references, drawing numbers, strainers |
 | 8 | Attach | `text_link.py` | tags -> symbols, line numbers and specs -> pipes, valve states -> valves; source `ocr` + OCR confidence; values are kept as candidates only |
 
+### Changes from the team's OCR v7 and NLP rules
+
+The models are unchanged; these changes are in how text is read and understood here. None of them is measured yet
+(PID2Graph has no text labels).
+
+| Part | Team v7 | Here | Why |
+|---|---|---|---|
+| OCR speed | sheet x2, read at 0/90/270 degrees | same for large sheets; a sheet up to 3000 px is read at x1 and 0 degrees only (`FAST` in `ocr.py`) | about 4.5 min instead of 45+ min on CPU; vertical text on such sheets can be missed |
+| Stuck tags | one box per OCR line | two tags read as one ("XV-211A P-201A") are split into two | each tag reaches its own symbol |
+| Line numbers | size only | size, material and pressure rating (`6"-ACW-301102-PVC-PN10` -> 6 in, PVC, PN10) | the agent needs the material (steel references are not used for PVC) |
+| Extra rules | ISA-5.1 tags, line numbers, equipment tags, values | plus DN/material/PN specs, off-page references, drawing numbers, strainers | text found on real sheets |
+| Review | OCR confidence kept | every value is a candidate with source `ocr` and its confidence, confirmed in Review | the engineer checks before the agent uses it |
+
 `run.py` runs all of it: `recognition/.venv/Scripts/python.exe -m recognition.run <image> --out outputs/recognition/<run>`
 writes `<stem>.graph.json` and `<stem>.text.json` (every text, its category, parsed fields and link).
 

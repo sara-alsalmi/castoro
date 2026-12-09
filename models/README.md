@@ -13,7 +13,7 @@ Left out: zip archives, large overlay images, earlier model versions, model card
 |---|---|---|---|
 | Symbols (M1) | YOLO26m v5, `yolo_final_all9.pt` | `vision/notebooks/M1_YOLO26m_RealFT_CV9_Holdout3.ipynb` | `vision/results/m1_cv9_holdout3/` |
 | Lines and points (M2/M3) | Structure U-Net v3, `structure_unet_v3_all12.pt` | `vision/structure_unet/experiments/exp3_v3/unet_v3.ipynb` | `vision/structure_unet/experiments/exp3_v3/results/` |
-| Text (M5) | OCR v7, PaddleOCR 3.7 | `ocr/ver7-ocr.ipynb` | not measured in v7 (PID2Graph has no text labels) |
+| Text (M5) | OCR v7, PaddleOCR 3.7 (changed here: see `recognition/README.md`) | `ocr/ver7-ocr.ipynb` | not measured in v7 (PID2Graph has no text labels) |
 | Graph (M4) | Graph Builder V5 (Majed): full package, integration, scripts, tests | `graph/v5/TAKWEEN_Graph_V5/TAKWEEN_Graph_V5_Final.ipynb` | `graph/v5/RESULTS.md`, `graph/v5/TAKWEEN_Graph_V5/evaluation/` |
 
 Headline numbers as the team reported them (their files, their metrics):
