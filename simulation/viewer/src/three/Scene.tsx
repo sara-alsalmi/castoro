@@ -355,8 +355,11 @@ function ViewCube({ theme }: { theme: Theme3D }) {
   };
   return (
     // beside the open panel; on narrow windows dropped below the centred "Back to overview" button
-    <GizmoHelper alignment="top-right" margin={[propsOpen ? 54 + panelPx(W) : 64, propsOpen && W <= 1100 ? 112 : 64]}>
-      <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px IBM Plex Sans, sans-serif" />
+    // phones: panels are bottom sheets, so the cube stays in the corner and is drawn smaller
+    <GizmoHelper alignment="top-right" margin={W <= 640 ? [34, 34] : [propsOpen ? 54 + panelPx(W) : 64, propsOpen && W <= 1100 ? 112 : 64]}>
+      <group scale={W <= 640 ? 0.55 : 1}>
+        <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px IBM Plex Sans, sans-serif" />
+      </group>
     </GizmoHelper>
   );
 }
