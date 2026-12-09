@@ -115,6 +115,50 @@ class _Claims:
         return n
 
 
+LINE_FIELDS = ("nps", "material", "pressure_rating")
+RUN_THROUGH = ("valve", "instrument", "junction")   # a line keeps its number through these; equipment ends it
+
+
+def _is_tap(e: dict) -> bool:
+    return (e["props"].get("role") or {}).get("value") == "instrument_tap"
+
+
+def carry_line_numbers(graph: dict) -> int:
+    """A line number labels one pipe segment on the drawing but names the whole run: carry its size, material and
+    rating to the next segments through inline valves and instruments, up to equipment, a tee (three process pipes)
+    or another line number. Only values that are still assumptions are filled; each says it was carried."""
+    types = {n["id"]: n["type"] for n in graph["nodes"]}
+    process = [e for e in graph["edges"] if not _is_tap(e)]
+    at: dict[str, list[dict]] = {}
+    for e in process:
+        at.setdefault(e["from"], []).append(e)
+        at.setdefault(e["to"], []).append(e)
+    labelled = [e for e in process if (e.get("line_no") or {}).get("source") == "ocr"]
+    filled = 0
+    for start in labelled:
+        seen, stack = {id(start)}, [start]
+        while stack:
+            e = stack.pop()
+            for node in (e["from"], e["to"]):
+                if types.get(node) not in RUN_THROUGH or len(at.get(node, [])) != 2:
+                    continue
+                for nxt in at[node]:
+                    if id(nxt) in seen or (nxt.get("line_no") or {}).get("source") == "ocr":
+                        continue
+                    seen.add(id(nxt))
+                    stack.append(nxt)
+                    for key in LINE_FIELDS:
+                        src = start["props"].get(key)
+                        cur = nxt["props"].get(key)
+                        if src and src.get("source") == "ocr" and (cur is None or cur.get("source") == "assumption"):
+                            nxt["props"][key] = {**src, "method": f"{src.get('method', 'ocr')}, carried along the run "
+                                                                  f"from {start['id']}"}
+                            filled += 1
+                    if not nxt.get("line_no"):
+                        nxt["line_no"] = {**start["line_no"], "method": f"carried along the run from {start['id']}"}
+    return filled
+
+
 def apply_to_graph(graph: dict, texts: list[dict]) -> dict:
     """Write tags, line numbers and line specs into graph.json (in place); record each text's link."""
     nodes, edges = graph["nodes"], graph["edges"]
@@ -173,6 +217,7 @@ def apply_to_graph(graph: dict, texts: list[dict]) -> dict:
                     claims.add(e["props"], "pressure_rating", _prop(f"Class {p['asme_class']}", it, f"ocr:{cat}"),
                                d, it)
     written = claims.write()
+    written += carry_line_numbers(graph)
     counts: dict[str, int] = {}
     for it in texts:
         counts[it["category"]] = counts.get(it["category"], 0) + 1
