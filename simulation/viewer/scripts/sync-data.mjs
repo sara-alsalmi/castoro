@@ -82,10 +82,10 @@ for (const [name, a] of Object.entries(roles.assets)) index.assets[name] = { ...
 writeFileSync(join(aDir, "index.json"), JSON.stringify(index));
 log(`assets: ${Object.keys(index.assets).length} (${built} rebuilt)`);
 
-// HDRI (CC0, Poly Haven studio_small, shipped with Blender)
+// HDRI (CC0, Poly Haven studio_small, shipped with Blender; a copy is kept in hdri/ so hosted builds have it)
 const hdrDir = join(pub, "hdri");
 mkdirSync(hdrDir, { recursive: true });
-const hdrCandidates = [process.env.TAKWEEN_HDRI, "C:/Program Files/Blender Foundation/Blender 5.3/5.3/datafiles/studiolights/world/studio.exr"].filter(Boolean);
+const hdrCandidates = [process.env.TAKWEEN_HDRI, join(viewer, "hdri", "studio.exr"), "C:/Program Files/Blender Foundation/Blender 5.3/5.3/datafiles/studiolights/world/studio.exr"].filter(Boolean);
 const hdr = hdrCandidates.find((p) => existsSync(p));
 if (hdr && newer(hdr, join(hdrDir, "studio.exr"))) copyFileSync(hdr, join(hdrDir, "studio.exr"));
 log(hdr ? "hdri: studio.exr" : "hdri: not found (viewer falls back to a procedural environment)");
