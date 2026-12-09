@@ -73,6 +73,26 @@ export function App() {
   const [twin, setTwin] = useState<{ t: BuiltTwin; g: Graph } | null>(null);
   const [drag, setDrag] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // phones: when a bottom sheet opens or closes the 3D view changes height; frame the plant (or the selected
+  // part) again so it fills the visible area instead of staying sized for the full screen
+  useEffect(() => {
+    const host = document.querySelector(".stage");
+    if (!host || !("ResizeObserver" in window)) return;
+    let last = 0, timer = 0;
+    const ro = new ResizeObserver(() => {
+      const box = host.querySelector(":scope > div:has(> div > canvas)") as HTMLElement | null;
+      const h = box?.clientHeight ?? 0;
+      if (!h || window.innerWidth > 640 || (last && Math.abs(h - last) / last < 0.2)) { if (h) last = h; return; }
+      last = h;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { const st = useApp.getState(); if (st.selected) st.focus(); else st.fit(); }, 420);
+    });
+    const watch = () => host.querySelectorAll(":scope > div:has(> div > canvas)").forEach((el) => ro.observe(el));
+    watch();
+    const mo = new MutationObserver(watch);
+    mo.observe(host, { childList: true });
+    return () => { ro.disconnect(); mo.disconnect(); window.clearTimeout(timer); };
+  }, []);
   const ar = s.lang === "ar";
   const [mouse, setMouse] = useState<[number, number]>([0, 0]);
   const fileInput = useRef<HTMLInputElement>(null);

@@ -965,8 +965,8 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
     transform: translateY(105%);
     box-shadow: 0 -8px 28px rgba(0, 0, 0, .22);
   }
-  .props, .castor-panel, .tree { height: 70dvh; max-height: 70dvh; }
-  .review-card { max-height: 62dvh; }
+  .props, .castor-panel, .tree { height: 56dvh; max-height: 56dvh; }
+  .review-card { max-height: 56dvh; }
   .props.open, .castor-panel.open, .tree.open, .review-card.open { transform: none; }
   .props::before, .castor-panel::before, .tree::before, .review-card::before {
     content: ""; display: block; width: 38px; height: 4px; margin: 8px auto 2px; border-radius: 4px; background: var(--line-2); flex: none;
@@ -995,7 +995,7 @@ details.more summary { font: 600 11.5px var(--font-body); letter-spacing: .04em;
 @media (max-width: 640px) {
   /* the 3D view fits the space above an open sheet, so the selected part stays in sight */
   .stage:has(.props.open, .castor-panel.open, .tree.open, .review-card.open) > div:has(> div > canvas),
-  .stage:has(.props.open, .castor-panel.open, .tree.open, .review-card.open) > .label-layer { height: calc(100% - 70dvh + 16px) !important; }
+  .stage:has(.props.open, .castor-panel.open, .tree.open, .review-card.open) > .label-layer { height: calc(100% - 56dvh + 16px) !important; }
 }
 @media (min-width: 641px) and (max-width: 1024px) {
   /* tablets: one side panel at a time, the part panel wins over the model tree */
