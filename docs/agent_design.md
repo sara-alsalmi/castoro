@@ -1,4 +1,4 @@
-# TAKWEEN MOC agent - design
+# Súndoq (Castoro MOC agent) - design
 
 Management-of-Change assistant for a process engineer (Arabic or English). It turns a change
 request into a JSON Patch on a sandbox copy of `graph.json`, finds the affected part of the plant,
@@ -514,3 +514,51 @@ drawing_review; who, when). The report has sections for the checks that ran, "Ch
 source (engineer or demo, illustrative).
 `outputs/agent/reports/CR-xxx.md` is written only after the verifier has matched every number in it to
 a value in that CR's log (tool calls, engineer answers, engineer messages).
+
+## Enabling Claude (API)
+
+1. Copy `agent/.env.example` to `agent/.env` (git-ignored) and set `ANTHROPIC_API_KEY`, or set the
+   environment variable (the environment wins over the file). The key is read only from there and never logged.
+2. `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`), `AGENT_MAX_TOKENS`, `AGENT_LANGUAGE` (auto / en / ar).
+3. Run the CLI without `--offline`. Without a key it falls back to offline mode with a notice.
+4. Live test: `pytest -m api` with the key set.
+
+The LLM only chooses tools and words. It cannot confirm, approve or reject (deterministic parsing of the
+engineer's message), never does arithmetic, and `record_engineer_answers` refuses a value whose numbers are
+not in the engineer's latest message.
+
+## Enabling speech
+
+In the browser (Súndoq): hold the mic to talk or tap to start/stop; Esc cancels. The recording goes to
+`POST /api/agent/transcribe` (local Whisper, when installed as below); without it the browser's own speech
+recognition is used where available. The text is normalised (numbers, units, tags), unknown tags are
+highlighted, and nothing is sent until the engineer presses Send. Replies can be read aloud (speaker
+button, off by default). Dev test: `?fakeMic=1` with the `takween-agent-fake-stt` launch config.
+
+CLI:
+
+1. `pip install -r agent/requirements-speech.txt` (faster-whisper, sounddevice, numpy).
+2. Fetch a model once (nothing is downloaded at run time; `local_files_only=True`), e.g. in Python:
+   `from faster_whisper import WhisperModel; WhisperModel("small")` (needs internet once).
+   Sizes on CPU int8: `tiny` (~75 MB, fast, weak on Arabic), `base` (~145 MB), `small` (~480 MB, recommended
+   for Arabic + English), `medium` (~1.5 GB, better accuracy, slow on a laptop CPU).
+3. Set `STT_BACKEND=whisper` and `STT_MODEL=small` (environment or `agent/.env`).
+4. `python -m agent.cli --graph ... --offline --voice`: press Enter to speak, Enter again to stop; check the
+   transcript, answer the tag questions, then Enter = send, `e` = edit, `c` = cancel.
+
+## Known limits
+
+- Change kinds: resize a pump discharge/suction line or the line through an item, close/open a valve,
+  like-for-like replacement. Other changes are refused with the supported list.
+- Screening checks only (single-phase liquid, steady state). Out of scope: surge/water hammer, two-phase,
+  pipe stress, detailed heat transfer, control loop tuning (loops in the area are listed for review).
+- Identified unknown equipment is recorded but gets no type-specific check yet.
+- The OPEN100 graphs carry no process data, so every check needs the card first; most sheets end at NEEDS DATA.
+- Example requests still name untagged items by type and node id ("Close gate valve (<id>)"), as agreed earlier.
+- Check names and reasons in the result table stay English in Arabic replies (headers and verdicts are translated).
+- Deep-check thresholds in `triggers.yaml` are marked for review with a process engineer.
+- Report text is in English (chat replies follow the engineer's language).
+- The offline parser understands the phrasings in the tests; free wording is better with Claude.
+- An approved CR whose patch no longer applies to the latest approved version is refused; it must be
+  rejected and opened again (no automatic rebase).
+

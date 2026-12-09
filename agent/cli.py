@@ -3,7 +3,7 @@
   python -m agent.cli --graph simulation/data/graphs/open100_7.json --offline
   python -m agent.cli --graph simulation/data/graphs/open100_7.json --offline --demo
   python -m agent.cli --graph simulation/data/graphs/open100_7.json            (Claude, needs ANTHROPIC_API_KEY)
-  python -m agent.cli --graph ... --offline --voice                            (speech input, see docs/agent_status.md)
+  python -m agent.cli --graph ... --offline --voice                            (speech input, see docs/agent_design.md)
 
 Card answers: one 'F01 = value' per line; finish the block with an empty line.
 Commands: confirm / approve / reject [CR-xxx], status, card, quit.

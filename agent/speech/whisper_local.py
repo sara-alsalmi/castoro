@@ -1,7 +1,7 @@
 """WhisperLocal: offline speech-to-text with faster-whisper (optional dependency, CPU int8).
 
 Install: pip install -r agent/requirements-speech.txt. The model is loaded with local_files_only=True, so
-nothing is downloaded at run time; fetch it once yourself (see docs/agent_status.md, "Enabling speech").
+nothing is downloaded at run time; fetch it once yourself (see docs/agent_design.md, "Enabling speech").
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class WhisperLocal:
             self.model = WhisperModel(model_size, device=device, compute_type=compute_type, local_files_only=True)
         except Exception as exc:  # model not in the local cache
             raise SpeechUnavailable(f"whisper model '{model_size}' is not available locally ({type(exc).__name__}); "
-                                    "see docs/agent_status.md") from exc
+                                    "see docs/agent_design.md") from exc
         self.model_size = model_size
 
     def _record(self, wait_for_stop: Callable[[], object]) -> Any:

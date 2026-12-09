@@ -24,7 +24,7 @@ class NoSpeech:
     name = "none"
 
     def listen(self, wait_for_stop: Callable[[], object]) -> str:
-        raise SpeechUnavailable("speech input is off (STT_BACKEND=none); see docs/agent_status.md to enable it")
+        raise SpeechUnavailable("speech input is off (STT_BACKEND=none); see docs/agent_design.md to enable it")
 
 
 def make_speech(settings: Settings) -> SpeechInput:

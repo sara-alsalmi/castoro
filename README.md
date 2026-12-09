@@ -65,7 +65,7 @@ New drawings are the real test.
 | `simulation/viewer/` | Site and digital twin (React, three.js, Vite) |
 | `simulation/schema/`, `simulation/convert/` | Graph schema and the OPEN100 GraphML converter |
 | `simulation/cad/`, `simulation/blender/`, `simulation/assets/` | 3D equipment assets |
-| `docs/` | Agent design and status |
+| `docs/` | Agent design |
 
 ## Run (Windows, Python 3.11)
 
