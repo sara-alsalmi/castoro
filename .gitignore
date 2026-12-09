@@ -42,3 +42,6 @@ recognition/weights/*.pth
 # --- local assistant files (kept on this machine, not in the repo)
 CLAUDE.md
 .claude/
+
+# Blender MCP add-on (third-party, local tool only)
+simulation/blender/blender_mcp_addon.py
