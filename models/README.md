@@ -27,4 +27,3 @@ Headline numbers as the team reported them (their files, their metrics):
   links) / 0.770 (graph edges), node F1 0.872 (`graph/v5/RESULTS.md`). It scores equipment-to-equipment links and
   leaves arrows out.
 
-What the whole pipeline scores in this repository: [../recognition/RESULTS.md](../recognition/RESULTS.md).

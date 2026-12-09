@@ -42,7 +42,7 @@ CPU only: about 5 minutes for the models and a few more for OCR on a 3000 px she
 
 ## Results
 
-See [RESULTS.md](RESULTS.md). Read the caveat there first: the U-Net was trained on all 12 OPEN100 drawings and
+Not yet written for the whole pipeline. Caveat: the U-Net was trained on all 12 OPEN100 drawings and
 YOLO on 9 of them, so OPEN100 scores measure the graph building on drawings the models have seen.
 
 ## Setup
