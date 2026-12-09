@@ -1,0 +1,265 @@
+{
+  "n_stems": 12,
+  "n_prepared": 12,
+  "errors": [],
+  "classes_vocab": {
+    "arrow": 0,
+    "connector": 1,
+    "crossing": 2,
+    "general": 3,
+    "inlet/outlet": 4,
+    "instrumentation": 5,
+    "pump": 6,
+    "tank": 7,
+    "valve": 8
+  },
+  "unmapped_graph_classes": [],
+  "source": "candidates (model predictions, ground_truth_used=false)",
+  "candidate_dir": "<local_run>/fix3/candidates_final",
+  "train_graph_dir": "<local_run>/fix3/pkg/TAKWEEN_Graph_V5/candidate_graphs",
+  "reference_dir": "<local_run>/input/OPEN100",
+  "conversion": {
+    "0": {
+      "n_symbols": 153,
+      "n_points": 246,
+      "n_lines": 1353,
+      "lines_attached": 960,
+      "lines_unattached": 393,
+      "n_edges": 439,
+      "tol_px": 12.0
+    },
+    "1": {
+      "n_symbols": 120,
+      "n_points": 147,
+      "n_lines": 1341,
+      "lines_attached": 683,
+      "lines_unattached": 658,
+      "n_edges": 259,
+      "tol_px": 12.0
+    },
+    "10": {
+      "n_symbols": 226,
+      "n_points": 366,
+      "n_lines": 1789,
+      "lines_attached": 1191,
+      "lines_unattached": 598,
+      "n_edges": 507,
+      "tol_px": 12.0
+    },
+    "11": {
+      "n_symbols": 159,
+      "n_points": 222,
+      "n_lines": 1573,
+      "lines_attached": 1020,
+      "lines_unattached": 553,
+      "n_edges": 484,
+      "tol_px": 12.0
+    },
+    "2": {
+      "n_symbols": 158,
+      "n_points": 292,
+      "n_lines": 1644,
+      "lines_attached": 994,
+      "lines_unattached": 650,
+      "n_edges": 370,
+      "tol_px": 12.0
+    },
+    "3": {
+      "n_symbols": 98,
+      "n_points": 158,
+      "n_lines": 818,
+      "lines_attached": 494,
+      "lines_unattached": 324,
+      "n_edges": 171,
+      "tol_px": 12.0
+    },
+    "4": {
+      "n_symbols": 131,
+      "n_points": 216,
+      "n_lines": 1137,
+      "lines_attached": 680,
+      "lines_unattached": 457,
+      "n_edges": 296,
+      "tol_px": 12.0
+    },
+    "5": {
+      "n_symbols": 142,
+      "n_points": 221,
+      "n_lines": 1144,
+      "lines_attached": 676,
+      "lines_unattached": 468,
+      "n_edges": 375,
+      "tol_px": 12.0
+    },
+    "6": {
+      "n_symbols": 163,
+      "n_points": 235,
+      "n_lines": 1836,
+      "lines_attached": 944,
+      "lines_unattached": 892,
+      "n_edges": 297,
+      "tol_px": 12.0
+    },
+    "7": {
+      "n_symbols": 134,
+      "n_points": 209,
+      "n_lines": 1100,
+      "lines_attached": 719,
+      "lines_unattached": 381,
+      "n_edges": 257,
+      "tol_px": 12.0
+    },
+    "8": {
+      "n_symbols": 69,
+      "n_points": 95,
+      "n_lines": 654,
+      "lines_attached": 304,
+      "lines_unattached": 350,
+      "n_edges": 110,
+      "tol_px": 12.0
+    },
+    "9": {
+      "n_symbols": 88,
+      "n_points": 136,
+      "n_lines": 1104,
+      "lines_attached": 672,
+      "lines_unattached": 432,
+      "n_edges": 296,
+      "tol_px": 12.0
+    }
+  },
+  "provenance": {
+    "0": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "0.takween.json",
+      "candidate": "0.candidate.json",
+      "candidate_sha256": "c778cb8d9bcc755b24bd00aff18a96ee3dc19df092765f85591525b5077cd4be",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "1": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "1.takween.json",
+      "candidate": "1.candidate.json",
+      "candidate_sha256": "12e7b85357759ae2a41d77060ae8e1f95a9c6e66a0933f303d4be247b04cf406",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "10": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "10.takween.json",
+      "candidate": "10.candidate.json",
+      "candidate_sha256": "33b527b3d10d84e52100dc49d309f3d8ec84ebbc1916937770d2b64e6dff743a",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "11": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "11.takween.json",
+      "candidate": "11.candidate.json",
+      "candidate_sha256": "3469f5b8e5a3a2195dfa9ac2b431b40cd351efc1909fa8757cc0847d9a6ee6c8",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "2": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "2.takween.json",
+      "candidate": "2.candidate.json",
+      "candidate_sha256": "abe764f1ffa050eb0e84e44a36f2441b4802a7e0850dd6f68692a6463b51eab6",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "3": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "3.takween.json",
+      "candidate": "3.candidate.json",
+      "candidate_sha256": "d405558e0b197b632f0c62f9c4fd1e8387b20937d9b9fe8f092ffa2af1642fc5",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "4": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "4.takween.json",
+      "candidate": "4.candidate.json",
+      "candidate_sha256": "f21b6a33cbde72d45a28038212df00359640688137a65f3d242024c16fb9f502",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "5": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "5.takween.json",
+      "candidate": "5.candidate.json",
+      "candidate_sha256": "8a077bc055cf35dee923d6feb0903d7a480928152dc21a4de3b05ea8358408c1",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "6": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "6.takween.json",
+      "candidate": "6.candidate.json",
+      "candidate_sha256": "4c27b4eacbdc38906ce032ad7fad48adbf861b55287cc19c37f581b39f9db52a",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "7": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "7.takween.json",
+      "candidate": "7.candidate.json",
+      "candidate_sha256": "26a9afb76e9fe894f626f46034023bfd4ea6ec6e61a54f55e0a15d78a6dbdcfc",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "8": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "8.takween.json",
+      "candidate": "8.candidate.json",
+      "candidate_sha256": "fd23c330a2dea86a2898f5fb9f430c04d2ec4c1b42f6f677d8047a3e1205f403",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    },
+    "9": {
+      "assembly": "unet_lines_points_no_reconstruction",
+      "takween_json": "9.takween.json",
+      "candidate": "9.candidate.json",
+      "candidate_sha256": "1aba91cc619df5efcd839a5536491f227558849c0069ce26e44c857797a38d26",
+      "ground_truth_used": false,
+      "reconstruction": {
+        "applied": false,
+        "reason": "no features/fusion supplied"
+      }
+    }
+  }
+}

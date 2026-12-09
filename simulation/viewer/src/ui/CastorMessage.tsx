@@ -32,20 +32,20 @@ export type FieldLabels = Record<string, FieldLabel>;
 // ------------------------------------------------------------------ panel text (English / Arabic)
 
 const EN = {
-  greeting: "Hi, I'm Castor, the change review (MOC) agent. Describe a change to this sheet and I'll check it.\nI assist the engineer; I don't certify a design.",
+  greeting: "Hi, I'm Súndoq, the change review (MOC) agent. Ask about any part of this sheet, or describe a change and I'll check it.\nI assist the engineer; I don't certify a design.",
   connecting: "Connecting…",
   offline: "Offline",
   claude: "Claude",
   down: "agent server not running",
   thinking: "Thinking…",
   answering: "Answering",
-  placeholder: "Describe a change...",
+  placeholder: "Ask about a part, or describe a change…",
   serverDown: "The agent server is not running. Start it from the repo root with {cmd} ({dev} starts it for you).",
   openSheet: "Open a sheet first.",
   close: "Close (Esc)",
   send: "Send",
   langSwitch: "Language",
-  thinkingAria: "Castor is thinking",
+  thinkingAria: "Súndoq is thinking",
   state: { AWAITING_CONFIRMATION: "awaiting confirmation", AWAITING_DATA: "awaiting data", CHECKED: "checked", APPROVED: "approved", REJECTED: "rejected" } as Record<string, string>,
   act: { confirm: "Confirm", correction: "Correction…", approve: "Approve", reject: "Reject", status: "Status" },
   correctionPrefill: "correction: ",
@@ -103,6 +103,18 @@ const EN = {
   all: "All",
   viewReport: "View report",
   reportTitle: "Report {cr}",
+  plantBtn: "Plant data",
+  plantBtnTitle: "Values the checks need, filled once for this sheet",
+  plantTitle: "Plant data",
+  plantIntro: "Fill these once for this sheet. A change then asks only for what is still empty. Leave a field empty if you do not know it: Súndoq never assumes it.",
+  plantWhole: "Whole plant",
+  plantFilled: "{n} of {total} filled",
+  plantSave: "Save",
+  plantSaved: "{n} values saved.",
+  plantRefused: "{n} not accepted; the reason is under the field.",
+  plantStored: "saved {at}",
+  plantDown: "The agent server is not running, so plant data cannot be read or saved.",
+  plantNone: "No pump on this sheet: nothing to fill.",
   reportMissing: "The report is not available.",
   download: "Download",
   downloadTitle: "Save the report as a Markdown file (.md)",
@@ -115,27 +127,29 @@ const EN = {
   unknownValue: "unknown",
   undo: "Undo",
   stepOf: "Step {i} of 3 · {what}",
+  earlier: "Open change from earlier",
   stepBlocked: "cannot be approved yet",
   steps: { AWAITING_CONFIRMATION: "confirm the change", AWAITING_DATA: "fill the data", CHECKED: "approve or reject" } as Record<string, string>,
   notRun: (n: number) => (n === 1 ? "1 check not run" : `${n} checks not run`),
+  sources: "Where the values come from",
 };
 type Strings = typeof EN;
 
 const AR: Strings = {
-  greeting: "مرحبا، أنا كاستور، وكيل مراجعة التغييرات (MOC). صف تغييرا على هذه اللوحة وسأفحصه.\nأنا أساعد المهندس، ولا أعتمد التصميم.",
+  greeting: "مرحبا، أنا سُندُق، وكيل مراجعة التغييرات (MOC). اسألني عن أي قطعة في هذه اللوحة، أو صف تغييرا وسأفحصه.\nأنا أساعد المهندس، ولا أعتمد التصميم.",
   connecting: "جار الاتصال…",
   offline: "بدون اتصال",
   claude: "Claude",
   down: "خادم الوكيل لا يعمل",
   thinking: "يفكر…",
   answering: "يجيب",
-  placeholder: "صف التغيير...",
+  placeholder: "اسأل عن قطعة، أو صف تغييرا…",
   serverDown: "خادم الوكيل لا يعمل. شغّله من مجلد المشروع بالأمر {cmd} (الأمر {dev} يشغّله تلقائيا).",
   openSheet: "افتح لوحة أولا.",
   close: "إغلاق (Esc)",
   send: "إرسال",
   langSwitch: "اللغة",
-  thinkingAria: "كاستور يفكر",
+  thinkingAria: "سُندُق يفكر",
   state: { AWAITING_CONFIRMATION: "بانتظار التأكيد", AWAITING_DATA: "بانتظار البيانات", CHECKED: "تم الفحص", APPROVED: "معتمد", REJECTED: "مرفوض" },
   act: { confirm: "تأكيد", correction: "تصحيح…", approve: "اعتماد", reject: "رفض", status: "الحالة" },
   correctionPrefill: "تصحيح: ",
@@ -164,7 +178,7 @@ const AR: Strings = {
   sentMany: "أرسلتُ {n} قيمة: {list}",
   answered: "تمت الإجابة",
   table: { id: "الرقم", check: "الفحص", item: "العنصر", verdict: "النتيجة", reason: "السبب" },
-  verdict: { PASS: "ناجح", FAIL: "راسب", "NEEDS DATA": "بحاجة لبيانات", "NOT RUN": "لم يشغّل" },
+  verdict: { PASS: "مقبول", FAIL: "غير مقبول", "NEEDS DATA": "تنقصه بيانات", "NOT RUN": "لم يُشغَّل" },
   reviewNow: "راجع الآن",
   reviewNowTitle: "افتح وضع المراجعة على هذه العناصر (تنتظر الفحوصات حتى يتم تأكيد أو تصحيح كل منها)",
   change: "تغيير",
@@ -193,6 +207,18 @@ const AR: Strings = {
   all: "الكل",
   viewReport: "عرض التقرير",
   reportTitle: "تقرير {cr}",
+  plantBtn: "بيانات المصنع",
+  plantBtnTitle: "القيم التي تحتاجها الفحوص، تُعبّأ مرة واحدة لهذا المخطط",
+  plantTitle: "بيانات المصنع",
+  plantIntro: "عبّئها مرة واحدة لهذا المخطط، وبعدها أي تغيير يسأل فقط عن الناقص. اترك الحقل فارغاً إذا لا تعرفه: سُندُق لا يفترض أي قيمة.",
+  plantWhole: "المصنع كاملاً",
+  plantFilled: "{n} من {total} معبّأة",
+  plantSave: "حفظ",
+  plantSaved: "حُفظت {n} قيم.",
+  plantRefused: "{n} لم تُقبل؛ السبب تحت الحقل.",
+  plantStored: "محفوظة {at}",
+  plantDown: "خادم الوكيل لا يعمل، فلا يمكن قراءة بيانات المصنع أو حفظها.",
+  plantNone: "لا توجد مضخة في هذا المخطط: لا شيء للتعبئة.",
   reportMissing: "التقرير غير متاح.",
   download: "تحميل",
   downloadTitle: "حفظ التقرير كملف Markdown (.md)",
@@ -205,8 +231,10 @@ const AR: Strings = {
   unknownValue: "غير معروفة",
   undo: "تراجع",
   stepOf: "الخطوة {i} من 3 · {what}",
+  earlier: "تغيير مفتوح من قبل",
   stepBlocked: "لا يمكن اعتماده بعد",
   steps: { AWAITING_CONFIRMATION: "أكّد التغيير", AWAITING_DATA: "أكمل البيانات", CHECKED: "اعتمد أو ارفض" },
+  sources: "مصادر القيم",
   notRun: (n: number) => (n === 1 ? "فحص واحد لم يُشغَّل" : n === 2 ? "فحصان لم يُشغَّلا" : n <= 10 ? `${n} فحوص لم تُشغَّل` : `${n} فحصاً لم يُشغَّل`),
 };
 
@@ -257,6 +285,8 @@ export function Bidi({ text, rtl }: { text: string; rtl: boolean }): ReactNode {
 // ------------------------------------------------------------------ agent text with tables
 
 const VERDICT = /^(PASS|FAIL|NEEDS DATA|NOT RUN)$/;
+/** "- item", "* item", "• item", "1. item" */
+const LIST_ITEM = /^\s*(?:[-*•]|\d+[.)])\s+/;
 
 /** Agent text: plain lines, plus markdown-style tables (| a | b |) shown as real tables. */
 export function AgentText({ text, lang }: { text: string; lang: Lang }) {
@@ -265,7 +295,7 @@ export function AgentText({ text, lang }: { text: string; lang: Lang }) {
   const lines = text.split("\n");
   const out: ReactNode[] = [];
   const cell = (c: string, k: number): ReactNode => {
-    const v = c.trim();
+    const v = c.trim().replace(/^\*\*(.+)\*\*$/, "$1");     // a bold cell (the report's result column) shows as plain text or a chip
     if (VERDICT.test(v)) {
       return <td key={k}><span className={`verdict ${v === "PASS" ? "ok" : v === "FAIL" ? "bad" : v === "NOT RUN" ? "nr" : "nd"}`}>{t.verdict[v] ?? v}</span></td>;
     }
@@ -296,8 +326,16 @@ export function AgentText({ text, lang }: { text: string; lang: Lang }) {
       i++;
       continue;
     }
+    if (LIST_ITEM.test(lines[i])) {
+      const items: string[] = [];
+      const ordered = /^\s*\d+[.)]\s/.test(lines[i]);
+      while (i < lines.length && LIST_ITEM.test(lines[i])) items.push(lines[i++].replace(LIST_ITEM, "").replace(/`/g, ""));
+      const Tag = ordered ? "ol" : "ul";
+      out.push(<Tag key={`l${i}`} className="castor-list">{items.map((it, k) => <li key={k}><Bidi text={it} rtl={rtl} /></li>)}</Tag>);
+      continue;
+    }
     const block: string[] = [];
-    while (i < lines.length && !lines[i].trimStart().startsWith("|") && !/^#{1,6}\s/.test(lines[i])) block.push(lines[i++].replace(/`/g, ""));
+    while (i < lines.length && !lines[i].trimStart().startsWith("|") && !/^#{1,6}\s/.test(lines[i]) && !LIST_ITEM.test(lines[i])) block.push(lines[i++].replace(/`/g, ""));
     const s = block.join("\n").replace(/^\n+|\n+$/g, "");
     if (s) out.push(<p key={`p${i}`}><Bidi text={s} rtl={rtl} /></p>);
   }
@@ -308,8 +346,9 @@ export function AgentText({ text, lang }: { text: string; lang: Lang }) {
 
 /** **bold** and `code` inside one line; the text between keeps its Arabic / Latin direction. */
 function Inline({ text, rtl }: { text: string; rtl: boolean }): ReactNode {
-  return <>{text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
+  return <>{text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <b key={i}><Bidi text={part.slice(2, -2)} rtl={rtl} /></b>
+      : part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <i key={i}><Bidi text={part.slice(1, -1)} rtl={rtl} /></i>
       : part.startsWith("`") && part.endsWith("`") && part.length > 2 ? <code key={i} dir="ltr">{part.slice(1, -1)}</code>
       : part ? <Bidi key={i} text={part} rtl={rtl} /> : null)}</>;
 }

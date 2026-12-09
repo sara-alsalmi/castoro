@@ -14,9 +14,13 @@ values:
   fluid: water 20 degC
   flow_rate: 80
   length: 35
+  elbows: 0
   existing_nps: "6"
   expected_flow: 80
   pump_curve: "0:62, 80:56, 120:50, 160:41"
+  pump_carries_line_flow: "yes"
+  pump_efficiency: 70
+  motor_rating: 30
   static_head: 30
   min_continuous_flow: 25
   required_flow: 70

@@ -24,6 +24,8 @@ class ToolResult:
     missing: list[str] = field(default_factory=list)
     formula: str = ""
     references: list[str] = field(default_factory=list)
+    limit: str = ""                                         # the criterion the result is judged against
+    notes: list[str] = field(default_factory=list)          # assumptions and simplifications, named
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -34,6 +36,8 @@ class ToolResult:
             "missing": self.missing,
             "formula": self.formula,
             "references": self.references,
+            "limit": self.limit,
+            "notes": self.notes,
         }
 
 

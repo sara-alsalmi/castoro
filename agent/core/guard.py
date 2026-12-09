@@ -10,10 +10,12 @@ from typing import Iterable
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789.")
 NUM_RE = re.compile(r"(?<![\w.])-?\d+(?:[.,]\d+)?")
 LIST_MARK = re.compile(r"(?m)^\s*\d{1,2}[.)]\s+")
+# standard names are not values (ASME B31.3, API 610, ISA-5.1, IEC 61511, 29 CFR 1910.119)
+STD_NAME = re.compile(r"\b(?:ASME|API|ANSI|ASTM|ISA|IEC|ISO|NFPA|DIN|EN|BS|MSS|NACE|IEEE)(?:\s*/\s*[A-Z]+)?[\s-]*(?:RP|STD|SP|Std)?[\s-]*[A-Z]{0,2}\d+(?:[.-]\d+)*[A-Z]?\b|\b\d+\s*CFR\s*\d+(?:\.\d+)*")
 
 
 def _numbers(text: str) -> list[str]:
-    t = LIST_MARK.sub("", (text or "").translate(AR_DIGITS))
+    t = STD_NAME.sub(" ", LIST_MARK.sub("", (text or "").translate(AR_DIGITS)))
     return [m.group(0).replace(",", ".") for m in NUM_RE.finditer(t)]
 
 

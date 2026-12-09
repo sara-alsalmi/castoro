@@ -1,0 +1,281 @@
+{
+  "method": "isotonic (calibration.py), leave-one-drawing-out over 12 OPEN100 development drawings",
+  "all_candidate_pairs": {
+    "before": {
+      "n": 5351,
+      "ece": 0.0276,
+      "brier": 0.0398,
+      "reliability": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 4797,
+          "mean_prob": 0.007,
+          "observed": 0.025
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 163,
+          "mean_prob": 0.166,
+          "observed": 0.27
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 3,
+          "mean_prob": 0.273,
+          "observed": 0.667
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 38,
+          "mean_prob": 0.336,
+          "observed": 0.368
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 39,
+          "mean_prob": 0.485,
+          "observed": 0.641
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 33,
+          "mean_prob": 0.514,
+          "observed": 0.697
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 5,
+          "mean_prob": 0.678,
+          "observed": 1.0
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 7,
+          "mean_prob": 0.753,
+          "observed": 1.0
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 46,
+          "mean_prob": 0.833,
+          "observed": 0.804
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 220,
+          "mean_prob": 1.0,
+          "observed": 0.891
+        }
+      ]
+    },
+    "after": {
+      "n": 5351,
+      "ece": 0.0072,
+      "brier": 0.0389,
+      "reliability": [
+        {
+          "lo": 0.0,
+          "hi": 0.1,
+          "n": 4797,
+          "mean_prob": 0.026,
+          "observed": 0.026
+        },
+        {
+          "lo": 0.1,
+          "hi": 0.2,
+          "n": 1,
+          "mean_prob": 0.151,
+          "observed": 0.0
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 168,
+          "mean_prob": 0.266,
+          "observed": 0.292
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 10,
+          "mean_prob": 0.377,
+          "observed": 0.6
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 24,
+          "mean_prob": 0.432,
+          "observed": 0.167
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 6,
+          "mean_prob": 0.574,
+          "observed": 0.833
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 52,
+          "mean_prob": 0.656,
+          "observed": 0.673
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 12,
+          "mean_prob": 0.708,
+          "observed": 0.5
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 229,
+          "mean_prob": 0.874,
+          "observed": 0.913
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 52,
+          "mean_prob": 0.916,
+          "observed": 0.731
+        }
+      ]
+    }
+  },
+  "exported_links_score_ge_floor": {
+    "before": {
+      "n": 388,
+      "ece": 0.1082,
+      "brier": 0.1525,
+      "reliability": [
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 38,
+          "mean_prob": 0.336,
+          "observed": 0.368
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 39,
+          "mean_prob": 0.485,
+          "observed": 0.641
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 33,
+          "mean_prob": 0.514,
+          "observed": 0.697
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 5,
+          "mean_prob": 0.678,
+          "observed": 1.0
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 7,
+          "mean_prob": 0.753,
+          "observed": 1.0
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 46,
+          "mean_prob": 0.833,
+          "observed": 0.804
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 220,
+          "mean_prob": 1.0,
+          "observed": 0.891
+        }
+      ]
+    },
+    "after": {
+      "n": 388,
+      "ece": 0.0923,
+      "brier": 0.148,
+      "reliability": [
+        {
+          "lo": 0.2,
+          "hi": 0.3,
+          "n": 6,
+          "mean_prob": 0.273,
+          "observed": 1.0
+        },
+        {
+          "lo": 0.3,
+          "hi": 0.4,
+          "n": 9,
+          "mean_prob": 0.381,
+          "observed": 0.556
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.5,
+          "n": 22,
+          "mean_prob": 0.433,
+          "observed": 0.136
+        },
+        {
+          "lo": 0.5,
+          "hi": 0.6,
+          "n": 6,
+          "mean_prob": 0.574,
+          "observed": 0.833
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.7,
+          "n": 52,
+          "mean_prob": 0.656,
+          "observed": 0.673
+        },
+        {
+          "lo": 0.7,
+          "hi": 0.8,
+          "n": 12,
+          "mean_prob": 0.708,
+          "observed": 0.5
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.9,
+          "n": 229,
+          "mean_prob": 0.874,
+          "observed": 0.913
+        },
+        {
+          "lo": 0.9,
+          "hi": 1.0,
+          "n": 52,
+          "mean_prob": 0.916,
+          "observed": 0.731
+        }
+      ]
+    }
+  },
+  "note": "Decisions (connected / uncertain) are unchanged. Development data: every model saw these drawings."
+}

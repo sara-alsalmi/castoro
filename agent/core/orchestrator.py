@@ -19,6 +19,7 @@ import yaml
 from ..llm.base import LLMCallFailed, LLMClient
 from ..llm.tools_schema import SYSTEM_PROMPT, TOOLS
 from . import affected as aff
+from . import labels, scope, terms
 from . import render
 from . import short
 from . import metering
@@ -26,8 +27,8 @@ from .guard import invented_numbers
 from .card import answer_ops, build_card, now, open_fields, validate_answer, validate_card
 from .checks import NOT_RUN, Ctx, Values, evaluate, plan_quick, _Ids, source_text
 from .confidence import low_confidence
-from .graph_model import GraphIndex, load_graph, usable
-from .plantdata import PLANT_LEVEL, PlantData
+from .graph_model import GraphIndex, load_graph, usable, TYPE_WORDS
+from .plantdata import CHANGE_ONLY, PLANT_LEVEL, PlantData
 from .requirements import FIELDS
 from .resolver import Resolver
 from . import triggers as trg
@@ -84,6 +85,7 @@ class CR:
     demo_used: bool = False
     stored_list: list[dict] = field(default_factory=list)          # S1.. values listed at confirmation
     not_run: list[dict] = field(default_factory=list)
+    outside: list[dict] = field(default_factory=list)      # checks outside the core screening
     stage: str = ""
     graph_search: str = ""
     valves_open_confirmed: bool = False
@@ -129,7 +131,15 @@ class Reply:
             lines += short.check_lines(self.extra["checks"])
         if self.extra.get("hint"):
             lines.append(self.extra["hint"])
+        if self.extra.get("next"):
+            lines.append(self.extra["next"])
         return "\n".join(x for x in lines if x)
+
+
+def after_verdict(message: str, *heads: str) -> str:
+    """Keep the verdict sentence first: '<verdict>\n<heads>\n<rest of the message>'."""
+    first, _, rest = message.partition("\n")
+    return "\n".join(x for x in (first, *heads, rest) if x)
 
 
 class Orchestrator:
@@ -158,6 +168,13 @@ class Orchestrator:
 
     # ================================================================ chat entry point
     def handle(self, text: str, who: Optional[str] = None) -> Reply:
+        r = self._handle(text, who)
+        if self._lang == "ar":                # one Arabic term per idea, English in brackets on its first use
+            r.text = terms.bracket_first(r.text)
+            r.details = terms.bracket_first(r.details)
+        return r
+
+    def _handle(self, text: str, who: Optional[str] = None) -> Reply:
         who = who or self.engineer
         self._last_engineer_text = text
         self._lang = self.language if self.language in ("en", "ar") else detect_lang(text)
@@ -189,6 +206,12 @@ class Orchestrator:
         if p.kind == "yes" and self.pending_suggestion is not None:
             it, self.pending_suggestion = self.pending_suggestion, None
             return self._reply_create(it, who, text)
+        oos = scope.topic(text)
+        if oos is not None:                   # outside steady-state water hydraulics: one sentence, never a guess
+            msg = scope.reply(oos, self._lang)
+            if cr:
+                cr.log.event("out_of_scope", "agent", topic=oos, message=msg)
+            return Reply(msg, cr.id if cr else None, cr.state if cr else None)
         if self.llm is not None:
             return self._llm_turn(text, who, p, cr)
         return self._offline_turn(p, cr, who, text)
@@ -264,8 +287,7 @@ class Orchestrator:
         self._apply_plan(cr)
         out = self._confirmation_payload(cr)
         changed = render.word_diff(old_words, plan.words, cr.lang)
-        out["message"] = render.t(cr.lang, "corrected_short", cr=cr.id, what=changed) + "\n" + \
-            render.t(cr.lang, "confirm_next_short", cr=cr.id)
+        out["message"] = render.t(cr.lang, "corrected_short", cr=cr.id, what=changed)
         return out
 
     def tool_find_affected_area(self, cr_id: str) -> dict:
@@ -331,14 +353,14 @@ class Orchestrator:
                                "demo": demo})
             ref = ("node", fld["item_ref"]["id"]) if fld["item_ref"]["kind"] == "node" else \
                 ("line", tuple(fld["item_ref"]["edges"]))
-            if fld["field"] in PLANT_LEVEL:
+            if fld["field"] in PLANT_LEVEL or fld["field"] in CHANGE_ONLY:
                 prop = {"value": val, "source": "engineer", "method": method}
                 if fld["unit"] not in ("-", ""):
                     prop["unit"] = fld["unit"]
                 cr.plant_answers[fld["field"]] = prop
             if demo:
                 cr.demo_used = True
-            elif not FIELDS[fld["field"]].writes_subtype:
+            elif not FIELDS[fld["field"]].writes_subtype and fld["field"] not in CHANGE_ONLY:
                 self.plant.put(fld["field"], ref, fld["item_tag"], val, fld["unit"], by, cr.id)
                 cr.log.event("plant_data", "agent", action="stored", field=fld["field"], item=fld["item_tag"],
                              path=self._rel(self.plant.path))
@@ -364,6 +386,49 @@ class Orchestrator:
         if cr.state == "AWAITING_CONFIRMATION":
             return {"ok": False, "message": "the change is not confirmed by the engineer yet"}
         return {"state": cr.state, "what_if": cr.whatif}
+
+    def tool_describe_item(self, item: str = "") -> dict:
+        """Read-only facts from the drawing for questions (no change request): one item, or a sheet summary.
+        Values carry their source; assumed values are marked, nothing is computed."""
+        gi = self.base_gi
+
+        def prop(pv: Optional[dict]) -> Optional[dict]:
+            if not pv or pv.get("value") in (None, ""):
+                return None
+            out = {"value": pv["value"], "source": pv.get("source", "?")}
+            if pv.get("unit"):
+                out["unit"] = pv["unit"]
+            return out
+
+        if not item.strip():
+            counts: dict[str, int] = {}
+            for nid in gi.nodes:
+                w = TYPE_WORDS.get(gi.node_type(nid), gi.node_type(nid))
+                counts[w] = counts.get(w, 0) + 1
+            return {"sheet": gi.sheet_id, "items_by_type": counts, "tags": sorted({t for t, _ in gi.tags()}),
+                    "pipe_segments": sum(1 for e in gi.edges.values() if e["kind"] == "pipe")}
+        m = gi.find(item)
+        ids = m.exact or gi.find_in_text(item).exact
+        if not ids:
+            return {"found": False, "close_tags": [t for t, _ in m.suggestions]}
+        out = []
+        for nid in ids[:3]:
+            n = gi.nodes[nid]
+            conns = []
+            for e in gi.adj.get(nid, [])[:12]:
+                o = gi.other(e, nid)
+                conns.append({"item": gi.label(o), "type": TYPE_WORDS.get(gi.node_type(o), gi.node_type(o)),
+                              "line_no": (e.get("line_no") or {}).get("value"),
+                              "nps": prop(e["props"].get("nps")), "role": gi.port_role(nid, gi.port_of(e, nid))})
+            st = n.get("state") or {}
+            out.append({"item": gi.label(nid), "type": TYPE_WORDS.get(gi.node_type(nid), gi.node_type(nid)),
+                        "subtype": prop(n.get("subtype")), "tag": prop(n.get("tag")),
+                        "state": prop(st) if st.get("value") else None,
+                        "properties": {k: prop(v) for k, v in (n.get("props") or {}).items()
+                                       if k != "gt_label" and isinstance(v, dict) and prop(v)},
+                        "connected": conns})
+        return {"found": True, "items": out,
+                "note": "source 'assumption' means not on the drawing; say so when you use it"}
 
     def tool_get_status(self, cr_id: Optional[str] = None) -> dict:
         cr = self._cr(cr_id)
@@ -391,7 +456,7 @@ class Orchestrator:
                      values_used=cr.stored_list)
         res = self._run_pipeline(cr)
         head = render.t(cr.lang, "confirmed", cr=cr.id, who=who)
-        return Reply(head + "\n" + res["message"], cr.id, cr.state, cr.card, res, details=res.get("details", ""),
+        return Reply(after_verdict(res["message"], head), cr.id, cr.state, cr.card, res, details=res.get("details", ""),
                      extra=res["extra"])
 
     def confirm_assumption(self, cr: Optional[CR], who: str) -> Reply:
@@ -438,8 +503,11 @@ class Orchestrator:
         cr.log.event("decision", who, decision="approved", version=self._rel(written), applied_on=latest_src)
         cr.state = "APPROVED"
         self.active = None
-        return Reply(render.t(lang, "approved", cr=cr.id, who=who, path=self._rel(written), report=self._rel(rpath)),
-                     cr.id, cr.state, data={"version": str(written), "report": str(rpath)})
+        text = render.t(lang, "approved", cr=cr.id, who=who, path=written.stem, report=self._rel(rpath))
+        if cr.demo_used:                         # the viewer skips demo versions: say so instead of a silent no-change
+            head, _, nxt = text.rpartition("\n")
+            text = "\n".join([head, render.t(lang, "approved_demo"), nxt])
+        return Reply(text, cr.id, cr.state, data={"version": str(written), "report": str(rpath)})
 
     def reject(self, cr: Optional[CR], who: str) -> Reply:
         if cr is None:
@@ -485,10 +553,10 @@ class Orchestrator:
                render.t(lang, "area_short", n=cr.area["n_items"])]
         w = cr.plan.words
         if w.get("from_mismatch"):              # the stated size is not what the graph holds: say so up front
-            msg.insert(2, render.t(lang, "from_mismatch", stated=w["stated_from"], frm=w["from"]))
+            msg.insert(2, render.t(lang, "from_mismatch", stated=w["stated_from"], frm=w["from"]) + " "
+                       + render.t(lang, "from_used_" + w.get("from_used", "stated")))
         if low:
             msg.append(render.t(lang, "conf_first", n=len({(r["kind"], r["id"]) for r in low})))
-        msg.append(render.t(lang, "confirm_next_short", cr=cr.id))
         values = short.value_rows(cr.stored_list, lang)
         parts = [render.change_text(cr.plan.words, cr.plan.classification, lang), "",
                  render.area_text(cr.area, lang)]
@@ -500,7 +568,8 @@ class Orchestrator:
             parts += ["", render.t(lang, "conf_list")] + [f"- {render.conf_row(r)}" for r in low]
         parts += ["", render.items_list(cr.sandbox.index, cr.area, lang)]
         extra = {"values": values,
-                 "assumptions": short.assumption_rows(cr.area, cr.valves_open_confirmed, lang)}
+                 "assumptions": short.assumption_rows(cr.area, cr.valves_open_confirmed, lang),
+                 "next": render.t(lang, "confirm_next_short", cr=cr.id)}
         return {"ok": True, "cr_id": cr.id, "state": cr.state, "classification": cr.plan.classification,
                 "diff": cr.plan.ops, "words": cr.plan.words, "low_confidence": low, "values_used": cr.stored_list,
                 "area": {k: v for k, v in cr.area.items() if k not in ("nodes", "edges")}, "message": "\n".join(msg),
@@ -520,7 +589,7 @@ class Orchestrator:
         seen: set = set()
         rows: list[dict] = []
         keys_line = ["flow_rate", "expected_flow", "length", "fluid", "existing_nps", "inside_diameter_existing",
-                     "inside_diameter", "roughness", "velocity_limit", "dp_limit"]
+                     "inside_diameter", "roughness", "velocity_limit", "dp_limit", "fittings"]
         refs: list[tuple[tuple, str]] = []
         for s in plan_quick(ctx, _Ids()):
             refs += [(nd.ref, nd.key) for nd in s.needs]
@@ -532,7 +601,7 @@ class Orchestrator:
                 continue
             seen.add(ident)
             p = v.raw(ref, key)
-            if p is None or p.get("source") not in ("engineer", "reference", "rule"):
+            if p is None or p.get("source") not in ("engineer", "reference", "rule", "drawing"):
                 continue
             if p.get("source") == "engineer" and not str(p.get("method", "")).startswith("stored"):
                 continue                       # stated in this request (e.g. the old size): not a stored value
@@ -554,15 +623,20 @@ class Orchestrator:
             cr.log.event("tool_call", "agent", tool=r["tool"], check=r["id"], name=r["name"], item=r["item"],
                          what_if=r["what_if"], inputs=r["inputs"], outputs=r["outputs"], verdict=r["verdict"],
                          reason=r["reason"], missing=r["missing"], formula=r["formula"], references=r["references"],
-                         tier=r["tier"], trigger=r["trigger"])
+                         limit=r.get("limit", ""), notes=r.get("notes", []), tier=r["tier"], trigger=r["trigger"])
         shown = [r for r in results if r.get("show", True)]
         cr.results = [r for r in shown if not r["what_if"]]
         cr.whatif = [r for r in shown if r["what_if"]]
         cr.not_run = [r for r in shown if r["verdict"] == NOT_RUN]
+        cr.outside = list({(r["name"], r["item"]): r for r in results if r.get("scope") == "future"}.values())
         cr.log.event("verdict", "agent", verdicts={r["id"]: r["verdict"] for r in shown}, stage=stage)
         lang = cr.lang
         # short reply: at most a few lines; one row per check (structured); everything else in Details
-        parts: list[str] = []
+        parts: list[str] = [short.verdict_line(cr.id, shown, lang, bool(needs))]
+        key = short.key_result(shown, lang)
+        if key:
+            parts.append(key)
+        nxt = ""
         cr.graph_search = render.graph_search(ctx, lang)
         if cr.graph_search:
             parts.append(cr.graph_search)
@@ -574,18 +648,19 @@ class Orchestrator:
             cr.log.event("card", "agent", card_id=card["card_id"], status="open", card=card)
             if stage == "quick":
                 qn = short.QUICK_NAME.get(cr.intent.kind, ("check", "الفحص"))
-                parts.append(render.t(lang, "values_needed_1" if len(needs) == 1 else "values_needed", n=len(needs),
-                                      check=qn[1] if lang == "ar" else qn[0]))
+                nxt = render.t(lang, "values_needed_1" if len(needs) == 1 else "values_needed", n=len(needs),
+                               check=qn[1] if lang == "ar" else qn[0])
             else:
-                parts.append(short.deep_reason(results, len(needs), lang)
-                             or render.t(lang, "next_card_deep", n=len(needs)))
+                names = list(dict.fromkeys(c.split(" ", 1)[1] for n in needs for c in n.checks if " " in c))
+                nxt = (short.deep_reason(results, len(needs), lang, names)
+                       or render.t(lang, "next_card_deep", n=len(needs)))
         else:
             cr.state = "CHECKED"
             fails = [r for r in cr.results if r["verdict"] == "FAIL"]
             pending = [r for r in cr.results if r["verdict"] == "NEEDS DATA"]
-            parts.append(render.t(lang, "next_blocked_fail", cr=cr.id, n=len(fails)) if fails
-                         else render.t(lang, "checked_needs", cr=cr.id, n=len(pending)) if pending
-                         else render.t(lang, "next_approve", cr=cr.id))
+            nxt = (render.t(lang, "next_blocked_fail", cr=cr.id, n=len(fails)) if fails
+                   else render.t(lang, "checked_needs", cr=cr.id, n=len(pending)) if pending
+                   else render.t(lang, "next_approve", cr=cr.id))
         shown_rows = cr.results + cr.whatif
         # Details: full table, formulas, inputs and sources, what-if, other sheets, item list
         det = [render.t(lang, "results_head", cr=cr.id)]
@@ -597,7 +672,8 @@ class Orchestrator:
             det += ["", cont]
         det += ["", render.items_list(cr.sandbox.index, cr.area, lang)]
         hint = render.t(lang, "demo_hint") if card is not None and self.demo is not None else ""
-        extra = {"checks": short.check_rows(shown_rows, lang, card, bool(cr.unknown_fields)), "hint": hint}
+        extra = {"checks": short.check_rows(shown_rows, lang, card, bool(cr.unknown_fields)), "hint": hint,
+                 "next": nxt}
         return {"state": cr.state, "results": cr.results, "what_if": cr.whatif, "card": cr.card, "stage": stage,
                 "message": "\n".join(parts), "details": "\n".join(det), "extra": extra}
 
@@ -615,7 +691,7 @@ class Orchestrator:
             "lang": cr.lang, "report_path": self._rel(self.reports_dir / f"{cr.id}.md"),
             # the surge note on closing a valve applies only to a valve with an actuator (fail position check ran)
             "actuated": any(r["name"].startswith("Fail position") and r["verdict"] != "NOT RUN" for r in cr.results),
-            "demo": cr.demo_used, "not_run": cr.not_run, "graph_search": cr.graph_search,
+            "demo": cr.demo_used, "not_run": cr.not_run, "outside": cr.outside, "graph_search": cr.graph_search,
             "continues": cr.area.get("continues", []), "values_used": cr.stored_list,
             "unknowns": [{"item_tag": f["item_tag"], "field": f["field"], "unit": f["unit"], "card_id": c["card_id"],
                           "ts": f["answer"]["at"]} for c in cr.cards for f in c["fields"]
@@ -623,9 +699,10 @@ class Orchestrator:
         }
         text = build_report(d)
         idents = [cr.id, "RFC 6902", "MOC", "P&ID", "PSSR", gi.sheet_id, d["base_graph"], self._rel(self.graph_path),
-                  d["version"] or "", d["report_path"]]
+                  d["version"] or "", Path(str(d["version"] or "")).stem, d["report_path"]]
         idents += [gi.label(n) for n in gi.nodes] + list(gi.nodes) + list(gi.edges)
         idents += [c["card_id"] for c in cr.cards]
+        idents += [labels.field_name(x["key"], cr.lang) for x in cr.stored_list]     # e.g. "90 degree elbows" is a name
         idents += [e["line_no"]["value"] for e in self.base["edges"] if e["line_no"].get("value")]
         bad = verify_report(text, cr.log.events(), idents)
         path = self.reports_dir / f"{cr.id}.md"
@@ -690,7 +767,11 @@ class Orchestrator:
                 continue
             ref = ("node", row["ref"][1]) if row["ref"][0] == "node" else ("line", tuple(row["ref"][1]))
             old = row["value"]
-            self.plant.put(row["key"], ref, row["item"], val, unit, who, cr.id)
+            if row["key"] in CHANGE_ONLY:
+                cr.plant_answers[row["key"]] = {"value": val, "source": "engineer", "method": "entered for this change",
+                                                **({"unit": unit} if unit not in ("-", "") else {})}
+            else:
+                self.plant.put(row["key"], ref, row["item"], val, unit, who, cr.id)
             cr.log.event("stored_value_changed", who, field=row["key"], item=row["item"], old=old, value=val, unit=unit)
             done.append(f"{row['item']} {render.field_name(row['key'], cr.lang)}: {val} {'' if unit in ('-', '') else unit}".strip())
         out = self._confirmation_payload(cr)
@@ -717,7 +798,7 @@ class Orchestrator:
         lang = cr.lang
         head = render.t(lang, "demo_loaded", n=out["accepted"])
         if "pipeline" in out:
-            return Reply(head + "\n" + out["pipeline"]["message"], cr.id, cr.state, cr.card, out,
+            return Reply(after_verdict(out["pipeline"]["message"], head), cr.id, cr.state, cr.card, out,
                          details=out["pipeline"].get("details", ""), extra=out["pipeline"]["extra"])
         return Reply(head + "\n" + render.t(lang, "card_left", n=out["open"], card=card["card_id"]), cr.id, cr.state,
                      card, out)
@@ -786,6 +867,11 @@ class Orchestrator:
 
     def _problem_text(self, prob: dict) -> str:
         args = {k: (", ".join(v) if isinstance(v, list) else v) for k, v in prob.items() if k != "key"}
+        if self._lang == "ar":
+            from .labels import words_ar
+            args = {k: (words_ar(v) if k in ("line", "src") and isinstance(v, str) else v) for k, v in args.items()}
+            if "state" in args:
+                args["state"] = {"closed": "مغلق", "open": "مفتوح"}.get(args["state"], args["state"])
         return render.t(self._lang, prob.get("key", "not_understood"), **args)
 
     def _status_text(self, cr: Optional[CR]) -> str:
@@ -813,10 +899,38 @@ class Orchestrator:
             return Reply(render.t(self._lang, "tag_suggest", target=text, suggestions=", ".join(sugg)) +
                          ("\nReply 'yes' to use " if self._lang == "en" else "\nاكتب 'نعم' لاستخدام ") + sugg[0] + ".")
         if not it.target:
+            tag = re.search(r"\b[A-Z]{1,6}[- ]?[A-Z]{0,4}-?\d{2,5}[A-Z]?\b", text)
+            if tag:
+                return Reply(render.t(self._lang, "tag_missing", tag=tag.group(0),
+                                      example=self._example(it.kind, tag.group(0))))
             return Reply(render.t(self._lang, "not_understood"))
         out = self.tool_create_change_request(it.kind, it.target, it.side, it.from_nps, it.to_nps, it.same_attributes,
                                               text, who)
         return self._create_reply(out, text)
+
+    def _example(self, kind: str, typed: str = "") -> str:
+        """A request of the same kind with a real tag of this drawing (the closest to the typed one if any)."""
+        ar = self._lang == "ar"
+        gi = self.base_gi
+
+        def first_tag(typ: str) -> Optional[str]:
+            near = [n for _, n in gi.find(typed, [typ]).suggestions if gi.node_type(n) == typ] if typed else []
+            real = [n for t, n in gi.tags() if gi.node_type(n) == typ and "XXX" not in t.upper()]
+            prefix = re.match(r"[A-Za-z]+", typed or "")
+            same = [n for n in real if prefix and (gi.tag(n) or "").upper().startswith(prefix.group(0).upper())]
+            pool = near or same or real
+            return gi.tag(pool[0]) if pool else None
+        if kind in ("close_valve", "open_valve", "replace_like_for_like"):
+            tag = first_tag("valve")
+            if tag:
+                verb = {"close_valve": ("Close", "أغلق"), "open_valve": ("Open", "افتح"),
+                        "replace_like_for_like": ("Replace like for like", "استبدل بمثيل مطابق")}[kind]
+                return f"{verb[1] if ar else verb[0]} {tag}"
+        tag = first_tag("pump")
+        if tag:
+            return (f"قلل خط الطرد للمضخة {tag} من 6 in إلى 4 in" if ar
+                    else f"Reduce the discharge line of {tag} from 6 in to 4 in")
+        return "-"
 
     def _create_reply(self, out: dict, text: str) -> Reply:
         if not out["ok"]:
@@ -860,7 +974,7 @@ class Orchestrator:
         if out.get("skipped"):
             heads.append(render.t(lang, "unknown_kept", n=out["skipped"]))
         if "pipeline" in out:
-            return Reply("\n".join(heads + [out["pipeline"]["message"]]), cr.id, cr.state, cr.card, out,
+            return Reply(after_verdict(out["pipeline"]["message"], *heads), cr.id, cr.state, cr.card, out,
                          details=out["pipeline"].get("details", ""), extra=out["pipeline"]["extra"])
         parts = heads
         if out.get("unknown"):
@@ -901,6 +1015,8 @@ class Orchestrator:
                 out = self.tool_run_checks(args["cr_id"])
             elif name == "run_what_if":
                 out = self.tool_run_what_if(args["cr_id"])
+            elif name == "describe_item":
+                out = self.tool_describe_item(args.get("item", ""))
             else:
                 out = self.tool_get_status(args.get("cr_id"))
         except KeyError as exc:
@@ -984,7 +1100,7 @@ class Orchestrator:
         else:
             bad = invented_numbers(final_text, sources)
             lines = [x for x in final_text.strip().splitlines() if x.strip()]
-            if final_text.strip() and not bad and len(lines) <= 5:
+            if final_text.strip() and not bad and len(lines) <= 8:
                 shown = "claude"
                 r = Reply("\n".join(lines), cur.id if cur else None, cur.state if cur else None)
             else:

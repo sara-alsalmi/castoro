@@ -68,7 +68,7 @@ def test_deterministic_reply_wins_over_claude_text(tmp_path: Path):
         {"text": "Here is the change: inside diameter goes from 154 to 99 mm."}])
     o = Orchestrator(G7, tmp_path, llm=llm)
     r = o.handle(RESIZE)
-    assert r.cr_id == "CR-001" and r.text.startswith("CR-001 - please confirm") and "99" not in r.full
+    assert r.cr_id == "CR-001" and r.text.startswith("CR-001: not checked yet.") and "99" not in r.full
     assert r.extra["values"] and r.data["llm"]["shown"] == "deterministic"
 
 
@@ -89,7 +89,7 @@ def test_api_failure_says_so_and_continues_offline(tmp_path: Path):
     r = o.handle(RESIZE)
     first, rest = r.text.split("\n", 1)
     assert first == "Claude is not reachable (no network); answered offline."
-    assert r.cr_id == "CR-001" and rest.startswith("CR-001 - please confirm")
+    assert r.cr_id == "CR-001" and rest.startswith("CR-001: not checked yet.")
     assert o.llm_messages == []                                         # conversation left valid
     r = o.handle("confirm CR-001")                                     # deterministic in every mode
     assert r.state == "AWAITING_DATA"
@@ -122,11 +122,12 @@ def test_after_confirm_one_line_and_card_without_internal_names(tmp_path: Path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     r = o.handle("confirm CR-001")
-    assert r.text.splitlines()[-1] == "3 values needed for the line check."
+    assert r.text.splitlines()[0] == "CR-001 is not decided yet: 1 check needs data."
+    assert r.extra["next"] == "4 values needed for the line check." and r.full.endswith(r.extra["next"])
     assert "NEEDS DATA |" not in r.text and not INTERNAL.search(r.full) and not INTERNAL.search(r.details)
-    assert r.card and len(r.card["fields"]) == 3
-    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC")
-    assert r.text.splitlines()[-1].startswith("Line loss rose ") and r.text.endswith("so I need 4 values to check the pump operating point.")
+    assert r.card and len(r.card["fields"]) == 4
+    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
+    assert r.extra["next"].startswith("Line loss rose ") and r.extra["next"].endswith("so I need 7 values to check the pump operating point and motor power.")
     rows = {c["id"]: c for c in r.extra["checks"]}
     assert rows["C01"]["verdict"] == "PASS" and rows["C01"]["reason"].startswith("velocity ")
     assert "formula" not in r.full and "Swamee" in r.details                 # formulas and sources in Details
@@ -137,12 +138,12 @@ def test_unknown_answer_is_never_used_and_not_asked_again(tmp_path: Path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     o.handle("confirm CR-001")
-    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC")
-    assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 4
-    r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown")
-    assert r.text.startswith("Noted: 4 values left as unknown.")
+    r = o.handle("F01 = 80 m3/h\nF02 = 35 m\nF03 = water 25 degC\nF04 = 0")
+    assert r.card and r.card["stage"] == "deep" and len(r.card["fields"]) == 7      # pump and motor data
+    r = o.handle("F01 = unknown\nF02 = unknown\nF03 = unknown\nF04 = unknown\nF05 = unknown\nF06 = unknown\nF07 = unknown")
+    assert r.text.startswith("CR-001 is not decided yet: 1 check needs data.\nNoted: 7 values left as unknown.")
     assert r.card is None and r.state == "CHECKED"                       # the same values are not asked again
-    assert "cannot be approved yet" in r.text
+    assert "cannot be approved yet" in r.extra["next"]
     rows = {c["id"]: c for c in r.extra["checks"]}
     assert rows["C02"]["verdict"] == "NEEDS DATA"                         # the pump check stays without data
     assert "cannot be approved" in o.handle("approve CR-001").text        # approval still blocked
@@ -156,7 +157,7 @@ def test_arabic_check_names_and_verdicts(tmp_path: Path):
     r = o.handle(RESIZE_AR)
     assert r.cr_id == "CR-001"
     r = o.handle("أؤكد CR-001")
-    assert re.search("(قيم|قيمتان|قيمة) مطلوب", r.text)
+    assert re.search("(قيم|قيمتان|قيمة) مطلوب", r.extra["next"])
     row = r.extra["checks"][0]
     assert row["name"] == "فحص سرعة الخط وفقد الضغط" or re.search(r"[؀-ۿ]", row["name"])
     assert row["verdict_label"] == "تنقصه بيانات" and re.search(r"[؀-ۿ]", row["reason"])
@@ -191,12 +192,12 @@ def _args(tmp_path: Path):
 
 
 def test_cli_multiline_answer_block_f03_accepted(tmp_path: Path):
-    lines = [RESIZE, "confirm", "F01 = 80 m3/h", "F02 = 35 m", "F03 = water 25 degC", "", "reject", "quit"]
+    lines = [RESIZE, "confirm", "F01 = 80 m3/h", "F02 = 35 m", "F03 = water 25 degC", "F04 = 0", "", "reject", "quit"]
     it = iter(lines)
     out: list[str] = []
     cli.run(_args(tmp_path), input_fn=lambda p="": next(it), print_fn=out.append)
     text = "\n".join(out)
-    assert "Got it, 3 values saved." in text and "not accepted" not in text
+    assert "Got it, 4 values saved." in text and "not accepted" not in text
 
 
 def test_answer_for_a_field_not_on_the_card_is_named(tmp_path: Path):
@@ -209,9 +210,9 @@ def test_answer_for_a_field_not_on_the_card_is_named(tmp_path: Path):
     o.handle("reject CR-001")
     o.handle(RESIZE)
     r = o.handle("confirm CR-002")
-    assert [f["field"] for f in r.card["fields"]] == ["flow_rate", "length"]
-    r = o.handle("F01 = 80 m3/h\nF03 = water 25 degC")
-    assert "F03 is not on D02-1" in r.text or re.search(r"F03 is not on \S+ \(fields F01-F02\)", r.text), r.text
+    assert [f["field"] for f in r.card["fields"]] == ["flow_rate", "length", "elbows"]
+    r = o.handle("F01 = 80 m3/h\nF04 = water 25 degC")
+    assert "F04 is not on D02-1" in r.text or re.search(r"F04 is not on \S+ \(fields F01-F03\)", r.text), r.text
     assert "()" not in r.text
     o.handle("reject CR-002")
 
@@ -267,3 +268,17 @@ def test_natural_count_lines_en_ar():
     for lang in ("en", "ar"):
         for key, d in render.T[lang].items():
             assert "(s)" not in d, (lang, key)
+
+
+def test_after_change_diameter_not_reused_by_a_later_change(tmp_path: Path):
+    """An inside diameter typed for one change must not replace the size-derived value of the next change."""
+    o = Orchestrator(G7, tmp_path)
+    o.handle(RESIZE)
+    o.plant.put("inside_diameter", ("line", tuple(o.crs["CR-001"].plan.line.edges)),
+                "discharge line of ACW-PU-211A", 50.0, "mm", "engineer", "CR-001")     # e.g. an older store
+    o.handle("reject CR-001")
+    o2 = Orchestrator(G7, tmp_path)
+    r = o2.handle(RESIZE)
+    d = next(v for v in r.extra["values"] if "Inside diameter" in v["label"])
+    assert "102.3" in __import__("agent.core.short", fromlist=["value_line"]).value_line(d)
+    o2.handle("reject " + r.cr_id)

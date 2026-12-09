@@ -1,0 +1,110 @@
+{
+  "tile1500_stride1100_imgsz2016": {
+    "all": {
+      "micro_f1": 0.7585,
+      "tp_fp_fn": [
+        1363,
+        792,
+        76
+      ],
+      "per_class_f1": {
+        "arrow": 0.912,
+        "general": 0.608,
+        "inlet/outlet": 0.733,
+        "instrumentation": 0.906,
+        "pump": 0.364,
+        "tank": 0.229,
+        "valve": 0.708
+      }
+    },
+    "held_out": {
+      "micro_f1": 0.7815,
+      "tp_fp_fn": [
+        338,
+        172,
+        17
+      ],
+      "per_class_f1": {
+        "arrow": 0.922,
+        "general": 0.677,
+        "inlet/outlet": 0.808,
+        "instrumentation": 0.916,
+        "pump": 0.0,
+        "tank": 0.244,
+        "valve": 0.724
+      }
+    }
+  },
+  "tile2000_stride1500_imgsz1024": {
+    "all": {
+      "micro_f1": 0.8962,
+      "tp_fp_fn": [
+        1425,
+        316,
+        14
+      ],
+      "per_class_f1": {
+        "arrow": 0.942,
+        "general": 0.848,
+        "inlet/outlet": 0.896,
+        "instrumentation": 0.946,
+        "pump": 0.552,
+        "tank": 0.565,
+        "valve": 0.909
+      }
+    },
+    "held_out": {
+      "micro_f1": 0.8889,
+      "tp_fp_fn": [
+        344,
+        75,
+        11
+      ],
+      "per_class_f1": {
+        "arrow": 0.912,
+        "general": 0.865,
+        "inlet/outlet": 0.923,
+        "instrumentation": 0.953,
+        "pump": 0.364,
+        "tank": 0.545,
+        "valve": 0.908
+      }
+    }
+  },
+  "tile2000_stride1500_imgsz2016": {
+    "all": {
+      "micro_f1": 0.8447,
+      "tp_fp_fn": [
+        1417,
+        499,
+        22
+      ],
+      "per_class_f1": {
+        "arrow": 0.929,
+        "general": 0.726,
+        "inlet/outlet": 0.769,
+        "instrumentation": 0.947,
+        "pump": 0.577,
+        "tank": 0.409,
+        "valve": 0.861
+      }
+    },
+    "held_out": {
+      "micro_f1": 0.8429,
+      "tp_fp_fn": [
+        346,
+        120,
+        9
+      ],
+      "per_class_f1": {
+        "arrow": 0.915,
+        "general": 0.765,
+        "inlet/outlet": 0.8,
+        "instrumentation": 0.953,
+        "pump": 0.444,
+        "tank": 0.389,
+        "valve": 0.843
+      }
+    }
+  }
+}

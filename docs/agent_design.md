@@ -35,7 +35,7 @@ agent/
   llm/                 LLMClient interface, AnthropicClient (SDK tool use), ScriptedClient (tests)
   speech/              SpeechInput: NoSpeech, WhisperLocal (optional), FakeTranscriber; normalise.py
   cli.py               terminal chat loop (--offline, --voice)
-  server.py            local HTTP bridge for the viewer's Castor panel (127.0.0.1 only)
+  server.py            local HTTP bridge for the viewer's Súndoq panel (127.0.0.1 only)
   data/triggers.yaml   deep-check thresholds and confidence thresholds
   tests/fixtures/      fixture_confidence_open100_7.json (made-up confidence, test only, never listed)
 ```
@@ -193,13 +193,13 @@ nothing is outlined or listed for them. The vision/OCR stage is expected to give
   list of possible ends, the line size. Changing "Read as" swaps the part in 3D (old part fades and shrinks,
   new one grows in, about 350 ms, no bounce, instant with reduced motion; the camera stays) without saving.
   Confirm (Enter) saves what the fields show (unchanged = confirmed, changed = fixed), then "Saved. Undo"
-  for 4 s and the next part; Skip (N); Esc closes. Castor's "Review now" opens the same card with only that
+  for 4 s and the next part; Skip (N); Esc closes. Súndoq's "Review now" opens the same card with only that
   change's parts ("3 parts in this change to confirm"); the change's checks wait until they are confirmed.
 - `POST /api/agent/review` applies the actions (`agent/core/review.py`), validates the graph against the
   schema, writes `outputs/agent/graphs/<sheet>_vN.json` (meta `"review": true`) and appends one row per action
   to `outputs/agent/review/<sheet>.jsonl` (seq, ts, who, kind, id, field, action, old, new, version). The
   original graph is never changed. Undo restores the last value that was not undone.
-- Castor works on the latest reviewed graph (`GET /api/agent/graph`). Its confirmation lists low-confidence
+- Súndoq works on the latest reviewed graph (`GET /api/agent/graph`). Its confirmation lists low-confidence
   items of the affected area first with a "Review now" button; `confirm` waits until each is confirmed or
   fixed (`confidence_gate` event).
 - Test fixture: `agent/tests/fixtures/fixture_confidence_open100_7.json` (built by

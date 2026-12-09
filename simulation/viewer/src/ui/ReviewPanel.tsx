@@ -74,6 +74,7 @@ export function ReviewPanel() {
   const sheetId = useApp((s) => s.sheetId);
   const current = useApp((s) => s.reviewCurrent);
   const selected = useApp((s) => s.selected);
+  const th = useApp((s) => s.thresholds);
   const set = useApp((s) => s.set);
   const parts = useParts();
   const { LANG, R, DIR } = useLang();
@@ -123,7 +124,7 @@ export function ReviewPanel() {
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Castor's "Review now" while the card is open: start on that change's parts
+  // Súndoq's "Review now" while the card is open: start on that change's parts
   useEffect(() => { if (open) go(parts[0]); }, [only]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (open && !saved && !busy) order.current = parts.map((p) => p.key); }, [open, parts, saved, busy]);
@@ -257,6 +258,9 @@ export function ReviewPanel() {
             <button className="rc-link" onClick={() => setList(true)}>{R.all}</button>
           </div>
           <h3 className="rc-title">{partTitleL(LANG, graph, shown)}</h3>
+          <p className={`rc-why${shown.confidence < th.needs_review_below ? " low" : ""}`}>
+            {R.why(shown.rows.map((r) => R.field[r.field]), shown.confidence < th.needs_review_below)}
+          </p>
           <Crop g={graph} p={shown} />
 
           {shown.rows.map((r) => (

@@ -52,7 +52,14 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
        choices=["2", "2.5", "3", "4", "5", "6", "8", "10", "12"]),
     _f("expected_flow", "Expected flow through the valve after opening", "التدفق المتوقع عبر الصمام بعد الفتح", "m3/h", min=0.001, max=1e5),
     _f("flow_rate", "Design flow through the line (before the change)", "التدفق التصميمي في الخط (قبل التغيير)", "m3/h", min=0.001, max=1e5),
-    _f("length", "Real or equivalent length of the line", "الطول الفعلي أو المكافئ للخط", "m", min=0.1, max=1e5),
+    _f("length", "Straight pipe length of the line (fittings and valves are added separately)",
+       "طول الأنابيب المستقيمة في الخط (الوصلات والصمامات تُحسب وحدها)", "m", min=0.1, max=1e5),
+    _f("elbows", "Number of 90 degree elbows on the line (elbows are not drawn on a P&ID)",
+       "عدد أكواع 90 درجة في الخط (الأكواع لا تظهر في المخطط)", "-", min=0, max=500,
+       fmt="whole number, 0 if none"),
+    _f("fittings", "Valves and fittings on the line (counted from the P&ID)", "الصمامات والوصلات في الخط (معدودة من المخطط)",
+       "-", input_type="text",
+       fmt="kind=count separated by commas; kinds: gate, ball, plug, globe, butterfly, check, tee_run, tee_branch; or 'none'"),
     _f("inside_diameter", "Inside diameter after the change", "القطر الداخلي بعد التغيير", "mm", min=1, max=3000),
     _f("inside_diameter_existing", "Inside diameter of the existing line", "القطر الداخلي للخط الحالي", "mm", min=1, max=3000),
     _f("roughness", "Absolute pipe roughness", "خشونة الأنبوب المطلقة", "mm", min=1e-4, max=10,
@@ -66,7 +73,7 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
     # ---- pump
     _f("pump_curve", "Pump curve, flow : head points", "منحنى المضخة، نقاط التدفق : الرفع", "m3/h : m", input_type="text",
        fmt="Q:H pairs separated by commas, at least 3 points, e.g. 0:62, 150:55, 250:41"),
-    _f("npshr_curve", "NPSH required curve, flow : NPSHr points", "منحنى صافي الرفع المطلوب NPSHr", "m3/h : m", input_type="text",
+    _f("npshr_curve", "NPSH required curve, flow : NPSHr points", "منحنى صافي الرفع المطلوب عند السحب", "m3/h : m", input_type="text",
        fmt="Q:NPSHr pairs separated by commas, at least 2 points, e.g. 50:2.1, 250:4.8"),
     _f("static_head", "Static head of the system the pump works against (destination minus source, elevation and pressure)",
        "الرفع الاستاتيكي للنظام (الوجهة ناقص المصدر، ارتفاع وضغط)", "m", min=-500, max=3000),
@@ -84,12 +91,21 @@ FIELDS: dict[str, FieldDef] = {f.key: f for f in [
     _f("flow_after_change", "Flow through this pump after the change", "التدفق عبر هذه المضخة بعد التغيير", "m3/h", min=0, max=1e5),
     _f("min_flow_protection", "Does this pump have minimum-flow protection (recirculation line or low-flow trip)?",
        "هل لهذه المضخة حماية للحد الأدنى للتدفق (خط إعادة تدوير أو فصل عند انخفاض التدفق)؟", "-", input_type="choice", choices=YES_NO),
-    _f("shutoff_head", "Pump shut-off head (head at zero flow)", "رفع المضخة عند التدفق الصفري", "m", min=0, max=3000),
+    _f("shutoff_head", "Pump shut-off head (head at zero flow)", "رفع الإغلاق (رفع المضخة عند تدفق صفر)", "m", min=0, max=3000),
     _f("max_suction_pressure", "Maximum pump suction pressure", "أقصى ضغط سحب للمضخة", "barg", min=-1, max=200),
-    _f("recirculation_flow", "Minimum-flow recirculation flow", "تدفق خط إعادة التدوير للحد الأدنى", "m3/h", min=0, max=1e5),
+    _f("recirculation_flow", "Flow through the minimum-flow recirculation line (from its orifice or valve datasheet)",
+       "التدفق في خط إعادة التدوير للحد الأدنى (من بيانات لوح الفتحة أو الصمام)", "m3/h", min=0, max=1e5),
+    _f("pump_stopped_before_closing", "Will this pump be stopped before the valve closes (and stay stopped while it is closed)?",
+       "هل ستُوقف هذه المضخة قبل إغلاق الصمام (وتبقى متوقفة ما دام مغلقاً)؟", "-", input_type="choice", choices=YES_NO),
+    _f("pump_carries_line_flow", "Is this pump the only pump delivering the flow of this line (no other pump in parallel)?",
+       "هل هذه المضخة وحدها تضخ تدفق هذا الخط (بدون مضخة أخرى تعمل معها على التوازي)؟", "-", input_type="choice",
+       choices=YES_NO),
+    _f("pump_efficiency", "Pump efficiency at the operating point (from the pump curve)", "كفاءة المضخة عند نقطة التشغيل (من منحنى المضخة)",
+       "%", min=1, max=100),
+    _f("motor_rating", "Motor rated power (nameplate)", "القدرة المقننة للمحرك (من لوحة البيانات)", "kW", min=0.01, max=1e5),
     # ---- valves
-    _f("fail_position", "Fail position of the actuated valve (from its datasheet)", "وضع الفشل للصمام", "-", input_type="choice", choices=FAIL_POS),
-    _f("required_fail_position", "Safe fail position required after the change", "وضع الفشل الآمن المطلوب بعد التغيير", "-", input_type="choice", choices=FAIL_POS),
+    _f("fail_position", "Fail position of the actuated valve (from its datasheet)", "وضع الصمام عند العطل (من ورقة بياناته)", "-", input_type="choice", choices=FAIL_POS),
+    _f("required_fail_position", "Safe fail position required after the change", "وضع الصمام المطلوب عند العطل بعد التغيير", "-", input_type="choice", choices=FAIL_POS),
     _f("rated_cv", "Rated Cv of the installed trim", "معامل Cv المقنن", "-", min=0.01, max=1e5),
     _f("valve_dp", "Pressure drop across the control valve at the new flow", "هبوط الضغط عبر صمام التحكم عند التدفق الجديد", "bar", min=1e-3, max=100),
     _f("valve_type", "Valve type", "نوع الصمام", "-", input_type="choice",
@@ -149,7 +165,7 @@ def id_hint(nps: Optional[float]) -> tuple[str, str]:
         return "", ""
     od, wall = row
     return (f"{(od - 2 * wall) * 25.4:.1f} mm for {key} in STD wall",
-            "ASME B36.10M via simulation/data/asme_sizes.json")
+            "ASME B36.10M")
 
 
 def assumption_value(key: str) -> Optional[dict]:

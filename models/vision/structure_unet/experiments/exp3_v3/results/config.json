@@ -1,0 +1,68 @@
+{
+ "seed": 42,
+ "out_dir": "/kaggle/working",
+ "train_subsets": [
+  "PID2Graph Synthetic",
+  "Dataset PID"
+ ],
+ "test_subset": "PID2Graph OPEN100",
+ "val_frac": 0.1,
+ "max_tiles_per_diagram": 25,
+ "line_px": {
+  "PID2Graph Synthetic": 6,
+  "Dataset PID": 5,
+  "PID2Graph OPEN100": 8
+ },
+ "point_classes": [
+  "connector",
+  "crossing"
+ ],
+ "point_sigma": 3.0,
+ "crop": 512,
+ "scale": [
+  0.7,
+  1.3
+ ],
+ "rot_deg": 2.0,
+ "focus_p": 0.7,
+ "encoder": "resnet34",
+ "weight_decay": 0.0001,
+ "batch_size": 16,
+ "num_workers": 4,
+ "line_class_weights": [
+  0.063,
+  0.86,
+  2.077
+ ],
+ "symbol_prior": 0.0235,
+ "loss_w": {
+  "lines": 1.0,
+  "points": 1.5,
+  "symbols": 0.5
+ },
+ "aug_p": {
+  "blur": 0.25,
+  "noise": 0.25,
+  "jpeg": 0.3,
+  "downscale": 0.2,
+  "thickness": 0.3
+ },
+ "n_folds": 4,
+ "ft_epochs": 10,
+ "crops_per_epoch": 4000,
+ "ft_lr": 0.0002,
+ "real_share": 0.5,
+ "hard_boost": 2.0,
+ "ignore_edge": false,
+ "train_final_all": true,
+ "point_thresholds": {
+  "connector": 0.5,
+  "crossing": 0.6
+ },
+ "symbol_thr": 0.5,
+ "window": 512,
+ "overlap": 128,
+ "point_tol": 5,
+ "line_tol": 3,
+ "eval_max_tiles_per_drawing": 0
+}

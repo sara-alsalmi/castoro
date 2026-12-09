@@ -307,7 +307,7 @@ function CameraRig({ layout, view }: { layout: TwinLayout; view: ViewPreset }) {
     cc.setFocalOffset((panel / 2) * worldPerPx, 0, 0, true);
   }, [focusTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // a new change request in Castor: fly once to the changed items, with some of their surroundings
+  // a new change request in Súndoq: fly once to the changed items, with some of their surroundings
   // ("Back to overview" returns to the view before)
   const crArea = useApp((s) => s.crArea);
   const flownCr = useRef<string | null>(null);
@@ -356,7 +356,7 @@ function ViewCube({ theme }: { theme: Theme3D }) {
   return (
     // beside the open panel; on narrow windows dropped below the centred "Back to overview" button
     <GizmoHelper alignment="top-right" margin={[propsOpen ? 54 + panelPx(W) : 64, propsOpen && W <= 1100 ? 112 : 64]}>
-      <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px Instrument Sans, sans-serif" />
+      <GizmoViewcube onClick={onClick} color={theme.cube} hoverColor={theme.outline} textColor={theme.cubeText} strokeColor={theme.cubeText} opacity={0.95} font="600 18px IBM Plex Sans, sans-serif" />
     </GizmoHelper>
   );
 }

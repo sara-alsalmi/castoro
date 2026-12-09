@@ -1,4 +1,4 @@
-"""Local HTTP bridge between the viewer's Castor chat panel and the MOC agent.
+"""Local HTTP bridge between the viewer's Súndoq chat panel and the MOC agent.
 
   python -m agent.server                 (Claude if ANTHROPIC_API_KEY is set, else offline)
   python -m agent.server --offline       (rule-based, no API calls)
@@ -20,12 +20,23 @@ simulation/data/graphs/<sheet_id>.json; all sheets share the output folder (CR n
                           Also "details" (long part, collapsed in the panel), "stage" (quick | deep), "low_confidence"
                           (items of the area still to review), "values_used" (S1.. stored / reference values),
                           "demo_available" (sheet has illustrative demo data).
+  GET  /api/agent/plant?sheet_id=...&lang=..  -> {"plant", "fields", "filled", "total"}: plant data form (the values
+                          the core checks need, once per sheet; each field has "stored" or null)
+  POST /api/agent/plant   {"sheet_id", "lang", "answers": {field_id: text}} -> the form plus "saved", "errors"
   POST /api/agent/reset   {"sheet_id": "open100_7"} -> forget the chat for that sheet (logs stay on disk)
   GET  /api/agent/graph?sheet_id=...  -> {"graph", "version", "thresholds"}: the graph the agent works on (latest
                           non-demo version under outputs/agent/graphs, review fixes included; else the original)
   POST /api/agent/review  {"sheet_id", "fixes": [{"kind", "id", "field", "action": "correct"|"fix"|"undo", "value"}]}
                           -> {"ok", "version", "entries", "graph", "low_count"}: drawing Review mode; each action is
                           logged (who, when, old, new) and written as a new graph version, never over the original.
+
+Uploaded drawings (history per browser session, header X-Castoro-Session or ?s= for the file):
+  GET  /api/agent/uploads[?deleted=1]           -> {"uploads": [...]} newest first (deleted=1: the deleted ones)
+  POST /api/agent/uploads?name=<file name>      raw PNG/JPEG/PDF body -> {"upload": {...}} (status ready | failed)
+  GET  /api/agent/uploads/<id>                  -> {"upload": {...}}
+  GET  /api/agent/uploads/<id>/file             -> the stored original
+  POST /api/agent/uploads/<id>/rename {"name"} | /delete | /restore | /retry  -> {"upload": {...}}
+  Delete is soft (hidden, kept on disk, restorable).
 
 Test fixtures (agent/tests/fixtures/fixture_*.json) are served for their exact id only; they are never listed.
 """
@@ -43,14 +54,18 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import parse_qs
 
+from .core import short as short_text
 from .core.labels import CHOICES_AR, SHORT, VALVE_AR, item_ar
 from .core.orchestrator import REPO, Orchestrator
 from .settings import Settings, load_settings
+from .store import MAX_UPLOAD, UploadError, UploadStore, valid_session
 
 log = logging.getLogger("agent.server")
 
 GRAPHS_DIR = REPO / "simulation" / "data" / "graphs"
 FIXTURES_DIR = REPO / "agent" / "tests" / "fixtures"
+SHEET_INDEX = REPO / "simulation" / "viewer" / "public" / "graphs" / "index.json"
+UPLOAD_ROUTE = re.compile(r"^/api/agent/uploads(?:/(up_[0-9a-f]{16})(?:/(file|rename|delete|restore|retry))?)?$")
 SHEET_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
 MAX_BODY = 64 * 1024
 MAX_MESSAGE = 8000
@@ -84,7 +99,8 @@ class AgentService:
     """Holds one Orchestrator per sheet. Calls are serialised (one lock): the agent is single-user."""
 
     def __init__(self, out_dir: Path, settings: Settings, offline: bool, graphs_dir: Path = GRAPHS_DIR,
-                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR, fake_stt: Optional[str] = None):
+                 engineer: str = "engineer", fixtures_dir: Path = FIXTURES_DIR, fake_stt: Optional[str] = None,
+                 sheet_index: Path = SHEET_INDEX):
         self.out_dir = Path(out_dir)
         self.fixtures_dir = Path(fixtures_dir)
         self.settings = settings
@@ -92,6 +108,10 @@ class AgentService:
         self.engineer = engineer
         self.lock = threading.Lock()
         self.sessions: dict[str, Orchestrator] = {}
+        from .store.recognition import make_runner
+
+        self.uploads = UploadStore(self.out_dir, sheet_index=sheet_index, versions_dir=self.out_dir / "graphs",
+                                   run_models=make_runner(self.out_dir / "recognition"), background=True)
         self.llm = None
         from .speech.service import make_transcriber
 
@@ -130,6 +150,8 @@ class AgentService:
     def graph_path(self, sheet_id: str) -> Optional[Path]:
         if not SHEET_ID.match(sheet_id or ""):
             return None
+        if sheet_id.startswith("up_"):              # a drawing recognised from an upload
+            return self.uploads.graph_file(sheet_id)
         folder = self.fixtures_dir if sheet_id.startswith("fixture_") else self.graphs_dir
         p = folder / f"{sheet_id}.json"
         return p if p.is_file() else None
@@ -176,7 +198,7 @@ class AgentService:
         if valves:
             v = valves[0][2]
             out.append(f"أغلق {v}" if ar else f"Close {v}")
-            out.append(f"استبدل {v} بمثيل مطابق: نفس النوع والقطر والفئة والمواد ووضع الفشل" if ar
+            out.append(f"استبدل {v} بمثيل مطابق: نفس النوع والقطر والفئة والمواد ووضع الصمام عند العطل" if ar
                        else f"Replace {v} like for like, same type, size, pressure class, materials and fail position")
         return out
 
@@ -199,12 +221,36 @@ class AgentService:
                     "values_used": data.get("values_used", []),
                     "demo_available": o.demo is not None, "extra": r.extra or {}, "llm": data.get("llm"),
                     "area": area_ids(cr) if cr and r.state not in ("APPROVED", "REJECTED") else None,
-                    "graph_updated": r.state == "APPROVED"}
+                    "graph_updated": r.state == "APPROVED",
+                    "decision": decision_summary(cr, f"{r.cr_id}.md") if cr else None}
 
     def graph(self, sheet_id: str) -> dict[str, Any]:
         with self.lock:
             g, version = self.session(sheet_id).latest_graph()
         return {"graph": g, "version": version, "thresholds": thresholds()}
+
+    def plant_form(self, sheet_id: str, lang: str) -> dict[str, Any]:
+        """Plant data form of the sheet: fields the core checks need, with the stored value of each."""
+        from .core import plantform
+
+        with self.lock:
+            o = self.session(sheet_id)
+            return plantform.form(o.base_gi, o.plant, lang)
+
+    def plant_save(self, sheet_id: str, answers: dict[str, Any], lang: str) -> dict[str, Any]:
+        from .core import plantform
+
+        with self.lock:
+            o = self.session(sheet_id)
+            return plantform.save(o.base_gi, o.plant, answers, lang)
+
+    def compare(self, sheet_id: str, cr_id: str) -> Optional[dict[str, Any]]:
+        """The graph before and after one change request (the Before / After switch of the twin)."""
+        with self.lock:
+            cr = self.session(sheet_id).crs.get(cr_id)
+            if cr is None:
+                return None
+            return {"cr": cr.id, "state": cr.state, "before": cr.sandbox.base, "after": cr.sandbox.graph}
 
     def report(self, cr_id: str) -> Optional[str]:
         """Markdown screening report of one change request, or None (id validated: no path from the client)."""
@@ -228,8 +274,41 @@ def area_ids(cr: Any) -> Optional[dict[str, list[str]]]:
     plan = getattr(cr, "plan", None)
     if not a or plan is None:
         return None
+    lang = getattr(cr, "lang", "en")
+    rows = list(getattr(cr, "results", []) or []) + list(getattr(cr, "whatif", []) or [])
+    results = [{**row, "nodes": r.get("nodes", []), "edges": r.get("edges", [])}
+               for row, r in zip(short_text.check_rows(rows, lang), rows)]
     return {"nodes": list(a.get("nodes", [])), "edges": list(a.get("edges", [])),
-            "changed_nodes": list(getattr(plan, "seeds", []) or []), "changed_edges": list(getattr(plan, "seed_edges", []) or [])}
+            "changed_nodes": list(getattr(plan, "seeds", []) or []), "changed_edges": list(getattr(plan, "seed_edges", []) or []),
+            "results": results}
+
+
+STATE_AR = {"open": "مفتوح", "closed": "مغلق"}
+
+
+def decision_summary(cr: Any, rel_report: str) -> Optional[dict[str, Any]]:
+    """What the twin shows after a decision: the change as before -> after, and where the report is."""
+    if cr is None or cr.state not in ("APPROVED", "REJECTED"):
+        return None
+    w, ar = cr.plan.words, cr.lang == "ar"
+    a = w.get("action")
+    if a == "resize_line":
+        from .core.render import _line_ar
+        item = _line_ar(w["line"]) if ar else w["line"]
+        frm, to = (w.get("stated_from") or w["from"].split(" (")[0]), w["to"]
+    elif a in ("close_valve", "open_valve"):
+        item = w["valve"]
+        frm, to = w["from"].split(" (")[0], w["to"]
+        if ar:
+            frm, to = STATE_AR.get(frm, frm), STATE_AR.get(to, to)
+    else:
+        item = w.get("item", "")
+        frm, to = ("القطعة الحالية", "بديل مطابق") if ar else ("existing item", "identical replacement")
+    ids = area_ids(cr) or {}
+    uniq = lambda xs: list(dict.fromkeys(xs))  # noqa: E731  (a node can be listed by two ops)
+    return {"cr": cr.id, "decision": cr.state.lower(), "item": item, "from": frm, "to": to,
+            "changed_nodes": uniq(ids.get("changed_nodes", [])), "changed_edges": uniq(ids.get("changed_edges", [])),
+            "demo": bool(getattr(cr, "demo_used", False)), "report": rel_report}
 
 
 def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
@@ -260,6 +339,9 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
 
         def do_GET(self) -> None:  # noqa: N802
             route, _, query = self.path.partition("?")
+            if UPLOAD_ROUTE.match(route):
+                self._uploads("GET", route, parse_qs(query))
+                return
             if route == "/api/agent/health":
                 self._send(HTTPStatus.OK, service.health())
             elif route == "/api/agent/suggest":
@@ -277,6 +359,22 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                     self._send(HTTPStatus.NOT_FOUND, {"error": "no report"})
                 else:
                     self._send(HTTPStatus.OK, {"cr": cr, "text": text})
+            elif route == "/api/agent/compare":
+                q = parse_qs(query)
+                sheet, cr_id = q.get("sheet_id", [""])[0], q.get("cr", [""])[0]
+                body = (service.compare(sheet, cr_id) if service.graph_path(sheet) is not None
+                        and re.fullmatch(r"CR-\d{1,6}", cr_id) else None)
+                if body is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": "no such change request"})
+                else:
+                    self._send(HTTPStatus.OK, body)
+            elif route == "/api/agent/plant":
+                q = parse_qs(query)
+                sheet, lang = q.get("sheet_id", [""])[0], q.get("lang", ["en"])[0]
+                if service.graph_path(sheet) is None:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": f"no graph for sheet '{sheet}'"})
+                else:
+                    self._send(HTTPStatus.OK, service.plant_form(sheet, lang if lang in LANGS else "en"))
             elif route == "/api/agent/graph":
                 sheet = parse_qs(query).get("sheet_id", [""])[0]
                 if service.graph_path(sheet) is None:
@@ -291,7 +389,11 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
             if route == "/api/agent/transcribe":
                 self._transcribe(parse_qs(query))
                 return
-            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize"):
+            if UPLOAD_ROUTE.match(route):
+                self._uploads("POST", route, parse_qs(query))
+                return
+            if route not in ("/api/agent/chat", "/api/agent/reset", "/api/agent/review", "/api/agent/normalize",
+                             "/api/agent/plant"):
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
                 return
             body = self._body()
@@ -308,6 +410,14 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
                     self._send(HTTPStatus.BAD_REQUEST, {"error": "text must be a string"})
                 else:
                     self._send(HTTPStatus.OK, service.normalize(sheet, text))
+                return
+            if route == "/api/agent/plant":
+                answers = body.get("answers")
+                lang = body.get("lang")
+                if not isinstance(answers, dict) or len(answers) > 500 or                         not all(isinstance(v, (str, int, float)) and len(str(v)) <= 500 for v in answers.values()):
+                    self._send(HTTPStatus.BAD_REQUEST, {"error": "answers must be an object of short values"})
+                else:
+                    self._send(HTTPStatus.OK, service.plant_save(sheet, answers, lang if lang in LANGS else "en"))
                 return
             if route == "/api/agent/reset":
                 service.reset(sheet)
@@ -338,6 +448,58 @@ def make_handler(service: AgentService) -> type[BaseHTTPRequestHandler]:
             except Exception:  # keep the server up; details go to the log (never the key)
                 log.exception("chat failed")
                 self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "the agent failed on this message; see the server log"})
+
+        def _send_file(self, data: bytes, ctype: str, name: str) -> None:
+            ascii_name = re.sub(r"[^A-Za-z0-9._ -]", "_", name)[:100] or "drawing"
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition", f'inline; filename="{ascii_name}"')
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "private, max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _uploads(self, method: str, route: str, q: dict[str, list[str]]) -> None:
+            """Upload history; every call is scoped to the caller's session id."""
+            m = UPLOAD_ROUTE.match(route)
+            uid, action = m.group(1), m.group(2)
+            session = self.headers.get("X-Castoro-Session") or q.get("s", [""])[0]
+            if not valid_session(session):
+                self._send(HTTPStatus.BAD_REQUEST, {"error": "missing session id"})
+                return
+            store = service.uploads
+            try:
+                if method == "GET":
+                    if uid is None:
+                        self._send(HTTPStatus.OK, {"uploads": store.list(session, q.get("deleted", ["0"])[0] == "1")})
+                    elif action is None:
+                        self._send(HTTPStatus.OK, {"upload": store.get(session, uid)})
+                    elif action == "file":
+                        self._send_file(*store.file(session, uid))
+                    else:
+                        self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                    return
+                if uid is None:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    if n <= 0 or n > MAX_UPLOAD:
+                        self._send(HTTPStatus.BAD_REQUEST, {"error": "expected a drawing up to 25 MB"})
+                        return
+                    data = self.rfile.read(n)
+                    self._send(HTTPStatus.OK, {"upload": store.add(session, q.get("name", ["drawing"])[0], data)})
+                elif action == "rename":
+                    body = self._body() or {}
+                    self._send(HTTPStatus.OK, {"upload": store.rename(session, uid, str(body.get("name") or ""))})
+                elif action in ("delete", "restore", "retry"):
+                    self._send(HTTPStatus.OK, {"upload": getattr(store, action)(session, uid)})
+                else:
+                    self._send(HTTPStatus.NOT_FOUND, {"error": "not found"})
+            except UploadError as exc:
+                code = HTTPStatus.NOT_FOUND if str(exc) in ("unknown upload", "file missing") else HTTPStatus.BAD_REQUEST
+                self._send(code, {"error": str(exc)})
+            except Exception:
+                log.exception("upload request failed")
+                self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "upload failed; see the server log"})
 
         def _transcribe(self, q: dict[str, list[str]]) -> None:
             """Raw audio body (audio/webm, audio/ogg or audio/wav); ?sheet_id=..&lang=.. ."""

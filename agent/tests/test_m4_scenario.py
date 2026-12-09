@@ -17,15 +17,20 @@ from .conftest import G7
 
 QUICK = """F01 = 80
 F02 = 35
-F03 = water 20 degC"""
+F03 = water 20 degC
+F04 = 0"""
 
 DEEP = """F01 = 0:62, 80:56, 120:50, 160:41
 F02 = 30
 F03 = 25
-F04 = 70"""
+F04 = 70
+F05 = yes
+F06 = 70
+F07 = 30"""
 
 
-VALUES = {"flow_rate": "80", "length": "35", "fluid": "water 20 degC",
+VALUES = {"flow_rate": "80", "length": "35", "fluid": "water 20 degC", "elbows": "0",
+          "pump_carries_line_flow": "yes", "pump_efficiency": "70", "motor_rating": "30",
           "pump_curve": "0:62, 80:56, 120:50, 160:41", "static_head": "30",
           "min_continuous_flow": "25", "required_flow": "70",
           "range_lower": "0", "range_upper": "10", "setpoints": "PAL=2.0, PAH=8.5",
@@ -100,7 +105,7 @@ def test_main_scenario_end_to_end(tmp_path: Path):
     assert len(llm.calls) == n_calls
     assert r.state == "AWAITING_DATA" and r.card["card_id"] == "CR-001-card-1"
     fields = {f["field"]: f for f in r.card["fields"]}
-    assert r.card["stage"] == "quick" and list(fields) == ["flow_rate", "length", "fluid"]
+    assert r.card["stage"] == "quick" and list(fields) == ["flow_rate", "length", "fluid", "elbows"]
     assert fields["length"]["unit"] == "m" and fields["length"]["current"]["unit"] == "px"
     assert all(v["verdict"] == "NEEDS DATA" for v in cr.results)
 
@@ -112,13 +117,14 @@ def test_main_scenario_end_to_end(tmp_path: Path):
 
     # quick answers in the card form -> quick check runs, the pump trigger opens the deep card
     o.llm = None
-    r = o.handle("CR-001 F01 = 80; F03 = water 20 degC")
+    r = o.handle("CR-001 F01 = 80; F03 = water 20 degC; F04 = 0")
     assert r.card["stage"] == "deep" and r.card["card_id"] == "CR-001-card-2", r.text
-    assert [f["field"] for f in r.card["fields"]] == ["pump_curve", "static_head", "min_continuous_flow", "required_flow"]
+    assert [f["field"] for f in r.card["fields"]] == ["pump_curve", "static_head", "min_continuous_flow", "required_flow",
+                                                     "pump_carries_line_flow", "pump_efficiency", "motor_rating"]
     r = o.handle("CR-001 " + DEEP)
     assert r.state == "CHECKED", r.text
     verdicts = {c["id"]: c["verdict"] for c in cr.results}
-    assert verdicts == {"C01": "PASS", "C02": "PASS", "C03": "NOT RUN", "C04": "NOT RUN", "C05": "NOT RUN"}
+    assert verdicts == {"C01": "PASS", "C02": "PASS", "C03": "PASS", "C04": "NOT RUN", "C05": "NOT RUN", "C06": "NOT RUN"}
     assert all(c["reason"] for c in cr.results if c["verdict"] == "NOT RUN")
     c02 = next(c for c in cr.results if c["id"] == "C02")
     assert c02["outputs"]["new_flow_m3h"] < 80        # smaller line -> less flow
@@ -126,7 +132,7 @@ def test_main_scenario_end_to_end(tmp_path: Path):
         if res["verdict"] == "NOT RUN":
             continue
         assert res["inputs"] and all(i["source"] in ("engineer", "drawing", "drawing topology")
-                                     or i["source"].startswith(("computed", "reference", "rule")) for i in res["inputs"]), res
+                                     or i["source"].startswith(("computed", "reference", "rule", "drawing")) for i in res["inputs"]), res
 
     # approve -> new version, report, decision
     r = o.handle("approve CR-001")

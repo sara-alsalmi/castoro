@@ -1,5 +1,5 @@
 /**
- * Castor, the TAKWEEN AI agent: the single seam between the viewer and the MOC agent backend
+ * Súndoq, the TAKWEEN AI agent: the single seam between the viewer and the MOC agent backend
  * (agent/server.py, one agent per sheet). Everything the UI needs goes through here.
  */
 
@@ -46,15 +46,15 @@ export interface ValueRow { sids: string[]; label: string; from: string | null; 
 /** An assumption the engineer can change with one click. */
 export interface AssumptionRow { key: string; text: string; action: string; action_label: string }
 /** One check, one line: name, verdict, short reason. */
-export interface CheckRow { id: string; name: string; item: string; verdict: string; verdict_label: string; reason: string; what_if: string | null }
+export interface CheckRow { id: string; name: string; item: string; verdict: string; verdict_label: string; reason: string; source?: string; what_if: string | null }
 /** A value missing from the request (the new size): asked in a small card, never assumed. */
 export interface AskRow { field: string; label: string; unit: string; choices: string[]; source: string; resend: string; suffix: string }
-export interface ReplyExtra { values?: ValueRow[]; assumptions?: AssumptionRow[]; checks?: CheckRow[]; ask?: AskRow; hint?: string }
+export interface ReplyExtra { values?: ValueRow[]; assumptions?: AssumptionRow[]; checks?: CheckRow[]; ask?: AskRow; hint?: string; next?: string }
 
 export interface LowConfidence { kind: "node" | "edge"; id: string; field: string; group: string; label: string; read: string; confidence: number }
 export interface StoredValue { sid: string; key: string; item: string; value: unknown; unit: string; source: string }
 
-/** Language of the Castor panel; the agent replies in it. */
+/** Language of the Súndoq panel; the agent replies in it. */
 export type AgentLang = "en" | "ar";
 
 export interface AgentHealth { ok: boolean; mode: "claude" | "offline"; model: string | null; thresholds?: { review_below: number; needs_review_below: number }; stt?: "whisper" | "fake" | "none" }
@@ -175,4 +175,32 @@ export async function normalizeSpoken(sheetId: string, text: string): Promise<Vo
     if (r.ok) return (await r.json()) as VoiceText;
   } catch { /* server down: keep the text as heard */ }
   return { raw: text, text, unknown: [] };
+}
+
+/** Plant data form: the values the core checks need, filled once per sheet (stored by the agent). */
+export interface PlantField {
+  field_id: string; item_tag: string; field: string; label: string; unit: string;
+  input_type: "number" | "choice" | "text"; choices: string[] | null; format: string | null;
+  range: { min: number | null; max: number | null } | null;
+  stored: { value: string | number; unit: string | null; by: string | null; at: string } | null;
+}
+export interface PlantForm { plant: string; fields: PlantField[]; filled: number; total: number; saved?: number; errors?: Record<string, string> }
+
+export async function plantForm(sheetId: string, lang: AgentLang): Promise<PlantForm | null> {
+  try {
+    const r = await fetch(`${API}/plant?sheet_id=${encodeURIComponent(sheetId)}&lang=${lang}`, { cache: "no-store" });
+    return r.ok ? ((await r.json()) as PlantForm) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function savePlant(sheetId: string, answers: Record<string, string>, lang: AgentLang): Promise<PlantForm | null> {
+  try {
+    const r = await fetch(`${API}/plant`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sheet_id: sheetId, lang, answers }) });
+    return r.ok ? ((await r.json()) as PlantForm) : null;
+  } catch {
+    return null;
+  }
 }

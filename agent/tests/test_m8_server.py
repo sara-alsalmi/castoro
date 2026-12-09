@@ -1,4 +1,4 @@
-"""M8: local HTTP server for the viewer's Castor panel (offline, real sockets on 127.0.0.1)."""
+"""M8: local HTTP server for the viewer's Súndoq panel (offline, real sockets on 127.0.0.1)."""
 from __future__ import annotations
 
 import json
@@ -171,6 +171,7 @@ def test_complete_card_is_returned_after_the_last_answers(base):
     assert r["demo_available"] is True
     _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "load demo data"})
     assert r["card"]["stage"] == "deep"
+    _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "load demo data"})
     _, r = _post(f"{base}/chat", {"sheet_id": SHEET, "message": "load demo data"})
     assert r["state"] == "CHECKED"
     assert r["card"] is not None and r["card"]["status"] == "complete" and r["fields"]

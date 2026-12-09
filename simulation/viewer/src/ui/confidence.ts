@@ -26,6 +26,7 @@ export interface ReviewRow {
   field: Field;
   group: Group;
   confidence: number;
+  source?: string;                // who read it (ocr, model...)
   read: unknown;                  // value as read from the drawing
   alternatives: unknown[];
   bbox: [number, number, number, number];
@@ -52,13 +53,13 @@ export function reviewRows(g: Graph, th: Thresholds): ReviewRow[] {
   for (const n of g.nodes) for (const f of ["subtype", "tag"] as const) {
     const p = n[f] as AnyProp | undefined;
     const c = lowConf(p, th.review_below);
-    if (c !== null) rows.push({ key: `node:${n.id}:${f}`, kind: "node", id: n.id, field: f, group: GROUP_OF[f], confidence: c,
+    if (c !== null) rows.push({ key: `node:${n.id}:${f}`, kind: "node", id: n.id, field: f, group: GROUP_OF[f], confidence: c, source: p!.source,
       read: p!.value, alternatives: p!.alternatives ?? [], bbox: n.bbox_px });
   }
   for (const e of g.edges) for (const f of ["polyline_px", "nps"] as const) {
     const p = e.props[f] as AnyProp | undefined;
     const c = lowConf(p, th.review_below);
-    if (c !== null) rows.push({ key: `edge:${e.id}:${f}`, kind: "edge", id: e.id, field: f, group: GROUP_OF[f], confidence: c,
+    if (c !== null) rows.push({ key: `edge:${e.id}:${f}`, kind: "edge", id: e.id, field: f, group: GROUP_OF[f], confidence: c, source: p!.source,
       read: f === "polyline_px" ? { from: e.from, from_port: e.from_port, to: e.to, to_port: e.to_port } : p!.value,
       alternatives: p!.alternatives ?? [], bbox: edgeBox(g, e) });
   }
@@ -157,15 +158,19 @@ export function typeOptions(n: GNode | undefined, r: ReviewRow): { model: string
   return { model, rest };
 }
 
-export const typeWord = (v: string) => v.replace(/_/g, " ");
+const TYPE_WORD: Record<string, string> = { psv: "PSV / relief", motor_operated: "Motor-operated", positive_displacement: "Positive displacement" };
+/** "Read as" label: "Gate", "Motor-operated", "PSV / relief". */
+export const typeWord = (v: string) => TYPE_WORD[v] ?? cap(v.replace(/_/g, " "));
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** Short name for the card title: "gate valve · MOV 2111" / "line ACW-PU-211A – check valve". */
+/** Card title, same names as the part panel: "Gate valve · discharge, pump A", "Pressure transmitter · PIT 211210",
+ *  "Line · Gate valve · discharge, pump A → Check valve · discharge, pump A". */
 export function partTitle(g: Graph, p: ReviewPart): string {
   if (p.kind === "node") {
     const n = g.nodes.find((x) => x.id === p.id);
     const tag = n?.tag?.value as string | undefined;
-    return tag ? `${typeName(n)} · ${tag}` : typeName(n);
+    return tag ? `${cap(typeName(n))} · ${tag}` : cap(fullName(g, p.id));
   }
   const e = g.edges.find((x) => x.id === p.id);
-  return e ? `line ${itemName(g, e.from)} – ${itemName(g, e.to)}` : "line";
+  return e ? `Line · ${cap(fullName(g, e.from))} → ${cap(fullName(g, e.to))}` : "Line";
 }

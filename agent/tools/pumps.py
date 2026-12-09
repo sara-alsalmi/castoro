@@ -16,7 +16,7 @@ from __future__ import annotations
 from typing import Callable, Optional, Sequence
 
 from .common import FAIL, G, NEEDS_DATA, PASS, ToolResult, missing_inputs, needs_data, rnd
-from .pipes import line_head_loss
+from .pipes import fittings_n, line_head_loss
 
 REF_HI = "ANSI/HI 9.6.1 (NPSH margin) and centrifugal pump curve / system curve intersection (e.g. Karassik, Pump Handbook)"
 REF_SYS = "system curve H = H_static + K Q^2 + Darcy-Weisbach line loss"
@@ -69,11 +69,16 @@ def pump_operating_point(
     mu: Optional[float],
     q_min_continuous_m3s: Optional[float],
     q_required_m3s: Optional[float],
+    fittings: Optional[dict[str, float]] = None,
 ) -> ToolResult:
     """New pump operating point after a line resize; PASS if the point is on the curve,
     Q >= pump minimum continuous flow and Q >= required process flow."""
     formula = ("K_rest = (H_pump(Q0) - H_static - h_line_old(Q0)) / Q0^2; "
-               "solve H_pump(Q) = H_static + K_rest Q^2 + h_line_new(Q)")
+               "solve H_pump(Q) = H_static + K_rest Q^2 + h_line_new(Q); h_line = pipe friction + fittings")
+    fit = fittings or {}
+    notes = ["the pump is taken to run today at the design flow on its curve; the rest of the system is "
+             "calibrated through that point and taken as a square law (K Q^2)",
+             "one pump delivers the whole line flow (stated by the engineer)"]
     miss = missing_inputs(pump_curve=curve, design_flow=q0_m3s, static_head=h_static_m,
                           inside_diameter_existing=d_old_m, inside_diameter=d_new_m, length=length_m,
                           roughness=eps_m, density=rho, viscosity=mu,
@@ -83,11 +88,16 @@ def pump_operating_point(
     assert curve is not None and q0_m3s is not None and h_static_m is not None and d_old_m is not None
     assert d_new_m is not None and length_m is not None and eps_m is not None and rho is not None
     assert mu is not None and q_min_continuous_m3s is not None and q_required_m3s is not None
+    n_old, n_new = fittings_n(fit, d_old_m), fittings_n(fit, d_new_m)
+
+    def hl(q: float, d: float, n: float) -> float:
+        return line_head_loss(q, d, length_m, eps_m, rho, mu, n)
+
     h0 = interp_curve(curve, q0_m3s)
     if h0 is None:
         return ToolResult("pump_operating_point", NEEDS_DATA, "design flow outside the given pump curve points",
                           {}, ["pump_curve"], formula, [REF_HI, REF_SYS])
-    k_rest = (h0 - h_static_m - line_head_loss(q0_m3s, d_old_m, length_m, eps_m, rho, mu)) / q0_m3s ** 2
+    k_rest = (h0 - h_static_m - hl(q0_m3s, d_old_m, n_old)) / q0_m3s ** 2
     if k_rest < 0:
         return ToolResult("pump_operating_point", NEEDS_DATA,
                           "static head plus existing line loss exceed the pump head at the design flow; "
@@ -95,7 +105,7 @@ def pump_operating_point(
                           ["static_head"], formula, [REF_HI, REF_SYS])
 
     def h_sys(q: float) -> float:
-        return h_static_m + k_rest * q * q + line_head_loss(q, d_new_m, length_m, eps_m, rho, mu)
+        return h_static_m + k_rest * q * q + hl(q, d_new_m, n_new)
 
     q1 = solve_operating_point(curve, h_sys)
     if q1 is None:
@@ -108,11 +118,13 @@ def pump_operating_point(
         "head_at_design_m": rnd(h0, 4),
         "new_flow_m3h": rnd(q1 * 3600, 4),
         "new_head_m": rnd(h1, 4),
-        "line_loss_old_m": rnd(line_head_loss(q0_m3s, d_old_m, length_m, eps_m, rho, mu), 3),
-        "line_loss_new_m": rnd(line_head_loss(q1, d_new_m, length_m, eps_m, rho, mu), 3),
+        "line_loss_old_m": rnd(hl(q0_m3s, d_old_m, n_old), 3),
+        "line_loss_new_m": rnd(hl(q1, d_new_m, n_new), 3),
         "min_continuous_flow_m3h": rnd(q_min_continuous_m3s * 3600, 4),
         "required_flow_m3h": rnd(q_required_m3s * 3600, 4),
     }
+    limit = (f"new flow >= minimum continuous flow {out['min_continuous_flow_m3h']} m3/h and "
+             f">= required process flow {out['required_flow_m3h']} m3/h")
     problems = []
     if q1 < q_min_continuous_m3s:
         problems.append(f"new flow {out['new_flow_m3h']} m3/h below pump minimum continuous flow "
@@ -121,11 +133,44 @@ def pump_operating_point(
         problems.append(f"new flow {out['new_flow_m3h']} m3/h below required process flow "
                         f"{out['required_flow_m3h']} m3/h")
     if problems:
-        return ToolResult("pump_operating_point", FAIL, "; ".join(problems), out, [], formula, [REF_HI, REF_SYS])
+        return ToolResult("pump_operating_point", FAIL, "; ".join(problems), out, [], formula, [REF_HI, REF_SYS],
+                          limit, notes)
     return ToolResult("pump_operating_point", PASS,
                       f"new operating point {out['new_flow_m3h']} m3/h at {out['new_head_m']} m; "
                       f">= required {out['required_flow_m3h']} m3/h and >= minimum continuous "
-                      f"{out['min_continuous_flow_m3h']} m3/h", out, [], formula, [REF_HI, REF_SYS])
+                      f"{out['min_continuous_flow_m3h']} m3/h", out, [], formula, [REF_HI, REF_SYS], limit, notes)
+
+
+REF_POWER = "pump shaft power P = rho g Q H / eta (hydraulic power divided by pump efficiency)"
+
+
+def motor_power_check(
+    q_m3s: Optional[float],
+    h_m: Optional[float],
+    rho: Optional[float],
+    eta_pct: Optional[float],
+    motor_kw: Optional[float],
+) -> ToolResult:
+    """Pump shaft power at the operating point vs the motor rated power; PASS if P_shaft <= P_motor."""
+    formula = "P_shaft = rho g Q H / eta; PASS if P_shaft <= motor rated power"
+    miss = missing_inputs(operating_flow=q_m3s, operating_head=h_m, density=rho, pump_efficiency=eta_pct,
+                          motor_rating=motor_kw)
+    if miss:
+        return needs_data("motor_power_check", miss, formula, [REF_POWER])
+    assert q_m3s is not None and h_m is not None and rho is not None and eta_pct is not None and motor_kw is not None
+    p_kw = rho * G * q_m3s * h_m / (eta_pct / 100.0) / 1000.0
+    out = {"shaft_power_kw": rnd(p_kw, 3), "motor_rating_kw": rnd(motor_kw, 3),
+           "percent_of_rating": rnd(100 * p_kw / motor_kw, 3), "flow_m3h": rnd(q_m3s * 3600, 4), "head_m": rnd(h_m, 4),
+           "efficiency_pct": rnd(eta_pct, 3)}
+    limit = f"shaft power <= motor rated power {out['motor_rating_kw']} kW"
+    notes = ["motor rated power taken without a service factor; motor efficiency not applied (shaft power vs nameplate)"]
+    if p_kw <= motor_kw:
+        return ToolResult("motor_power_check", PASS,
+                          f"shaft power {out['shaft_power_kw']} kW <= motor rating {out['motor_rating_kw']} kW",
+                          out, [], formula, [REF_POWER], limit, notes)
+    return ToolResult("motor_power_check", FAIL,
+                      f"shaft power {out['shaft_power_kw']} kW > motor rating {out['motor_rating_kw']} kW",
+                      out, [], formula, [REF_POWER], limit, notes)
 
 
 def npsh_available(p_surface_pa: float, p_vapour_pa: float, rho: float, z_static_m: float, h_loss_m: float) -> float:

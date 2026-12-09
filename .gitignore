@@ -32,3 +32,12 @@ agent/.env
 
 # --- Viewer: TypeScript build cache (never committed)
 simulation/viewer/tsconfig.tsbuildinfo
+
+# --- recognition (models): local env and downloaded weights (never committed)
+recognition/.venv/
+recognition/weights/*.pt
+recognition/weights/*.pth
+
+# --- local assistant files (kept on this machine, not in the repo)
+CLAUDE.md
+.claude/

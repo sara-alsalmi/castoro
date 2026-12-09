@@ -23,7 +23,9 @@ CARD_SCHEMA = Path(__file__).resolve().parents[1] / "schemas" / "data_request_ca
 
 AR_YES = {"نعم", "ايوه", "أيوه", "اي", "أجل"}
 AR_NO = {"لا", "كلا"}
-AR_CHOICES = {"مفتوح عند الفشل": "fail open", "مغلق عند الفشل": "fail closed", "يبقى كما هو": "fail last",
+AR_CHOICES = {"يفتح عند العطل": "fail open", "يُغلق عند العطل": "fail closed", "يبقى على وضعه عند العطل": "fail last",
+              "يغلق عند العطل": "fail closed", "مفتوح عند الفشل": "fail open", "مغلق عند الفشل": "fail closed",
+              "يبقى كما هو": "fail last",
               "لا يوجد": "none", "شمسي": "solar", "مغلق": "closed", "مفتوح": "open", "آخر وضع": "last",
               "اخر وضع": "last"}
 

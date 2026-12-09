@@ -1,0 +1,256 @@
+{
+  "checks": [
+    {
+      "name": "v4_export[1]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[10]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[11]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[2]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[3]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[4]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[5]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[6]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[7]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[8]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_export[9]",
+      "status": "OK",
+      "detail": "freeze hash verified; schema valid",
+      "blocking": false
+    },
+    {
+      "name": "v4_config",
+      "status": "OK",
+      "detail": "restored V4 config equals frozen_config.json",
+      "blocking": false
+    },
+    {
+      "name": "reference[1]",
+      "status": "OK",
+      "detail": "320 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'pump', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[10]",
+      "status": "OK",
+      "detail": "675 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[11]",
+      "status": "OK",
+      "detail": "414 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[2]",
+      "status": "OK",
+      "detail": "485 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[3]",
+      "status": "OK",
+      "detail": "280 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'pump', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[4]",
+      "status": "OK",
+      "detail": "385 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[5]",
+      "status": "OK",
+      "detail": "405 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'pump', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[6]",
+      "status": "OK",
+      "detail": "470 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[7]",
+      "status": "OK",
+      "detail": "351 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'pump', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[8]",
+      "status": "OK",
+      "detail": "181 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "reference[9]",
+      "status": "OK",
+      "detail": "226 nodes, labels ['arrow', 'background', 'connector', 'crossing', 'general', 'inlet/outlet', 'instrumentation', 'tank', 'valve']",
+      "blocking": false
+    },
+    {
+      "name": "candidate[1]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[10]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[11]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[2]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[3]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[4]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[5]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[6]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[7]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[8]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "candidate[9]",
+      "status": "OK",
+      "detail": "schema valid, ground_truth_used=false",
+      "blocking": false
+    },
+    {
+      "name": "weights[yolo]",
+      "status": "OK",
+      "detail": "<local_run>/working/weights/yolo_final_all9.pt sha256 matches the recorded value",
+      "blocking": false
+    },
+    {
+      "name": "weights[unet]",
+      "status": "OK",
+      "detail": "<local_run>/working/weights/structure_unet_v3_all12.pt sha256 matches the recorded value",
+      "blocking": false
+    },
+    {
+      "name": "weights[vgg16]",
+      "status": "OK",
+      "detail": "<local_run>/working/weights/best_vgg16.keras sha256 matches the recorded value",
+      "blocking": false
+    },
+    {
+      "name": "comparison_independence",
+      "status": "MISSING",
+      "detail": "NOT POSSIBLE on OPEN100: no drawing is unseen by all three models; requires an independent external set | assumptions: YOLO holdout numbering assumed to match OPEN100 stems; U-Net fold models not in bundle: out-of-fold U-Net predictions cannot be regenerated",
+      "blocking": false
+    },
+    {
+      "name": "vgg16_substitute_for_crossing",
+      "status": "INFO",
+      "detail": "VGG16 crop classifier may stand in for the junction CNN; user-approved for development and external testing only after the external-independence check (fusion_compare.assert_external_independent)",
+      "blocking": false
+    },
+    {
+      "name": "cnn_crossing",
+      "status": "MISSING",
+      "detail": "NOT ATTACHED: no checkpoint path given",
+      "blocking": false
+    },
+    {
+      "name": "exposure",
+      "status": "MISSING",
+      "detail": "no exposure CSV: all drawings are development_unverified; no independent claim possible",
+      "blocking": false
+    }
+  ],
+  "blocking_failures": 0,
+  "summary": {
+    "OK": 37,
+    "FAIL": 0,
+    "MISSING": 3
+  }
+}

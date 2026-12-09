@@ -242,6 +242,44 @@ def discharge_path_search(gi: GraphIndex, pump: str, closed: Iterable[str] = ())
             "unknown_check_valves": unknown_cv}
 
 
+def suction_has_source(gi: GraphIndex, pump: str, closed: Iterable[str] = ()) -> Optional[bool]:
+    """Can the pump still draw liquid? Breadth-first upstream from the suction port to a tank, vessel or line end.
+
+    Closed valves (drawing state plus `closed`) block; other pumps are not passed; a check valve is passed only
+    from its outlet towards its inlet (both ways if its direction is unknown). None if no suction port."""
+    sports = gi.ports_with_role(pump, "suction")
+    if not sports:
+        return None
+    blocked = set(closed_valves(gi)) | set(closed)
+    start = [e for e in gi.process_edges(pump) if gi.port_of(e, pump) == sports[0]]
+    seen: set[str] = {pump}
+    queue: deque = deque((gi.other(e, pump), gi.port_of(e, gi.other(e, pump))) for e in start)
+    while queue:
+        n, in_port = queue.popleft()
+        if n in seen:
+            continue
+        seen.add(n)
+        typ = gi.node_type(n)
+        if (typ == "valve" and n in blocked) or typ == "pump":
+            continue
+        if typ in SINK_TYPES:
+            return True
+        out_port: Optional[str] = None
+        if typ == "valve" and gi.subtype(n) == "check":
+            d = _check_dir(gi, n)
+            if d is not None:
+                if in_port != d[1]:
+                    continue                       # reached from its inlet: liquid cannot flow back through it
+                out_port = d[0]
+        for e in gi.process_edges(n):
+            if out_port is not None and gi.port_of(e, n) != out_port:
+                continue
+            m = gi.other(e, n)
+            if m not in seen:
+                queue.append((m, gi.port_of(e, m)))
+    return False
+
+
 def endpoints_from(gi: GraphIndex, start: str, removed_nodes: Iterable[str] = (),
                    removed_edges: Iterable[str] = ()) -> set[str]:
     """Pumps, sinks and other tanks/vessels reachable from `start` over process pipes, not passing

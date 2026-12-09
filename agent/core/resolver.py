@@ -18,18 +18,20 @@ from __future__ import annotations
 import json
 from typing import Any, Callable, Optional
 
-from ..tools.pipes import REF_14E, erosional_velocity_m_s
+from ..tools.pipes import K_N, REF_14E, erosional_velocity_m_s
 from ..tools.water import fluid_properties
 from .card import parse_curve
 from .graph_model import GraphIndex, usable
 from .intent import ChangeIntent, Plan
-from .plantdata import PLANT_LEVEL, PlantData
+from .plantdata import CHANGE_ONLY, PLANT_LEVEL, PlantData
 from .requirements import ASME_SIZES
 from . import triggers as trg
 
 ROUGHNESS_STEEL_MM = 0.045
 REF_ROUGH = "commercial steel 0.045 mm, Moody (1944) Trans. ASME 66:671; ASME B36.10M sizes are steel pipe"
-REF_SIZES = "ASME B36.10M STD wall via simulation/data/asme_sizes.json"
+REF_SIZES = "ASME B36.10M, STD wall"
+# materials the steel references above apply to (ASME B36.10M is wrought steel pipe)
+STEEL_NAMES = {"carbon steel", "cs", "steel", "a106", "a53", "astm a106", "astm a53"}
 
 # fields whose value comes from a cited reference when nothing better exists (shown at confirmation)
 REFERENCE_DEFAULTS = ("roughness", "velocity_limit")
@@ -76,7 +78,10 @@ class Resolver:
         return p if usable(p) else self(ref, key)
 
     def __call__(self, ref: tuple, key: str) -> Optional[dict]:
-        if key in PLANT_LEVEL:
+        if key in CHANGE_ONLY:
+            if key in self.cr_plant:
+                return self.cr_plant[key]
+        elif key in PLANT_LEVEL:
             if key in self.cr_plant:
                 return self.cr_plant[key]
             e = self.plant.get(key, None)
@@ -105,7 +110,7 @@ class Resolver:
         if props is None:
             return None
         return {"value": props[prop_key], "unit": unit, "source": "reference",
-                "method": f"{props['sources'][field]}, {fl['value']}"}
+                "method": f"{props['sources'][field]}, {fl['value']}, at 1.01325 bara"}
 
     def _ref_density(self, ref: tuple) -> Optional[dict]:
         return self._water(ref, "density", "kg/m3", "density_kg_m3")
@@ -116,24 +121,39 @@ class Resolver:
     def _ref_vapour_pressure(self, ref: tuple) -> Optional[dict]:
         return self._water(ref, "vapour_pressure", "bara", "vapour_pressure_bara")
 
+    def _line_not_carbon_steel(self) -> bool:
+        """True when the drawing gives the changed line a material the steel references do not cover (PVC,
+        stainless...): its roughness and inside diameter are then asked, never taken from the steel tables."""
+        line = self.plan.line
+        for e in (line.edges if line is not None else []):
+            m = self.base.edge_prop(e, "material")
+            if usable(m) and str(m["value"]).strip().lower() not in STEEL_NAMES:
+                return True
+        return False
+
     def _ref_roughness(self, ref: tuple) -> Optional[dict]:
+        if self._line_not_carbon_steel():
+            return None
         p = {"value": ROUGHNESS_STEEL_MM, "unit": "mm", "source": "reference", "method": REF_ROUGH}
         self.used_defaults["roughness"] = p
         return p
 
     def _ref_existing_nps(self, ref: tuple) -> Optional[dict]:
+        """The size the line has today: a known graph value (drawing or an approved change) first, then the
+        size the engineer stated in the request (the drawing's own sizes are assumptions)."""
         it = self.intent
-        if it.kind == "resize_line" and it.from_nps is not None:
-            return {"value": nps_key(it.from_nps), "unit": "in", "source": "engineer",
-                    "method": "stated in the change request"}
         if ref[0] == "line":
             p = self.base.edge_prop(ref[1][0], "nps")
             if usable(p):
-                return {"value": nps_key(p["value"]), "unit": "in", "source": p["source"]}
+                return {"value": nps_key(p["value"]), "unit": "in", "source": p["source"],
+                        **({"method": p["method"]} if p.get("method") else {})}
+        if it.kind == "resize_line" and it.from_nps is not None:
+            return {"value": nps_key(it.from_nps), "unit": "in", "source": "engineer",
+                    "method": "stated in the change request"}
         return None
 
     def _id_from(self, nps_prop: Optional[dict]) -> Optional[dict]:
-        if nps_prop is None:
+        if nps_prop is None or self._line_not_carbon_steel():
             return None
         d = std_inside_diameter_mm(nps_prop["value"])
         if d is None:
@@ -148,6 +168,32 @@ class Resolver:
         if self.intent.kind == "resize_line" and self.intent.to_nps is not None:
             return self._id_from({"value": self.intent.to_nps})
         return self._id_from(self.get(ref, "existing_nps"))
+
+    def _ref_fittings(self, ref: tuple) -> Optional[dict]:
+        """Valves and tees on the changed line, counted on the drawing (elbows are asked: not on a P&ID)."""
+        line = self.plan.line
+        if ref[0] != "line" or line is None:
+            return None
+        gi = self.gi
+        counts: dict[str, int] = {}
+        left_out: list[str] = []
+        for n in line.inline:
+            t, st = gi.node_type(n), (gi.subtype(n) if gi.subtype_known(n) else "unknown")
+            if t == "valve":
+                if st in K_N or st == "butterfly":
+                    counts[st] = counts.get(st, 0) + 1
+                elif st != "unknown":
+                    left_out.append(f"{st} valve")
+            elif t == "junction" and st == "tee":
+                counts["tee_run"] = counts.get("tee_run", 0) + 1
+        for n in (line.start, line.end):
+            if gi.node_type(n) == "junction" and gi.subtype_known(n) and gi.subtype(n) == "tee":
+                counts["tee_branch"] = counts.get("tee_branch", 0) + 1
+        text = ", ".join(f"{k}={v}" for k, v in counts.items()) or "none"
+        notes = ["counted from the P&ID", "check valves taken as swing type", "a tee at a line end taken as branch flow"]
+        if left_out:
+            notes.append("not included: " + ", ".join(left_out) + " (its pressure drop is set by the valve)")
+        return {"value": text, "unit": "-", "source": "drawing", "method": "; ".join(notes)}
 
     def _ref_velocity_limit(self, ref: tuple) -> Optional[dict]:
         cfg = trg.config()["velocity_limit"]

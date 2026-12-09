@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any, Optional
 
-from .graph_model import GraphIndex
+from .graph_model import GraphIndex, usable
 from .jsonpatch import pointer
 from .lines import Line, line_through_node, trace_from_port
 
@@ -93,6 +93,14 @@ def _plan_resize(gi: GraphIndex, it: ChangeIntent, nid: str, cr_id: str) -> Plan
         line = line_through_node(gi, nid)
     if line is None or not line.edges:
         return Plan(False, {"key": "no_line", "target": gi.label(nid)})
+    line_name = f"{it.side or 'discharge'} line of {gi.label(nid)}" if gi.node_type(nid) == "pump" else f"line through {gi.label(nid)}"
+    known = [gi.edges[e]["props"].get("nps") for e in line.edges]
+    known = [p for p in known if usable(p)]
+    to_v = float(it.to_nps)
+    # nothing to change: the line already has the new size (a known, not assumed, value), or "from X to X"
+    if (known and all(float(p["value"]) == to_v for p in known)) or (it.from_nps is not None and float(it.from_nps) == to_v):
+        src = known[0].get("method") or known[0].get("source") if known else "as stated"
+        return Plan(False, {"key": "already_size", "line": line_name, "size": f"{_fmt_nps(to_v)} in", "src": src})
     ops: list[dict] = []
     currents = []
     for eid in line.edges:
@@ -107,13 +115,17 @@ def _plan_resize(gi: GraphIndex, it: ChangeIntent, nid: str, cr_id: str) -> Plan
                                                          "method": f"{cr_id} change request"}})
     cur = currents[0] if currents else None
     cur_txt = f"{_fmt_nps(cur['value'])} in ({cur['source']})" if cur else "not on the drawing"
+    if it.from_nps is not None and (cur is None or float(cur["value"]) == float(it.from_nps)):
+        cur_txt = f"{_fmt_nps(it.from_nps)} in (engineer)"     # the engineer stated the old size; the checks use it
     words = {
         "action": "resize_line",
-        "line": f"{it.side or 'discharge'} line of {gi.label(nid)}" if gi.node_type(nid) == "pump" else f"line through {gi.label(nid)}",
+        "line": line_name,
         "line_numbers": line.line_numbers,
         "from": cur_txt,
         "stated_from": _fmt_nps(it.from_nps) + " in" if it.from_nps is not None else None,
         "from_mismatch": bool(cur and it.from_nps is not None and float(cur["value"]) != float(it.from_nps)),
+        # a known size in the graph (an approved change) wins over a different stated one; an assumed one does not
+        "from_used": "graph" if usable(cur) else "stated",
         "to": f"{_fmt_nps(it.to_nps)} in",
         "start": f"{gi.label(line.start)} {gi.port_role(line.start, line.start_port) if line.start_port else ''}".strip(),
         "end": f"{gi.label(line.end)}" + (" (branch)" if gi.node_type(line.end) == "junction" else ""),
@@ -131,6 +143,9 @@ def _plan_valve_state(gi: GraphIndex, it: ChangeIntent, nid: str, cr_id: str) ->
     new = "closed" if it.kind == "close_valve" else "open"
     i = gi.node_pos[nid]
     old = gi.nodes[nid]["state"]
+    if usable(old) and old.get("value") == new:
+        return Plan(False, {"key": "already_state", "target": gi.label(nid), "state": new,
+                            "src": old.get("method") or old.get("source")})
     ops = [{"op": "test", "path": pointer("nodes", i, "state"), "value": old},
            {"op": "replace", "path": pointer("nodes", i, "state"),
             "value": {"value": new, "source": "engineer", "method": f"{cr_id} change request"}}]

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Súndoq (سُندُق) - ملخص الوكيل</title>
+<style>
+@page { size: A4; margin: 13mm 14mm 14mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 9.4pt/1.5 "Readex Pro", "Segoe UI", Tahoma, sans-serif; color: #1d232a; }
+.page { width: 182mm; min-height: 268mm; margin: 0 auto; }
+.page + .page { break-before: page; }
+@media screen { body { background: #e9e6e1; padding: 14px 0; } .page { background: #fff; padding: 13mm 14mm; width: 210mm; min-height: 297mm; margin-bottom: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.12); } }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1d232a; padding-bottom: 5px; margin-bottom: 9px; }
+header h1 { font-size: 15pt; margin: 0; }
+header span { font-size: 8pt; color: #5b6470; }
+h2 { font-size: 10.5pt; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #b9bfc7; }
+p { margin: 3px 0; }
+ul, ol { margin: 3px 0; padding-inline-start: 17px; }
+li { margin: 1.5px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 4px 0; }
+th, td { border: 1px solid #b9bfc7; padding: 3px 6px; text-align: start; vertical-align: top; }
+th { background: #eef0f2; font-weight: 600; }
+code, .en { font-family: "Segoe UI", Arial, sans-serif; direction: ltr; unicode-bidi: isolate; }
+code { font: 8pt Consolas, monospace; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.box { border: 1px solid #1d232a; padding: 5px 9px; margin: 6px 0; }
+.warn { border-color: #9a6200; background: #fff8ec; }
+.ok { color: #1b7a3d; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; } .nd { color: #9a6200; font-weight: 600; } .nr { color: #5b6470; font-weight: 600; }
+footer { margin-top: 8px; font-size: 7.6pt; color: #5b6470; border-top: 1px solid #b9bfc7; padding-top: 4px; }
+</style>
+</head>
+<body>
+
+<section class="page">
+<header><h1>سُندُق (Súndoq) - وكيل إدارة التغيير</h1><span>ملخص فني · صفحة 1 من 2 · ديسمبر 2026</span></header>
+
+<h2>1. وش هو</h2>
+<p>وكيل <b>إدارة التغيير (MOC)</b> داخل منصة Castoro. المهندس يوصف تعديل على مخطط P&amp;ID بالكتابة أو بالصوت، بالعربي أو الإنجليزي.
+سُندُق يفحص التعديل <b>فحص فني أولي (screening)</b> على القراف حق المخطط، ثم يقبله أو يرفضه، ويحفظ نسخة جديدة من القراف ويطلع تقرير.
+<b>سُندُق يساعد المهندس، وما يعتمد تصميم.</b> الاعتماد النهائي يبقى لصاحب الصلاحية، والتقرير فيه خانات توقيع لهذا.</p>
+
+<h2>2. السكوب: وش يفحص</h2>
+<p><b>الحدود:</b> هيدروليكا مستقرة (steady-state)، <b>ماء بطور واحد</b>. وأنواع التعديل المدعومة أربعة بس:</p>
+<table>
+<tr><th>التعديل</th><th>مثال</th></tr>
+<tr><td>تغيير قطر خط <span class="en">(resize line)</span></td><td>تصغير خط تصريف مضخة من 6 إنش إلى 4 إنش</td></tr>
+<tr><td>إغلاق صمام</td><td>إغلاق صمام بوابة على سحب مضخة</td></tr>
+<tr><td>فتح صمام</td><td>فتح صمام مغلق على خط احتياطي</td></tr>
+<tr><td>استبدال بمثيل مطابق <span class="en">(like-for-like)</span></td><td>نفس النوع والمقاس وفئة الضغط والمادة ووضع الفشل</td></tr>
+</table>
+
+<h2>3. خطوات العمل</h2>
+<ol>
+<li><b>فهم الطلب:</b> يحدد التعديل والقطعة على المخطط. إذا التعديل موجود أصلاً (الخط بنفس المقاس، أو الصمام بنفس الحالة) يقول "لا يوجد تغيير"، وما يفتح طلب ولا يسوي نسخة.</li>
+<li><b>تأكيد:</b> يعرض فهمه ويطلب من المهندس يأكد قبل أي فحص.</li>
+<li><b>طلب البيانات الناقصة:</b> يعرضها في كروت. القيمة اللي مو على المخطط، ولا أعطاها المهندس، ولا موجودة في مرجع مذكور، <b>يسأل عنها ولا يفترضها</b>.</li>
+<li><b>فحص سريع:</b> يشتغل لكل تعديل، وهو سرعة الخط وفقد الضغط.</li>
+<li><b>فحص عميق:</b> يشتغل بس إذا تحقق شرطه في <code>agent/data/triggers.yaml</code>. <b>القرار هنا للقواعد، مو للنموذج اللغوي.</b></li>
+<li><b>القرار:</b> قبول أو رفض.</li>
+<li><b>الحفظ:</b> نسخة جديدة من القراف <code>&lt;sheet&gt;_vN.json</code>، والأصل ما يتغير. ومعها تقرير Markdown يتطبع PDF.</li>
+</ol>
+
+<h2>4. نتائج الفحص وأثرها على الاعتماد</h2>
+<table>
+<tr><th>النتيجة</th><th>المعنى</th><th>تمنع الاعتماد؟</th></tr>
+<tr><td class="ok">PASS</td><td>الفحص اشتغل والنتيجة ضمن الحد</td><td>لا</td></tr>
+<tr><td class="bad">FAIL</td><td>الفحص اشتغل والنتيجة خارج الحد</td><td>نعم</td></tr>
+<tr><td class="nd">NEEDS DATA</td><td>ناقصه قيمة لازمة للحساب</td><td>نعم</td></tr>
+<tr><td class="nr">NOT RUN</td><td>شرط الفحص ما تحقق، والسبب مكتوب. ما تنكتب PASS أبد</td><td>لا</td></tr>
+</table>
+
+<h2>5. الفحوصات المفعّلة الحين (وضع <span class="en">core</span>)</h2>
+<div class="two">
+<ul>
+<li><b>سرعة الخط وفقد الضغط:</b> فقد الاحتكاك بمعادلة Darcy-Weisbach، ومعامل الاحتكاك بمعادلة Swamee-Jain.</li>
+<li><b>حد السرعة:</b> حد الشركة إذا أدخله المهندس. غير كذا يستخدم السرعة التآكلية حسب API RP 14E (C = 100).</li>
+<li><b>حد فقد الضغط:</b> ما يُقارن إلا بحد تدخله الشركة. بدونه يعرض القيمة القديمة والجديدة والفرق.</li>
+</ul>
+<ul>
+<li><b>نقطة تشغيل المضخة:</b> تشتغل إذا زاد فقد الخط أكثر من 20%، أو تعدت السرعة الحد.</li>
+<li><b>Dead-head:</b> يبحث في القراف هل المضخة فقدت كل مسارات التصريف، ويحسب حالة الصمامات واتجاه الـ check valve.</li>
+<li><b>Run-out، وجهة السحب، والتعرف على المعدات المتأثرة.</b></li>
+</ul>
+</div>
+<p><b>خواص الماء:</b> الكثافة وضغط البخار حسب IAPWS-IF97، واللزوجة حسب IAPWS 2008. <b>مقاسات الأنابيب:</b> حسب ASME B36.10M (STD wall).</p>
+<footer>المصدر: الكود في <code>agent/</code> (scope.py، checks.py، triggers.yaml، tools/). أي رقم هنا منقول من الكود ومكتوب معه مرجعه.</footer>
+</section>
+
+<section class="page">
+<header><h1>سُندُق - الحدود، الضمانات، والحالة</h1><span>ملخص فني · صفحة 2 من 2</span></header>
+
+<h2>6. أدوات موجودة بس مو مفعّلة في core</h2>
+<p>تشتغل لو صار <code>scope.mode: full</code>. في وضع core التقرير يكتبها <b>"خارج هذا الفحص"</b>، وما يكتبها PASS:</p>
+<p>NPSH، قدرة المحرك، تصنيف الفلانج (ASME B16.5)، ضغط التصميم، توافق المادة، سعة صمام التحكم (Cv)، الأوريفس، مدى الأجهزة ونقاط الضبط، الـ thermal relief، سعة صمام الأمان، منسوب الخزان وسعة التهوية، المبرد الهوائي.</p>
+
+<h2>7. خارج السكوب تماماً</h2>
+<p>إذا انطلب منه شي من هذي، يقول إنها خارج فحصه ويحدد مين المفروض يراجعها:</p>
+<table>
+<tr><th>الموضوع</th><th>يُحال إلى</th></tr>
+<tr><td>المطرقة المائية والحالات العابرة (surge)</td><td>دراسة surge لدى محلل هيدروليكي</td></tr>
+<tr><td>تدفق ثنائي الطور، أو غاز، أو سائل غير الماء (بخار، زيت، أمونيا...)</td><td>مهندس العمليات المختص</td></tr>
+<tr><td>انتقال الحرارة والعزل · تحجيم صمامات الأمان</td><td>المختص بالحرارة · مهندس الأمان</td></tr>
+<tr><td>إجهادات الأنابيب والدعامات · ضبط حلقات التحكم · Interlocks وESD</td><td>مهندس الإجهادات · مهندس التحكم · مراجعة السلامة</td></tr>
+</table>
+
+<h2>8. ضمانات الدقة</h2>
+<ul>
+<li><b>ما يخمّن أي رقم:</b> كل قيمة يكون مصدرها المخطط، أو المهندس، أو بيانات المصنع المحفوظة، أو مرجع مذكور. ويوضح المصدر جنب كل قيمة.</li>
+<li><b>الحسابات بالكود مو بالنموذج اللغوي:</b> الأرقام تطلع من أدوات بايثون محددة. النموذج يفهم الطلب ويصيغ الرد، وما يقرر شروط الفحص.</li>
+<li><b>مدقق أرقام قبل كتابة التقرير:</b> كل رقم في التقرير لازم يطابق قيمة محسوبة أو مدخلة، وإلا ما ينكتب التقرير.</li>
+<li><b>البداية من آخر نسخة معتمدة:</b> المقاس الحالي يُؤخذ من آخر نسخة معتمدة. وإذا ذكر المهندس مقاس قديم مختلف، ينبّهه ويعتمد قيمة المخطط.</li>
+<li><b>عزل التعديل:</b> التعديل يتطبق كـ JSON Patch على نسخة تجريبية (sandbox). الأصل ما يتغير، وكل اعتماد ينحفظ كنسخة جديدة.</li>
+<li><b>الثقة:</b> عناصر القراف اللي ثقتها أقل من 0.8 تنعرض للمراجعة، والأقل من 0.5 تحتاج مراجعة. وتنبيه على العناصر الضعيفة داخل منطقة التعديل.</li>
+<li><b>السجل:</b> كل تصحيح في وضع المراجعة ينحفظ (مين، متى، القيمة القديمة والجديدة).</li>
+</ul>
+
+<h2>9. التشغيل</h2>
+<ul>
+<li><b>النموذج:</b> Claude (<span class="en">claude-sonnet-5-5</span>) عبر Anthropic API، مع prompt caching. وإذا ما فيه مفتاح، فيه وضع offline بالقواعد بدون Claude.</li>
+<li><b>المفتاح:</b> يُقرأ من <code>ANTHROPIC_API_KEY</code> بس، وما ينكتب في السجلات ولا في الريبو.</li>
+<li><b>الصوت:</b> يقبل تسجيل صوتي ويحوله نص.</li>
+<li><b>الاختبارات:</b> 308 ناجحة و3 متخطّاة (<code>pytest agent</code>).</li>
+</ul>
+
+<div class="box warn">
+<b>نقاط لازم تنتبهون لها قبل الاستخدام الحقيقي</b>
+<ol>
+<li><b>الحدود في <code>triggers.yaml</code></b> (مثل 20% وC = 100) مكتوب عليها إنها لازم تتراجع مع مهندس عمليات قبل استخدامها على مصنع حقيقي.</li>
+<li><b>قيم K للتجهيزات</b> من Crane TP-410 مكتوب عليها في الكود "reference, not verified".</li>
+<li><b>كل الاختبارات على قرافات PID2Graph النظيفة.</b> ما جربناه للحين على مخرجات المودلز اللي فيها ثقة أقل ومقاسات ناقصة.</li>
+<li><b>الجلسات مربوطة بالشيت مو بالمستخدم.</b> مستخدمين على نفس الشيت بنفس الوقت تتداخل محادثاتهم، ولازم يتصلح قبل الديبلوي.</li>
+<li><b>النتيجة فحص أولي (screening).</b> ما تغني عن مراجعة MOC الرسمية ولا عن الـ PSSR.</li>
+</ol>
+</div>
+<footer>للتحقق من أي بند: <code>agent/core/scope.py</code> (خارج السكوب)، <code>agent/core/checks.py</code> (الفحوصات)، <code>agent/data/triggers.yaml</code> (الشروط والحدود)، <code>agent/tools/</code> (المعادلات ومراجعها)، <code>agent/core/report.py</code> (التقرير ومدقق الأرقام).</footer>
+</section>
+
+</body>
+</html>

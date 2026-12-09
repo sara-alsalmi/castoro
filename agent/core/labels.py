@@ -9,7 +9,12 @@ from ..tools.water import FLUID_TEMPS_C
 # Short row labels for the viewer's card form (the long label stays in the info popup).
 SHORT: dict[str, tuple[str, str]] = {
     "flow_rate": ("design flow (now)", "التدفق التصميمي (الحالي)"),
-    "length": ("line length", "طول الخط"),
+    "length": ("straight length", "طول الأنابيب المستقيمة"),
+    "elbows": ("90 degree elbows", "أكواع 90 درجة"),
+    "fittings": ("valves and fittings", "الصمامات والوصلات"),
+    "pump_carries_line_flow": ("only pump on the line", "المضخة الوحيدة على الخط"),
+    "pump_efficiency": ("pump efficiency", "كفاءة المضخة"),
+    "motor_rating": ("motor rated power", "القدرة المقننة للمحرك"),
     "flow": ("flow", "التدفق"),
     "inside_diameter": ("new inside diameter", "القطر الداخلي الجديد"),
     "inside_diameter_existing": ("existing inside diameter", "القطر الداخلي الحالي"),
@@ -19,7 +24,7 @@ SHORT: dict[str, tuple[str, str]] = {
     "density": ("fluid density", "كثافة المائع"),
     "viscosity": ("fluid viscosity", "لزوجة المائع"),
     "pump_curve": ("pump curve", "منحنى المضخة"),
-    "npshr_curve": ("NPSHr curve", "منحنى NPSHr"),
+    "npshr_curve": ("NPSHr curve", "منحنى صافي الرفع المطلوب"),
     "static_head": ("static head", "الرفع الاستاتيكي"),
     "min_continuous_flow": ("minimum continuous flow", "أدنى تدفق مستمر"),
     "required_flow": ("required process flow", "التدفق المطلوب للعملية"),
@@ -31,8 +36,8 @@ SHORT: dict[str, tuple[str, str]] = {
     "npsh_margin": ("NPSH margin", "هامش NPSH"),
     "flow_after_change": ("flow after the change", "التدفق بعد التغيير"),
     "recirculation_flow": ("recirculation flow", "تدفق إعادة التدوير"),
-    "fail_position": ("fail position", "وضع الفشل"),
-    "required_fail_position": ("required fail position", "وضع الفشل المطلوب"),
+    "fail_position": ("fail position", "وضع الصمام عند العطل"),
+    "required_fail_position": ("required fail position", "وضع الصمام المطلوب عند العطل"),
     "rated_cv": ("rated Cv", "Cv المقنن"),
     "valve_dp": ("valve pressure drop", "هبوط الضغط عبر الصمام"),
     "valve_type": ("valve type", "نوع الصمام"),
@@ -62,24 +67,25 @@ SHORT: dict[str, tuple[str, str]] = {
     "existing_nps": ("size before the change", "القطر قبل التغيير"),
     "expected_flow": ("expected flow", "التدفق المتوقع"),
     "min_flow_protection": ("minimum-flow protection", "حماية الحد الأدنى للتدفق"),
+    "pump_stopped_before_closing": ("pump stopped before closing", "إيقاف المضخة قبل الإغلاق"),
     "shutoff_head": ("shut-off head", "رفع الإغلاق"),
     "max_suction_pressure": ("max suction pressure", "أقصى ضغط سحب"),
-    "schedule": ("pipe schedule", "سماكة الأنبوب"),
+    "schedule": ("pipe schedule", "جدول السماكة"),
 }
 
 # Arabic display text for card choices (the value sent back stays the English choice).
 CHOICES_AR: dict[str, str] = {
-    "fail open": "مفتوح عند الفشل", "fail closed": "مغلق عند الفشل", "fail last": "يبقى كما هو",
+    "fail open": "يفتح عند العطل", "fail closed": "يُغلق عند العطل", "fail last": "يبقى على وضعه عند العطل",
     "yes": "نعم", "no": "لا", "none": "لا يوجد", "solar": "شمسي", "heat tracing": "تسخين مصاحب",
-    "process heat": "حرارة العملية", "other": "أخرى", "check": "عدم رجوع", "gate": "بوابة", "globe": "كروي غلوب",
-    "ball": "كروي", "butterfly": "فراشة", "control": "تحكم", "pressure_transmitter": "مرسل ضغط",
+    "process heat": "حرارة العملية", "other": "أخرى", "check": "عدم رجوع", "gate": "بوابة", "globe": "غلوب (globe)",
+    "ball": "كروي (ball)", "butterfly": "فراشة", "control": "تحكم", "pressure_transmitter": "مرسل ضغط",
     "flow_transmitter": "مرسل تدفق", "temperature_transmitter": "مرسل حرارة", "level_transmitter": "مرسل مستوى",
     "local_gauge": "مقياس محلي", "switch": "مفتاح", "vessel": "وعاء", "heat_exchanger": "مبادل حراري",
     "filter": "مرشح", "column": "عمود", "compressor": "ضاغط", "mixer": "خلاط",
 }
 
 VALVE_AR = {"check": "صمام عدم رجوع", "gate": "صمام بوابة", "globe": "صمام غلوب", "ball": "صمام كروي",
-            "butterfly": "صمام فراشة", "control": "صمام تحكم"}
+            "butterfly": "صمام فراشة", "control": "صمام تحكم", "motor_operated": "صمام بمحرك"}
 
 
 SERVICE_AR = {"discharge non-return": "عدم رجوع الطرد", "suction isolation": "عزل السحب",
@@ -90,7 +96,7 @@ WORDS_AR = {"tee (branch)": "وصلة T (فرع)", "tee": "وصلة T", "line en
 def words_ar(x: str) -> str:
     """Arabic form of a short agent phrase: line names, 'X discharge', 'tee (branch)', untagged valve labels,
     '(assumption)'. Tags, sizes and numbers stay as they are."""
-    s = x.replace(" (assumption)", " (افتراض)")
+    s = x.replace(" (assumption)", " (افتراض)").replace(" (engineer)", " (المهندس)")
     m = re.match(r"^(.+?) (discharge|suction)$", s)
     if m:
         return f"{'طرد' if m.group(2) == 'discharge' else 'سحب'} {m.group(1)}"

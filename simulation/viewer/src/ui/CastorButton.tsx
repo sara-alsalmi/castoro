@@ -16,7 +16,7 @@ const SPARKLES = [
 ];
 
 /**
- * Castor's 2D button: transform/opacity-only animation layers.
+ * Súndoq's 2D button: transform/opacity-only animation layers.
  * shadow  - follows float / hop / squash (shrinks when he lifts)
  * lean    - tilts toward the mouse
  * lift    - hover lift
@@ -105,7 +105,7 @@ export function CastorButton({ state, open, className, onActivate }: { state: Ag
     <button
       ref={root}
       className={`castor-btn s-${state}${reduce ? " still" : ""} ${className}`}
-      aria-label={open ? "Castor · close chat" : "Castor · AI agent"}
+      aria-label={open ? "Súndoq · close chat" : "Súndoq · AI agent"}
       aria-expanded={open}
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
@@ -131,7 +131,7 @@ export function CastorButton({ state, open, className, onActivate }: { state: Ag
           ))}
         </span>
       )}
-      <span className="castor-tip" role="tooltip"><b>Castor</b> · AI agent</span>
+      <span className="castor-tip" role="tooltip"><b>Súndoq</b> · AI agent</span>
     </button>
   );
 }

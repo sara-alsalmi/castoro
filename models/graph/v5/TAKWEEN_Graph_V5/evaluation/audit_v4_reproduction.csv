@@ -1,0 +1,6 @@
+metric,recorded_v4,reproduced_v5_evaluator,difference,status
+equipment_link_f1,0.5749,0.6775745909528393,,NOT_APPLICABLE: training graphs are candidates; V4 reproduction is checked by verified_eval.py on the V4 export
+equipment_link_precision,0.765,0.6342342342342342,,NOT_APPLICABLE: training graphs are candidates; V4 reproduction is checked by verified_eval.py on the V4 export
+equipment_link_recall,0.461,0.7272727272727273,,NOT_APPLICABLE: training graphs are candidates; V4 reproduction is checked by verified_eval.py on the V4 export
+reachability_f1,0.5335,0.770053475935829,,NOT_APPLICABLE: training graphs are candidates; V4 reproduction is checked by verified_eval.py on the V4 export
+original_edge_f1,0.0037,,,NOT_APPLICABLE: training graphs are candidates; V4 reproduction is checked by verified_eval.py on the V4 export

@@ -1,0 +1,115 @@
+# TAKWEEN Graph Builder V5 - configuration
+# Every value that was not verified against project files is marked UNVERIFIED.
+# The audit stage writes the observed values to evaluation/audit_*.json so they can be checked.
+
+paths:
+  # "auto" = search the Kaggle input/working roots for the marker file (see takween_graph_v5.py: autodiscover)
+  dev_graph_dir: auto            # directory with <stem>/graph/graph.json (Graph Builder V4 final export, graph_final)
+  eval_csv: auto                 # evaluation_pooled.csv from the V4 export (used for metric verification)
+  reference_dir: auto            # PID2Graph ground truth, one <stem>.json per drawing (UNVERIFIED layout)
+  pipe_mask_dir: null            # optional U-Net pipe masks <stem>.png, same pixel grid as graph coordinates
+  image_dir: null                # optional original P&ID images <stem>.png/.jpg (for overlays)
+  external_graph_dir: null       # external drawings graphs, produced by the upstream chain (see external.run_upstream_cmd)
+  external_reference_dir: null   # independent external annotations, <stem>.json (required for external F1)
+  external_image_dir: null
+  roots:                         # where autodiscover looks
+    - /kaggle/input
+    - /kaggle/working
+  output_dir: /kaggle/working/TAKWEEN_Graph_V5
+  candidate_dir: null            # <stem>.candidate.json from generate_candidate.py (V3B-chain output, GT-free)
+  weight_yolo: null              # yolo_final_all9.pt (attached on Kaggle)
+  weight_unet: null              # structure_unet_v3_all12.pt
+  weight_vgg16: null             # best_vgg16.keras
+  cnn_crossing_checkpoint: null  # CNN junction/crossing checkpoint: NOT AVAILABLE in the project files
+  exposure_csv: null             # complete CSV of drawing exposure; without it nothing is independent
+
+# Graph JSON adapter. Keys are tried in order; the audit stage prints the keys actually found.
+schema:
+  nodes_keys: [nodes]
+  edges_keys: [edges, links]
+  id_keys: [id, node_id, uid]
+  class_keys: [class, cls, label, type, category]
+  conf_keys: [confidence, conf, score]
+  src_keys: [source, src, from, u]
+  dst_keys: [target, dst, to, v]
+
+# Engineering class groups, VERIFIED from the PID2Graph OPEN100 GraphML labels and the V4 reference counts
+# (classes in GT: general, instrumentation, arrow, valve, background, tank, inlet/outlet, connector, crossing, pump).
+# equipment: endpoints of hydraulic pairs in the V4 reference (general-valve, general-pump, inlet/outlet-valve, ...)
+# pass_through: connector and crossing (pipe segments and crossings)
+# excluded: instrumentation, background
+# UNRESOLVED: "arrow" (flow markers on pipes). Including it as pass-through changes the reference from 304 to 1077
+# pairs (drawing set), so the V4 rule for arrows is still unknown; it is excluded here until eval_v4.py is available.
+classes:
+  equipment: [pump, tank, valve, general, inlet/outlet]
+  pass_through: [connector, crossing]
+  excluded: [instrumentation, background, arrow]
+
+evaluation:
+  match_tol_frac: 0.5            # node matching tolerance = fraction of median reference symbol diagonal
+  default_diag_px: 40.0          # fallback symbol diagonal when sizes are missing
+  # Recorded V4 results (from takween/Graph_Builder_v4_Ablation.md, graph_v4_ports, 11 development drawings).
+  # The audit reproduces these with the V5 evaluator and reports the difference. Tolerance 0.001.
+  v4_recorded:
+    equipment_link_f1: 0.5749
+    equipment_link_precision: 0.765
+    equipment_link_recall: 0.461
+    reachability_f1: 0.5335
+    original_edge_f1: 0.0037
+  reproduction_tolerance: 0.001
+
+candidates:
+  knn: 4                         # nearest equipment neighbours per equipment node
+  radius_mult: 6.0               # radius = radius_mult * median symbol diagonal
+  pipe_samples: 32               # points sampled along a candidate segment for pipe-mask support
+  recall_min: 0.70              # training is blocked if pooled candidate recall is below this (stage audit)
+  search_grid:                  # candidate-generation settings tried before blocking (development recall)
+    - {radius_mult: 8.0, knn: 6}
+    - {radius_mult: 10.0, knn: 8}
+    - {radius_mult: 12.0, knn: 10}
+
+models:
+  seed: 42
+  n_folds: 5                     # GroupKFold by drawing (no random tile split)
+  inner_val_frac: 0.2            # drawings held out inside a training fold for early stopping
+  xgb_grid:
+    - {max_depth: 4, learning_rate: 0.05, n_estimators: 300, subsample: 0.8, colsample_bytree: 0.8, reg_lambda: 1.0}
+    - {max_depth: 6, learning_rate: 0.05, n_estimators: 400, subsample: 0.8, colsample_bytree: 0.8, reg_lambda: 1.0}
+    - {max_depth: 6, learning_rate: 0.03, n_estimators: 600, subsample: 0.7, colsample_bytree: 0.7, reg_lambda: 5.0}
+    - {max_depth: 8, learning_rate: 0.03, n_estimators: 600, subsample: 0.7, colsample_bytree: 0.7, reg_lambda: 5.0}
+  gnn:
+    architectures: [gatv2, sage]   # trained and compared; the best on out-of-fold F1 is kept
+    hidden_dim: 128
+    layers: 2
+    heads: 4
+    dropout: 0.2
+    lr_grid: [0.001, 0.003]
+    weight_decay: 0.0001
+    max_epochs: 200
+    patience: 20
+    grad_clip: 1.0
+  fusion_weights: [0.0, 0.25, 0.5, 0.75, 1.0]   # weight of the GNN probability in the fused score
+
+threshold:
+  grid: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]
+  uncertain_floor: 0.30          # links with score in [floor, accept) are exported as Uncertain Connection
+  max_degree_per_class: null     # e.g. {pump: 3}; null = no degree cap (not assumed)
+
+optimization:
+  use_cpsat: true                # falls back to greedy selection when OR-Tools is unavailable
+
+targets:                         # acceptance criteria from the project specification (Section 11)
+  node_f1: 0.70
+  equipment_link_f1: 0.70
+  equipment_link_precision: 0.80
+  equipment_link_recall: 0.70
+  reachability_f1: 0.70
+  invalid_self_loops: 0
+
+external:
+  run_upstream_cmd: ""           # shell command that produces external_graph_dir from external images (empty = not run)
+  require_independence: true
+
+runtime:
+  time_budget_min: 300           # soft budget; the optional search stops early when exceeded
+  checkpoint_every_stage: true

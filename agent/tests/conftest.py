@@ -17,3 +17,13 @@ def _no_api_key(monkeypatch):
 def pytest_configure(config):
     """--basetemp lives under outputs/agent (system temp may be locked down); make sure the parent exists."""
     (REPO / "outputs" / "agent").mkdir(parents=True, exist_ok=True)
+
+
+@pytest.fixture(autouse=True)
+def _scope(request, monkeypatch):
+    """Tests written for every check (motor, NPSH, flange, thermal relief, ...) run in full scope; modules that
+    test the default core screening set CORE_SCOPE = True."""
+    if not getattr(request.module, "CORE_SCOPE", False):
+        from agent.core import checks
+
+        monkeypatch.setattr(checks, "core_only", lambda: False)

@@ -3,11 +3,15 @@ import { useApp } from "../store";
 import { agentGraph, agentHealth, agentReport, agentSuggestions, askAgent, type AgentContext, type AgentHealth, type AskRow, type LowConfidence, type ReplyExtra, type VoiceText } from "../agent/agent";
 import { POSES, POSE_FOR_STATE, type AgentState, type Pose } from "../agent/poses";
 import { CastorButton } from "./CastorButton";
+import { PlantForm } from "./PlantForm";
+import { printReport as printReportDoc } from "./reportPrint";
 import { AgentText, Bidi, CardForm, fmt, ReportView, HAS_ARABIC, STR, type Card, type FieldLabels, type Lang } from "./CastorMessage";
 import { useVoice } from "./useVoice";
 import type { Graph } from "../data/types";
+import { nameIndex } from "./model";
+import { partName } from "./inspText";
 
-/** Castor in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
+/** Súndoq in a pose: every pose is stacked on one aligned canvas, the active one fades in. */
 export function CastorAvatar({ state, size, pose }: { state: AgentState; size: number; pose?: Pose }) {
   const active = pose ?? POSE_FOR_STATE[state];
   return (
@@ -30,11 +34,17 @@ interface Msg {
 interface CrStatus { id: string; state: string }
 
 type ActKey = keyof typeof STR.en.act;
-/** Next steps the engineer can take for a CR, by state. The commands sent are the same in both languages. */
-const ACTIONS: Record<string, { key: ActKey; msg: (cr: string) => string; fill?: boolean }[]> = {
-  AWAITING_CONFIRMATION: [{ key: "confirm", msg: (c) => `confirm ${c}` }, { key: "correction", msg: () => "", fill: true }, { key: "reject", msg: (c) => `reject ${c}` }],
-  AWAITING_DATA: [{ key: "status", msg: (c) => `status ${c}` }, { key: "reject", msg: (c) => `reject ${c}` }],
-  CHECKED: [{ key: "approve", msg: (c) => `approve ${c}` }, { key: "reject", msg: (c) => `reject ${c}` }, { key: "status", msg: (c) => `status ${c}` }],
+/** Next steps the engineer can take for a CR, by state. Each button sends its command in the chat language
+ *  (the agent understands both), so the chat reads in one language. */
+const CMD: Record<"confirm" | "reject" | "approve" | "status", { en: string; ar: string }> = {
+  confirm: { en: "confirm", ar: "أكّد" }, reject: { en: "reject", ar: "ارفض" },
+  approve: { en: "approve", ar: "اعتمد" }, status: { en: "status", ar: "الحالة" },
+};
+const cmd = (k: keyof typeof CMD) => (c: string, l: Lang) => `${CMD[k][l === "ar" ? "ar" : "en"]} ${c}`;
+const ACTIONS: Record<string, { key: ActKey; msg: (cr: string, l: Lang) => string; fill?: boolean }[]> = {
+  AWAITING_CONFIRMATION: [{ key: "confirm", msg: cmd("confirm") }, { key: "correction", msg: () => "", fill: true }, { key: "reject", msg: cmd("reject") }],
+  AWAITING_DATA: [{ key: "status", msg: cmd("status") }, { key: "reject", msg: cmd("reject") }],
+  CHECKED: [{ key: "approve", msg: cmd("approve") }, { key: "reject", msg: cmd("reject") }, { key: "status", msg: cmd("status") }],
 };
 
 /** The "Next: 'confirm CR-xxx' ..." lines: the buttons under the chat do that. */
@@ -49,8 +59,8 @@ function tidy(text: string): { text: string; report?: string } {
   const report = REPORT_REF.exec(text)?.[1];
   const out = text
     .replace(REPORT_REF, "")
-    .replace(/New graph version: \S+?\.json\.?/, "New graph version saved.")
-    .replace(/نسخة المخطط الجديدة: \S+?\.json\.?/, "وحُفظت نسخة جديدة من المخطط.")
+    .replace(/New graph version: [^\s.]+(?:\.json)?\.?/, "New graph version saved.")
+    .replace(/نسخة المخطط الجديدة: [^\s.]+(?:\.json)?\.?/, "وحُفظت نسخة جديدة من المخطط.")
     .replace(/\bdeg ?C\b/g, "°C");
   return { text: out, report };
 }
@@ -101,7 +111,7 @@ function AskCard({ ask, lang, disabled, onSend }: { ask: AskRow; lang: Lang; dis
 const TALK_MS = 1600;     // talking pose after the reply arrives
 const SUCCESS_MS = 1100;  // short thumbs up, then idle
 
-/** Castor button (bottom-right of the stage) and its chat panel, talking to the MOC agent server (agent/agent.ts).
+/** Súndoq button (bottom-right of the stage) and its chat panel, talking to the MOC agent server (agent/agent.ts).
  *  The panel follows the app language; a message written in the other language is answered in that language. */
 export function Castor() {
   const [open, setOpen] = useState(false);
@@ -130,6 +140,19 @@ export function Castor() {
   const busy = state === "thinking" || state === "talking";
   const lastAgentId = [...msgs].reverse().find((m) => m.from === "agent")?.id;
   const propsOpen = useApp((s) => !!s.selected);
+  const graph = useApp((s) => s.graph);
+  // suggestions name untagged items by graph id ("gate valve (valve47)"): shown with the part panel's words
+  const shownSuggestion = (s: string): string => {
+    if (!graph) return s;
+    const names = nameIndex(graph);
+    return s.replace(/\s*\(([a-z_]+\d+)\)/g, (all, id: string) => {
+      if (!graph.nodes.some((n) => n.id === id)) return all;
+      const q = partName(HAS_ARABIC.test(s) ? "ar" : "en", graph, names, id).qualifier;
+      return q ? ` · ${q}` : "";
+    });
+  };
+  // a change opened before this page was loaded has no card in this chat: say so on its bar
+  const crEarlier = !!cr && !msgs.some((m) => m.card?.cr_id === cr.id);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const seq = useRef(0);
@@ -295,6 +318,7 @@ export function Castor() {
   };
 
   const [report, setReport] = useState<{ cr: string; text: string; lang: Lang } | null>(null);
+  const [plantOpen, setPlantOpen] = useState(false);
   const openReport = async (crId: string, l: Lang) => {
     const text = await agentReport(crId);
     setReport({ cr: crId, text: text ?? STR[l].reportMissing, lang: HAS_ARABIC.test(text ?? "") ? "ar" : "en" });
@@ -312,21 +336,7 @@ export function Castor() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const printReport = () => {
-    if (!report || !reportBody.current) return;
-    const f = Object.assign(document.createElement("iframe"), { title: "print" });
-    Object.assign(f.style, { position: "fixed", width: "0", height: "0", border: "0", right: "0", bottom: "0" });
-    document.body.appendChild(f);
-    const d = f.contentDocument!;
-    const ar = report.lang === "ar";
-    d.open();
-    d.write(`<!doctype html><html lang="${report.lang}" dir="${ar ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${report.cr}</title>
-<style>body{font:12px/1.5 ${ar ? '"Readex Pro","Segoe UI",' : ""}system-ui,sans-serif;color:#1d232a;margin:24px}
-h1,h2,h3,h4,.castor-h1,.castor-h2,.castor-h3{margin:14px 0 6px}table{border-collapse:collapse;width:100%;margin:6px 0}
-td,th{border:1px solid #ccc;padding:3px 6px;text-align:start;vertical-align:top}p{margin:4px 0;white-space:pre-wrap}
-code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}</style></head>
-<body>${reportBody.current.innerHTML}</body></html>`);
-    d.close();
-    setTimeout(() => { f.contentWindow?.focus(); f.contentWindow?.print(); setTimeout(() => f.remove(), 1000); }, 100);
+    if (report && reportBody.current) printReportDoc(report.cr, report.lang, reportBody.current.innerHTML);
   };
 
   const onSubmit = (e: FormEvent) => { e.preventDefault(); void send(text, { typed: true }); };
@@ -344,18 +354,20 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
       />
 
       <aside className={`castor-panel${open ? " open" : ""}${rtl ? " rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} lang={lang}
-        aria-hidden={!open} inert={!open} aria-label="Castor chat">
+        aria-hidden={!open} inert={!open} aria-label="Súndoq chat">
         <header className="castor-head">
           <span className="castor-head-av"><CastorAvatar state={state} size={44} /></span>
           <div>
-            <b>{rtl ? "كاستور" : "Castor"}</b>
+            <b>{rtl ? "سُندُق" : "Súndoq"}</b>
             <small><Bidi text={status} rtl={rtl} /></small>
           </div>
+          {sheetId && health && <button className="chip xs plant-btn" onClick={() => setPlantOpen(true)} title={t.plantBtnTitle}>{t.plantBtn}</button>}
           <button className="icon-btn sm" onClick={() => setOpen(false)} title={t.close} aria-label={t.close}>
             <svg className="ic" width={14} height={14} viewBox="0 0 24 24" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </header>
 
+        {plantOpen && sheetId && <PlantForm sheetId={sheetId} lang={lang} onClose={() => setPlantOpen(false)} />}
         {report && (
           <div className="castor-report" role="dialog" aria-label={fmt(t.reportTitle, { cr: report.cr })}>
             <header>
@@ -383,8 +395,8 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
           {msgs.length === 0 && sheetId && suggest.length > 0 && (
             <div className="castor-chips">
               {suggest.map((s) => (
-                <button key={s} className="chip" disabled={busy} onClick={() => void send(s)} dir={HAS_ARABIC.test(s) ? "rtl" : "ltr"}>
-                  <Bidi text={s} rtl={HAS_ARABIC.test(s)} />
+                <button key={s} className="chip" disabled={busy} onClick={() => void send(s, { shown: shownSuggestion(s) })} dir={HAS_ARABIC.test(s) ? "rtl" : "ltr"}>
+                  <Bidi text={shownSuggestion(s)} rtl={HAS_ARABIC.test(s)} />
                 </button>
               ))}
             </div>
@@ -460,6 +472,18 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
                     return (
                       <>
                         {ran.length > 0 && <ul className="castor-rows checks">{ran.map(row)}</ul>}
+                        {ran.some((c) => c.source) && (
+                          // where each check's values come from: one click away, so the rows stay short
+                          <details className="castor-details castor-more">
+                            <summary>{STR[m.lang].sources}</summary>
+                            <ul className="castor-rows sources">
+                              {ran.filter((c) => c.source).map((c) => (
+                                <li key={c.id}><span className="cr-name"><Bidi text={c.name} rtl={m.lang === "ar"} /></span>
+                                  <small className="cr-src"><Bidi text={c.source!} rtl={m.lang === "ar"} /></small></li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                         {nr.length > 0 && (
                           <details className="castor-details castor-more">
                             <summary>{STR[m.lang].notRun(nr.length)}</summary>
@@ -469,6 +493,9 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
                       </>
                     );
                   })()}
+                  {m.extra?.next && !NEXT_LINE.test(m.extra.next) && (
+                    <p className="castor-next"><Bidi text={deg(m.extra.next)} rtl={m.lang === "ar"} /></p>
+                  )}
                   {!!m.low?.length && (
                     <button className="chip review-now" title={STR[m.lang].reviewNowTitle}
                       onClick={() => useApp.getState().set({ reviewOpen: true, treeOpen: false, reviewOnly: [...new Set(m.low!.map((x) => `${x.kind}:${x.id}`))] })}>
@@ -506,15 +533,15 @@ code{font:11px ui-monospace,monospace}ul{margin:4px 0;padding-inline-start:18px}
 
         {cr && ACTIONS[cr.state] && (
           <div className="castor-cr">
-            <span><code dir="ltr">{cr.id}</code> {STEP[cr.state]
+            <span>{crEarlier && <b className="cr-earlier">{t.earlier} · </b>}<code dir="ltr">{cr.id}</code> {STEP[cr.state]
               ? fmt(t.stepOf, { i: STEP[cr.state], what: blocked ? t.stepBlocked : t.steps[cr.state] })
               : t.state[cr.state] ?? cr.state.replace(/_/g, " ").toLowerCase()}</span>
             {ACTIONS[cr.state].filter((a) => !(blocked && a.key === "approve")).map((a) => (
-              <button key={a.key} className="chip" disabled={busy}
-                onClick={() => (a.fill ? (setText(t.correctionPrefill), inputRef.current?.focus()) : void send(a.msg(cr.id)))}>{t.act[a.key]}</button>
+              <button key={a.key} className={`chip act-${a.key}`} disabled={busy}
+                onClick={() => (a.fill ? (setText(t.correctionPrefill), inputRef.current?.focus()) : void send(a.msg(cr.id, lang)))}>{t.act[a.key]}</button>
             ))}
             {import.meta.env.DEV && cr.state === "AWAITING_DATA" && demo[key] && (
-              <button className="chip demo" disabled={busy} title={t.loadDemoTitle} onClick={() => void send("load demo data")}>{t.loadDemo}</button>
+              <button className="chip demo" disabled={busy} title={t.loadDemoTitle} onClick={() => void send(lang === "ar" ? "حمّل بيانات العرض" : "load demo data")}>{t.loadDemo}</button>
             )}
           </div>
         )}

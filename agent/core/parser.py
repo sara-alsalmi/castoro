@@ -15,6 +15,7 @@ from .graph_model import AR_DIGITS, GraphIndex
 from .intent import ChangeIntent
 
 CR_RE = r"CR\s*-?\s*(\d{1,4})"
+TASHKEEL = re.compile("[ً-ْـ]")   # Arabic short vowels, shadda, sukun and tatweel
 
 
 @dataclass
@@ -89,7 +90,7 @@ def _same_attrs(t: str) -> list[str]:
     attrs = []
     for key, pat in [("type", r"\btype\b|النوع"), ("size", r"\bsize\b|القطر|الحجم"),
                      ("pressure class", r"\b(class|rating)\b|الفئة"), ("materials", r"\bmaterials?\b|المادة|المواد"),
-                     ("fail position", r"\bfail\b|وضع الفشل")]:
+                     ("fail position", r"\bfail\b|وضع الفشل|عند العطل")]:
         if re.search(pat, t, re.IGNORECASE):
             attrs.append(key)
     return attrs
@@ -132,24 +133,24 @@ def parse(text: str, gi: GraphIndex) -> Parsed:
     lang = detect_lang(text)
     raw = text.strip()
     t = normalize_text(raw)
-    low = t.lower()
+    low = TASHKEEL.sub("", t.lower())          # "أكّد" and "أكد" are the same command
     m = re.match(r"^\s*(?:CR-?\d+\s*[:,]?\s*)?(?=(F\d{1,3}|\d{1,3})\s*[=:])", raw.translate(AR_DIGITS), re.IGNORECASE)
     if m:
         return Parsed("answers", cr=_cr(raw[:m.end()]), answers=parse_answers(raw[m.end():]), lang=lang)
     m = re.match(r"^\s*(?:CR-?\d+\s*[:,]?\s*)?(?=S\d{1,2}\s*[=:])", raw.translate(AR_DIGITS), re.IGNORECASE)
     if m:
         return Parsed("stored", cr=_cr(raw[:m.end()]), answers=parse_stored(raw[m.end():]), lang=lang)
-    if re.match(r"^\s*(load )?demo data(?!\w)|^\s*(حمل|حمّل|تحميل)\s+بيانات\s+(العرض|التجربة)", low):
+    if re.match(r"^\s*(load )?demo data(?!\w)|^\s*(حمل|حمّل|تحميل)\s+(ال)?بيانات\s+(ال)?(عرض|تجربة|تجريبية)", low):
         return Parsed("demo", cr=_cr(t), lang=lang)
     if re.match(r"^\s*valves open confirmed\b|^\s*(أؤكد أن الصمامات مفتوحة|الصمامات مفتوحة)", low):
         return Parsed("assume_ok", cr=_cr(t), lang=lang)
-    if re.match(r"^\s*(confirm(ed)?|yes,? confirm)\b|^\s*(أؤكد|اؤكد|تأكيد|أكد|اكد)", low):
+    if re.match(r"^\s*(confirm(ed)?|yes,? confirm)\b|^\s*((نعم|ايوه)[،,]?\s*)?(أؤكد|اؤكد|تأكيد|أكد|اكد)", low):
         return Parsed("confirm", cr=_cr(t), lang=lang)
     if re.match(r"^\s*approve\b|^\s*(اعتماد|اعتمد|أعتمد|موافقة)", low):
         return Parsed("approve", cr=_cr(t), lang=lang)
     if re.match(r"^\s*reject\b|^\s*(رفض|ارفض|أرفض)", low):
         return Parsed("reject", cr=_cr(t), lang=lang)
-    if re.match(r"^\s*(status|state)\b|^\s*الحالة", low):
+    if re.match(r"^\s*(status|state)\b|^\s*((وش|ما)\s+)?(الحالة|حالة الطلب)", low):
         return Parsed("status", cr=_cr(t), lang=lang)
     if re.match(r"^\s*(show )?card\b|^\s*البطاقة", low):
         return Parsed("card", cr=_cr(t), lang=lang)

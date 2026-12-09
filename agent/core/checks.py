@@ -10,6 +10,9 @@ Quick check (every change, minimum data):
 Deep checks run only when their deterministic trigger (agent/core/triggers.py, thresholds in
 agent/data/triggers.yaml) fires; otherwise they appear as NOT RUN with the reason, never PASS.
 
+Scope (triggers.yaml scope.mode): 'core' (default) keeps only CORE_DEEP and drops the thermal relief question;
+every other deep check that applies is kept as a hidden 'future' row and listed in the report as not covered.
+
 Every check declares the fields it needs (Need). A value is used only if its source is not
 'assumption'/'unknown'. Values come from, in order: this CR's answers (sandbox), the plant data store,
 cited reference tables (water properties, pipe sizes, roughness, API RP 14E limit). Anything else is
@@ -22,7 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
 from ..tools import instruments, pipes, pumps, relief, tanks, valves
-from ..tools.common import FAIL, G, NEEDS_DATA, PASS, ToolResult
+from ..tools.common import FAIL, G, NEEDS_DATA, PASS, ToolResult, rnd
 from ..tools.units import to_si
 from . import lines
 from . import triggers as trg
@@ -72,6 +75,8 @@ class Deep:
     trigger: Callable[[Ctx], tuple[bool, str]]
     build: Callable[[str], Spec]
     what_if: Optional[str] = None
+    after: Optional[str] = None   # name of the deep check whose result alone triggers this one: while that check
+                                  # still waits for data, this one's data is asked on the same card
 
 
 class Values:
@@ -146,8 +151,9 @@ def source_text(p: dict) -> str:
     if "illustrative" in m:
         return "demo (illustrative)"
     if p.get("source") == "engineer" and m.startswith("stored"):
-        return f"engineer ({m})"
-    if p.get("source") in ("reference", "rule") and m:
+        head, _, rest = m.partition(", ")
+        return f"{head} ({rest})" if rest else head
+    if p.get("source") in ("reference", "rule", "drawing") and m:
         return f"{p['source']}: {m}"
     return str(p.get("source"))
 
@@ -155,7 +161,7 @@ def source_text(p: dict) -> str:
 def line_label(ctx: Ctx) -> str:
     w = ctx.plan.words
     if w.get("line_numbers"):
-        return f"{w['line']} ({', '.join(w['line_numbers'])})"
+        return f"{w.get('line', 'line')} ({', '.join(w['line_numbers'])})"
     return w.get("line", "line")
 
 
@@ -199,22 +205,49 @@ def spec_line_change(ctx: Ctx, cid: str, flow_key: str = "flow_rate", old_size: 
     ref = ctx.line_ref()
     # inside diameters, roughness, fluid properties and the velocity limit are resolved from the size and
     # fluid (agent/core/resolver.py); the card asks only what has no source
-    needs = _line_needs(ctx, f"{cid} {name}", [flow_key, "length", "fluid", "existing_nps"])
+    needs = _line_needs(ctx, f"{cid} {name}", [flow_key, "length", "fluid", "existing_nps", "elbows", "fittings"])
+    needs += _unknown_valve_needs(ctx, f"{cid} {name}")
 
     def run(v: Values, c: Ctx) -> ToolResult:
         v.text(ref, "fluid")
         vmax_p = v.raw(ref, "velocity_limit")
         dpl = v.raw(ref, "dp_limit")
+        fit = line_fittings(v, c)
         r = pipes.line_change_check(
             v.si(ref, flow_key), v.si(ref, "inside_diameter"), v.si(ref, "length"), v.si(ref, "roughness"),
             v.si(ref, "density"), v.si(ref, "viscosity"), v.si(ref, "velocity_limit"),
             v.si(ref, "inside_diameter_existing") if old_size else None,
             None if dpl is None else v.si(ref, "dp_limit") / 100.0,
-            v_max_source=str((vmax_p or {}).get("method") or ""))
+            v_max_source=str((vmax_p or {}).get("method") or ""),
+            fittings=fit, fittings_missing=fit is None)
         if r.verdict != NEEDS_DATA:
             c.derived["line"] = r.outputs
         return r
     return Spec(cid, name, line_label(ctx), needs, run)
+
+
+def _unknown_valve_needs(ctx: Ctx, check: str) -> list[Need]:
+    """Valves of unknown type on the changed line: their type sets their resistance, so it is asked."""
+    line = ctx.plan.line
+    if line is None:
+        return []
+    return [_need(ctx, node(x), "valve_type", check, current={"value": "unknown", "unit": None, "source": "assumption"})
+            for x in line.inline if ctx.gi.node_type(x) == "valve" and _valve_subtype(ctx, x) == "unknown"]
+
+
+def line_fittings(v: Values, c: Ctx) -> Optional[dict[str, float]]:
+    """Counted valves and tees plus the elbows the engineer gave; None while something is missing."""
+    ref = c.line_ref()
+    line = c.plan.line
+    if line is not None and any(c.gi.node_type(x) == "valve" and _valve_subtype(c, x) == "unknown" for x in line.inline):
+        return None
+    t, n_elb = v.text(ref, "fittings"), v.num(ref, "elbows")
+    if t is None or n_elb is None:
+        return None
+    fit = pipes.parse_fittings(t)
+    if n_elb:
+        fit["elbow"] = fit.get("elbow", 0) + n_elb
+    return fit
 
 
 def spec_answer_only(ctx: Ctx, cid: str, ref: tuple, key: str, why: str) -> Spec:
@@ -243,7 +276,8 @@ def spec_like_for_like(ctx: Ctx, cid: str) -> Spec:
 
 # ======================================================================== deep checks
 
-PUMP_OP_KEYS = ["pump_curve", "static_head", "min_continuous_flow", "required_flow"]
+PUMP_OP_KEYS = ["pump_curve", "static_head", "min_continuous_flow", "required_flow", "pump_carries_line_flow"]
+MOTOR_KEYS = ["pump_efficiency", "motor_rating"]
 NPSH_KEYS = ["npshr_curve", "suction_surface_pressure", "atmospheric_pressure", "vapour_pressure",
              "suction_static_head", "suction_loss", "npsh_margin"]
 
@@ -255,11 +289,18 @@ def spec_pump_operating_point(ctx: Ctx, cid: str, pump: str, trigger: str) -> Sp
     needs += [_need(ctx, pref, k, f"{cid} {name}") for k in PUMP_OP_KEYS]
 
     def run(v: Values, c: Ctx) -> ToolResult:
+        only = v.text(pref, "pump_carries_line_flow")
+        if only == "no":
+            return ToolResult("pump_operating_point", NEEDS_DATA,
+                              "other pumps share this line flow; Súndoq models one pump per line, so the operating "
+                              "point needs a hydraulic network model", {}, ["hydraulic_model"],
+                              "one pump on the line", [], "one pump delivers the line flow",
+                              ["parallel or duty / standby pump operation is not modelled"])
         r = pumps.pump_operating_point(
             v.curve_si(pref, "pump_curve"), v.si(lref, "flow_rate"), v.si(pref, "static_head"),
             v.si(lref, "inside_diameter_existing"), v.si(lref, "inside_diameter"), v.si(lref, "length"),
             v.si(lref, "roughness"), v.si(lref, "density"), v.si(lref, "viscosity"),
-            v.si(pref, "min_continuous_flow"), v.si(pref, "required_flow"))
+            v.si(pref, "min_continuous_flow"), v.si(pref, "required_flow"), line_fittings(v, c))
         if "new_flow_m3h" in r.outputs:
             o = r.outputs
             c.derived[f"{pump}:new_flow"] = {"si": o["new_flow_m3h"] / 3600, "display": o["new_flow_m3h"]}
@@ -269,6 +310,20 @@ def spec_pump_operating_point(ctx: Ctx, cid: str, pump: str, trigger: str) -> Sp
             c.derived["new_flow_above_design_pct"] = (o["new_flow_m3h"] / o["design_flow_m3h"] - 1) * 100
         return r
     return Spec(cid, name, ctx.gi.label(pump), needs, run, tier="deep", trigger=trigger)
+
+
+def spec_motor_power(ctx: Ctx, cid: str, pump: str, op_cid: Optional[str], trigger: str) -> Spec:
+    name = "Motor power at the new operating point"
+    lref, pref = ctx.line_ref(), node(pump)
+    tag = ctx.gi.label(pump)
+    needs = _line_needs(ctx, f"{cid} {name}", ["fluid"]) + [_need(ctx, pref, k, f"{cid} {name}") for k in MOTOR_KEYS]
+
+    def run(v: Values, c: Ctx) -> ToolResult:
+        q1 = v.derived(f"{pump}:new_flow", tag, "new_flow", "m3/h", op_cid or "-")
+        h1 = v.derived(f"{pump}:new_head", tag, "new_head", "m", op_cid or "-")
+        return pumps.motor_power_check(q1, h1, v.si(lref, "density"), v.num(pref, "pump_efficiency"),
+                                       v.num(pref, "motor_rating"))
+    return Spec(cid, name, tag, needs, run, tier="deep", trigger=trigger)
 
 
 def spec_npsh(ctx: Ctx, cid: str, pump: str, op_cid: Optional[str], trigger: str) -> Spec:
@@ -334,16 +389,23 @@ def spec_instrument(ctx: Ctx, cid: str, inst: str, pump: Optional[str], op_cid: 
         d = v.derived(f"{pump}:new_flow", c.gi.label(pump), "new_flow", "m3/h", op_cid)
         return None if d is None else c.derived[f"{pump}:new_flow"]["display"]
 
+    note = ["pressure estimated at the pump discharge nozzle; line loss between the pump and the transmitter and "
+            "the velocity head are not included"] if measures == "pressure" else []
+
     def run_r(v: Values, c: Ctx) -> ToolResult:
         val = value(v, c)
-        return instruments.range_check(None if val is None else round(val, 4), v.num(nref, "range_lower"),
-                                       v.num(nref, "range_upper"), unit or "")
+        r = instruments.range_check(None if val is None else round(val, 4), v.num(nref, "range_lower"),
+                                    v.num(nref, "range_upper"), unit or "")
+        r.notes += note
+        return r
 
     def run_s(v: Values, c: Ctx) -> ToolResult:
         val = value(v, c)
         sp_t = v.text(nref, "setpoints")
         sp = None if sp_t is None else instruments.parse_setpoints(sp_t)
-        return instruments.setpoint_check(None if val is None else round(val, 4), sp, unit or "")
+        r = instruments.setpoint_check(None if val is None else round(val, 4), sp, unit or "")
+        r.notes += note
+        return r
 
     common: list[Need] = []
     if measures == "pressure":
@@ -431,17 +493,47 @@ def spec_fail_position(ctx: Ctx, cid: str, valve: str, trigger: str) -> Spec:
 
 
 def spec_deadhead(ctx: Ctx, cid: str, pump: str, trigger: str) -> Spec:
+    """No protection: the flow left through the pump is 0 (deadhead). With protection: the recirculation flow must
+    still cover the pump minimum continuous flow (asked, never assumed adequate)."""
     name = "Pump minimum flow / deadhead"
     pref = node(pump)
+    prot = Values(ctx).raw(pref, "min_flow_protection")
+    protected = prot is not None and prot["value"] == "yes"
+    keys = ["min_continuous_flow"] + (["recirculation_flow"] if protected else [])
 
     def run(v: Values, c: Ctx) -> ToolResult:
         qmin = v.si(pref, "min_continuous_flow")
         v.used.append({"item": c.gi.label(pump), "field": "open discharge path", "value": "none", "unit": "-",
                        "source": "graph path search"})
         v.text(pref, "min_flow_protection")
-        return pumps.min_flow_check(0.0, qmin)
-    return Spec(cid, name, ctx.gi.label(pump), [_need(ctx, pref, "min_continuous_flow", f"{cid} {name}")], run,
+        q = v.si(pref, "recirculation_flow") if protected else 0.0
+        return pumps.min_flow_check(q, qmin)
+    return Spec(cid, name, ctx.gi.label(pump), [_need(ctx, pref, k, f"{cid} {name}") for k in keys], run,
                 tier="deep", trigger=trigger)
+
+
+SUCTION = "Pump suction isolated (running dry)"
+
+
+def spec_suction_isolation(ctx: Ctx, cid: str, pump: str, trigger: str) -> Spec:
+    """Closing the valve cuts every suction source of a pump: acceptable only if the pump is stopped first
+    (isolation for maintenance); a running pump would run dry and cavitate."""
+    pref = node(pump)
+
+    def run(v: Values, c: Ctx) -> ToolResult:
+        ans = v.text(pref, "pump_stopped_before_closing")
+        v.used.append({"item": c.gi.label(pump), "field": "suction source after closing", "value": "none",
+                       "unit": "-", "source": "graph path search"})
+        if ans is None:
+            return ToolResult("suction_isolation", NEEDS_DATA, "", {}, ["pump_stopped_before_closing"],
+                              "PASS only if the pump is stopped before the valve closes", [])
+        if ans == "yes":
+            return ToolResult("suction_isolation", PASS, "no suction source; the pump is stopped before closing (engineer)",
+                              {}, [], "PASS only if the pump is stopped before the valve closes", [])
+        return ToolResult("suction_isolation", FAIL, "no suction source while the pump runs: it would run dry and cavitate",
+                          {}, [], "PASS only if the pump is stopped before the valve closes", [])
+    return Spec(cid, SUCTION, ctx.gi.label(pump), [_need(ctx, pref, "pump_stopped_before_closing", f"{cid} {SUCTION}")],
+                run, tier="deep", trigger=trigger)
 
 
 def spec_flange_rating(ctx: Ctx, cid: str, valve: str, blocked: list[str], trigger: str) -> Spec:
@@ -553,7 +645,8 @@ def plan_quick(ctx: Ctx, ids: _Ids) -> list[Spec]:
         out = [spec_answer_only(ctx, "Q", node(p), "min_flow_protection",
                                 f"{ctx.gi.label(p)} loses every discharge path")
                for p in trg.blocked_pumps(ctx)]
-        out.append(spec_answer_only(ctx, "Q", node(v), "can_be_blocked_in", "blocked-in section"))
+        if not core_only():                    # thermal relief is outside the core screening
+            out.append(spec_answer_only(ctx, "Q", node(v), "can_be_blocked_in", "blocked-in section"))
         return out
     return []
 
@@ -569,6 +662,9 @@ def _tank_deeps(ctx: Ctx, what: str) -> list[Deep]:
                         lambda c, ok=t in through, why=why: (ok, why),
                         lambda cid, t=t: spec_tank_level(ctx, cid, t, "")))
     return out
+
+
+OP_POINT = "Pump head at the new operating point (system curve vs pump curve)"
 
 
 def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
@@ -591,8 +687,11 @@ def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
             def b_op(cid: str, pump: str = pump) -> Spec:
                 op_holder["cid"] = cid
                 return spec_pump_operating_point(ctx, cid, pump, "")
-            out.append(Deep("Pump head at the new operating point (system curve vs pump curve)", gi.label(pump),
+            out.append(Deep(OP_POINT, gi.label(pump),
                             trg.pump_operating_point, b_op))
+            out.append(Deep("Motor power at the new operating point", gi.label(pump), trg.motor_power,
+                            lambda cid, pump=pump: spec_motor_power(ctx, cid, pump, op_holder["cid"], ""),
+                            after=OP_POINT))
             out.append(Deep("NPSH available vs required at the new flow", gi.label(pump), trg.npsh,
                             lambda cid, pump=pump: spec_npsh(ctx, cid, pump, op_holder["cid"], "")))
         for inst in line.instruments:
@@ -611,12 +710,23 @@ def plan_deep(ctx: Ctx, ids: _Ids) -> list[Deep]:
 
     v = ctx.plan.target
     assert v is not None
+    if kind == "open_valve":
+        ends = [x for x in ((ctx.plan.line.start, ctx.plan.line.end) if ctx.plan.line else ()) if gi.node_type(x) == "pump"]
+        for p in dict.fromkeys(ends + lines.pumps_feeding(ctx.base, v)):
+            out.append(Deep("Pump flow after opening (run-out)", gi.label(p),
+                            lambda c: (False, "flow sharing after opening is not calculated by Súndoq; check the pump "
+                                       "flow against its curve with a hydraulic model (process engineer)"),
+                            lambda cid: spec_like_for_like(ctx, cid)))
     out.append(Deep("Fail position stated and consistent with the change", gi.label(v), trg.fail_position,
                     lambda cid: spec_fail_position(ctx, cid, v, "")))
     if kind == "close_valve":
         for p in trg.blocked_pumps(ctx):
             out.append(Deep("Pump minimum flow / deadhead", gi.label(p), lambda c, p=p: trg.deadhead(c, p),
                             lambda cid, p=p: spec_deadhead(ctx, cid, p, "")))
+        for p in trg.starved_pumps(ctx):
+            why = f"closing the valve cuts every suction source of {gi.label(p)}"
+            out.append(Deep(SUCTION, gi.label(p), lambda c, why=why: (True, why),
+                            lambda cid, p=p, why=why: spec_suction_isolation(ctx, cid, p, why)))
         blocked = trg.blocked_pumps(ctx)
         out.append(Deep("Flange rating vs pump shut-off pressure upstream (ASME B16.5)", f"upstream of {gi.label(v)}",
                         trg.flange_rating, lambda cid: spec_flange_rating(ctx, cid, v, blocked, "")))
@@ -686,13 +796,68 @@ def run_spec(spec: Spec, ctx: Ctx) -> dict:
     return {"id": spec.cid, "name": spec.name, "item": spec.item, "what_if": spec.what_if, "tool": r.tool,
             "verdict": r.verdict, "reason": r.reason, "inputs": inputs, "outputs": r.outputs,
             "missing": sorted(set(r.missing + miss)), "formula": r.formula, "references": r.references,
-            "tier": spec.tier, "trigger": spec.trigger, "show": spec.show}
+            "limit": r.limit or limit_text(r), "notes": list(r.notes),
+            "tier": spec.tier, "trigger": spec.trigger, "show": spec.show, **refs_of(spec.needs)}
+
+
+def refs_of(needs: list) -> dict[str, list[str]]:
+    """Graph ids a check reads values for (the twin colours them by verdict)."""
+    nodes, edges = set(), set()
+    for nd in needs:
+        kind, ident = nd.ref[0], nd.ref[1] if len(nd.ref) > 1 else None
+        if kind == "node" and ident:
+            nodes.add(ident)
+        elif kind == "line" and ident:
+            edges.update(ident)
+    return {"nodes": sorted(nodes), "edges": sorted(edges)}
+
+
+def limit_text(r: ToolResult) -> str:
+    """The criterion of a result, from the tool's own outputs (no number that the tool did not give)."""
+    o = r.outputs
+    t = r.tool
+    if t == "npsh_check" and "npshr_m" in o:
+        return f"NPSHa >= NPSHr {o['npshr_m']} m + margin {o['margin_m']} m"
+    if t == "min_flow_check" and "min_continuous_flow_m3h" in o:
+        return f"flow through the pump >= minimum continuous flow {o['min_continuous_flow_m3h']} m3/h"
+    if t == "design_pressure_check" and "allowable_bar" in o:
+        return f"maximum operating pressure <= allowable {o['allowable_bar']} bar g"
+    if t == "control_valve_capacity" and "cv_rated" in o:
+        return f"required Cv <= rated Cv {o['cv_rated']}"
+    if t == "range_check" and "urv" in o:
+        return f"lower range {o['lrv']} <= value <= upper range {o['urv']}"
+    if t == "level_time" and "response_time_min" in o:
+        return f"time to overflow or run dry >= operator response time {o['response_time_min']} min"
+    return {"setpoint_check": "low set points < value < high set points",
+            "orifice_check": "beta ratio within ISO 5167-2 limits and differential pressure within the transmitter range",
+            "fail_position_check": "stated fail position = required safe position",
+            "thermal_relief": "thermal relief installed when the section can be blocked in liquid-full with heat input",
+            "check_valve_presence": "a check valve on every parallel pump discharge",
+            "like_for_like": "identical type, size, class, materials and fail position",
+            "identification": "item type known"}.get(t, "")
 
 
 def not_run(cid: str, d: Deep, reason: str) -> dict:
     return {"id": cid, "name": d.name, "item": d.item, "what_if": d.what_if, "tool": "trigger", "verdict": NOT_RUN,
             "reason": reason, "inputs": [], "outputs": {}, "missing": [], "formula": "", "references": [],
-            "tier": "deep", "trigger": reason, "show": True}
+            "limit": "", "notes": [], "tier": "deep", "trigger": reason, "show": True, "nodes": [], "edges": []}
+
+
+IDENTIFY = "Equipment identification (type unknown on the drawing)"
+DEADHEAD = "Pump minimum flow / deadhead"
+RUN_OUT = "Pump flow after opening (run-out)"
+CORE_DEEP = {OP_POINT, DEADHEAD, IDENTIFY, RUN_OUT, SUCTION}       # deep checks of the core screening
+OUTSIDE = "not covered by this screening (future work); review by a process engineer"
+
+
+def core_only() -> bool:
+    """Core screening only (agent/data/triggers.yaml scope.mode), the default."""
+    return (trg.config().get("scope") or {}).get("mode", "core") == "core"
+
+
+def outside(d: Deep) -> dict:
+    """A check outside the core screening: kept for the report, never shown as a result row."""
+    return {**not_run("-", d, OUTSIDE), "show": False, "scope": "future"}
 
 
 def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
@@ -700,17 +865,26 @@ def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
 
     Returns (results, needs, stage) with stage 'quick' (quick data missing; deep not evaluated yet) or 'deep'."""
     ids = _Ids()
+    core = core_only()
     quick = plan_quick(ctx, ids)
     results = [run_spec(s, ctx) for s in quick]
     needs = collect_needs(quick, ctx)
     if needs:
         return results, needs, "quick"
     fired: list[Spec] = []
+    early: list[Spec] = []                    # not run yet, but certain to run once the check before it has its data
+    waiting: set[str] = set()                 # deep checks that ran and still miss data
     for d in plan_deep(ctx, ids):
+        if core and d.name not in CORE_DEEP:
+            results.append(outside(d))
+            continue
         ok, why = d.trigger(ctx)
         cid = ids.wid() if d.what_if else ids.cid()
         if not ok:
             results.append(not_run(cid, d, why))
+            if d.after and d.after in waiting:
+                b = d.build(cid)
+                early += b if isinstance(b, list) else [b]
             continue
         built = d.build(cid)
         for s in (built if isinstance(built, list) else [built]):
@@ -718,7 +892,9 @@ def evaluate(ctx: Ctx) -> tuple[list[dict], list[Need], str]:
             s.tier = "deep"
             fired.append(s)
             results.append(run_spec(s, ctx))
-    return results, collect_needs(fired, ctx), "deep"
+            if collect_needs([s], ctx):
+                waiting.add(d.name)
+    return results, collect_needs(fired + early, ctx), "deep"
 
 
 VERDICTS = (PASS, FAIL, NEEDS_DATA, NOT_RUN)

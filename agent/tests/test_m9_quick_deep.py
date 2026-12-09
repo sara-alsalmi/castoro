@@ -16,7 +16,7 @@ from .conftest import G7, REPO
 
 FIXTURE = REPO / "agent" / "tests" / "fixtures" / "fixture_confidence_open100_7.json"
 RESIZE = "Reduce the discharge line of ACW-PU-211A from 6 in to 4 in"
-QUICK = "CR-001 F01 = 80; F02 = 35; F03 = water 20 degC"
+QUICK = "CR-001 F01 = 80; F02 = 35; F03 = water 20 degC; F04 = 0"
 # internal graph ids (valve49, crossing161, pipe_x__y, inlet/outlet30 ...) must never reach the engineer
 INTERNAL_ID = re.compile(r"\b(?:valve|crossing|instrumentation|pump|tank|general|connector|arrow|border_node)\d+\b"
                          r"|inlet/outlet\d+|\bpipe_\w+__\w+")
@@ -38,12 +38,12 @@ def test_water_properties_match_the_iapws_check_values():
 
 # ---------------------------------------------------------------- quick check, deep triggers
 
-def test_quick_resize_asks_at_most_three_fields_on_a_fresh_plant(tmp_path):
+def test_quick_resize_asks_at_most_four_fields_on_a_fresh_plant(tmp_path):
     o = Orchestrator(G7, tmp_path)
     o.handle(RESIZE)
     r = o.handle("confirm CR-001")
-    assert r.card["stage"] == "quick" and len(r.card["fields"]) <= 3
-    assert _fields(r) == ["flow_rate", "length", "fluid"]
+    assert r.card["stage"] == "quick" and len(r.card["fields"]) <= 4
+    assert _fields(r) == ["flow_rate", "length", "fluid", "elbows"]
 
 
 def test_pump_trigger_asks_pump_data(tmp_path):
@@ -54,7 +54,8 @@ def test_pump_trigger_asks_pump_data(tmp_path):
     c01 = o.crs["CR-001"].results[0]
     assert c01["verdict"] == "PASS" and c01["outputs"]["loss_increase_pct"] > 20     # the trigger condition
     assert r.card["stage"] == "deep"
-    assert _fields(r) == ["pump_curve", "static_head", "min_continuous_flow", "required_flow"]
+    assert _fields(r) == ["pump_curve", "static_head", "min_continuous_flow", "required_flow", "pump_carries_line_flow",
+                          "pump_efficiency", "motor_rating"]   # motor data on the same card
     assert all(f["item_tag"] == "ACW-PU-211A" for f in r.card["fields"])
 
 
@@ -70,14 +71,14 @@ def test_not_run_is_shown_with_its_reason_and_does_not_block(tmp_path):
         row = next(x for x in r.extra["checks"] if x["id"] == c["id"])
         assert row["verdict"] == "NOT RUN" and row["reason"]          # one short line per check in the reply
     assert "PASS" not in {c["verdict"] for c in not_run}
-    r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70")
+    r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70; F05 = yes; F06 = 70; F07 = 30")
     assert r.state == "CHECKED"
     not_run = [c for c in o.crs["CR-001"].results if c["verdict"] == "NOT RUN"]
     assert {c["name"].split()[0] for c in not_run} == {"NPSH", "Instrument", "Tank"}
     r = o.handle("approve CR-001")
     assert r.state == "APPROVED"                         # NOT RUN does not block approval
     report = (tmp_path / "reports" / "CR-001.md").read_text(encoding="utf-8")
-    assert "### Checks not run" in report and not_run[0]["reason"] in report
+    assert "*Not run:*" in report and not_run[0]["reason"] in report
 
 
 def test_npsh_is_not_asked_on_a_discharge_reduction(tmp_path):
@@ -85,7 +86,7 @@ def test_npsh_is_not_asked_on_a_discharge_reduction(tmp_path):
     o.handle(RESIZE)
     o.handle("confirm CR-001")
     o.handle(QUICK)
-    r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70")
+    r = o.handle("CR-001 F01 = 0:62, 80:56, 120:50, 160:41; F02 = 30; F03 = 25; F04 = 70; F05 = yes")
     asked = {f["field"] for c in o.crs["CR-001"].cards for f in c["fields"]}
     assert not asked & {"npshr_curve", "suction_static_head", "suction_loss", "suction_surface_pressure"}
     npsh = next(c for c in o.crs["CR-001"].results if c["name"].startswith("NPSH"))
@@ -148,6 +149,7 @@ def test_demo_data_is_labelled_everywhere_and_not_stored(tmp_path):
     assert all(f["answer"]["source"] == "demo (illustrative)" for f in cr.cards[0]["fields"])
     assert any("demo" in i["source"] for c in cr.results for i in c["inputs"])
     o.handle("load demo data")
+    o.handle("load demo data")
     o.handle("approve CR-001")
     report = (tmp_path / "reports" / "CR-001.md").read_text(encoding="utf-8")
     assert "Demo data was used" in report.split("## Change", 1)[0]
@@ -156,15 +158,16 @@ def test_demo_data_is_labelled_everywhere_and_not_stored(tmp_path):
 
 
 def test_field_counts_with_and_without_demo(tmp_path):
-    """Sheet 7 resize: 3 quick + 4 deep fields typed without demo data; 0 typed with it."""
+    """Sheet 7 resize: 4 quick + 7 deep fields (pump and motor on one card) typed without demo data; 0 typed with it."""
     o = Orchestrator(G7, tmp_path / "a")
     o.handle(RESIZE)
     n_quick = len(o.handle("confirm CR-001").card["fields"])
     n_deep = len(o.handle(QUICK).card["fields"])
-    assert (n_quick, n_deep) == (3, 4)
+    assert (n_quick, n_deep) == (4, 7)
     o = Orchestrator(G7, tmp_path / "b")
     o.handle(RESIZE)
     o.handle("confirm CR-001")
+    o.handle("load demo data")
     o.handle("load demo data")
     assert o.handle("load demo data").state == "CHECKED"
 
@@ -287,6 +290,6 @@ def test_report_follows_the_cr_language_and_lists_unknown_values(tmp_path):
     o.handle(f"reject {r.cr_id}")
     report = (tmp_path / "reports" / f"{r.cr_id}.md").read_text(encoding="utf-8")
     head = report.split("## ", 2)[1]
-    assert head.startswith("الملخص") and "رفضه المهندس" in head
-    assert "غير معروفة (لم تُستخدم)" in report and "غير مطلوبة: رُفض التغيير." in report
+    assert head.startswith("القرار") and "رفضه المهندس" in head
+    assert "غير معروفة (لم تُستخدم)" in report and "## مراجعة السلامة قبل التشغيل" not in report   # rejected: no PSSR
     assert not INTERNAL_ID.search(report) and "RFC 6902" not in report and "triggers.yaml" not in report

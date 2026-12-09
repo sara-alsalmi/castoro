@@ -11,6 +11,8 @@ T: dict[str, dict[str, str]] = {
         "confirm_head": "{cr} - please confirm the change ({cls})",
         "resize": "Change the {line} from {frm} to {to}, from {start} to {end}.",
         "from_mismatch": "Note: you stated {stated}; the graph holds {frm}.",
+        "from_used_graph": "The checks use the graph value.",
+        "from_used_stated": "The checks use the size you stated.",
         "pipes": "Pipes in the line: {n}.",
         "inline": "Items on the line: {items}.",
         "insts": "Instruments on the line: {items}.",
@@ -43,28 +45,41 @@ T: dict[str, dict[str, str]] = {
         "answers_ok_zero": "No value saved.",
         "card_left": "{n} more to fill on {card}.",
         "card_left_one": "1 more to fill on {card}.",
-        "approved": "{cr} approved by {who}. New graph version: {path}. Report: {report}.",
+        "approved": "{cr} approved by {who}. New graph version: {path}. Report: {report}.\nNext: describe another change when you need one.",
+        "approved_demo": "Demo values were used, so this version is not loaded into the digital twin; the twin keeps the drawing.",
         "approve_conflict": "{cr} was not approved: its change no longer applies to the latest approved graph ({base}). Reject it and open a new CR.",
-        "rejected": "{cr} rejected by {who}; the change was not applied. Report: {report}.",
+        "rejected": "{cr} rejected by {who}; the change was not applied. Report: {report}.\nNext: describe another change when you need one.",
         "approve_blocked_state": "{cr} cannot be approved in state {state}.",
         "approve_blocked_needs": "{cr} cannot be approved yet: {n} checks still need data.",
         "approve_blocked_needs_one": "{cr} cannot be approved yet: 1 check still needs data.",
         "report_rejected": "{cr}: the report failed number verification ({bad}); nothing was approved. The error is logged.",
         "no_cr": "No open change request. Describe a change, for example: Reduce the discharge line of <pump tag> from 6 in to 4 in.",
         "not_understood": "I could not read a change request from that. Supported: resize a pump discharge/suction line, close or open a valve, like-for-like replacement. Example: Reduce the discharge line of <pump tag> from 6 in to 4 in.",
-        "tag_not_found": "The tag in '{target}' is not on this drawing. Please check the tag.",
+        "tag_not_found": "No change request yet: the tag in '{target}' is not on this drawing. Which item did you mean? Retype the request with its exact tag.",
         "tag_suggest": "The tag in '{target}' is not on this drawing. Did you mean: {suggestions}? Please retype the request with the exact tag.",
         "tag_ambiguous": "'{target}' matches several items: {candidates}. Please name the item (tag and type, or node id).",
-        "need_new_size": "Please give the new size of the line of {target} (for example 'to 4 in').",
+        "need_new_size": "No change request yet: the new size is missing. What is the new size of the line of {target} (for example 'to 4 in')?",
         "no_port": "{target} has no {side} port on the drawing; name the line through one of its valves instead.",
         "no_line": "No process line found at {target}.",
+        "already_size": "Nothing to change: the {line} is already {size} ({src}). No change request was opened.",
+        "already_state": "Nothing to change: {target} is already {state} ({src}). No change request was opened.",
         "not_a_valve": "{target} is a {type}, not a valve.",
         "unsupported_kind": "Change type '{kind}' is not supported yet.",
         "confirmed": "{cr} confirmed by {who}.",
         "state": "{cr}: {state}.",
         "status_open_fields": "Values still to enter on the card: {n}.",
         "status_report": "Report: {report}.",
-        "confirm_head_short": "{cr} - please confirm",
+        "confirm_head_short": "{cr}: not checked yet. Please confirm this change.",
+        "verdict_fail": "{cr} does not pass: {n} checks fail ({names}).",
+        "verdict_fail_one": "{cr} does not pass: 1 check fails ({names}).",
+        "verdict_needs": "{cr} is not decided yet: {n} checks need data.",
+        "verdict_needs_one": "{cr} is not decided yet: 1 check needs data.",
+        "verdict_pass": "{cr} passes the screening: the {n} checks that ran are acceptable.",
+        "verdict_pass_one": "{cr} passes the screening: the check that ran is acceptable.",
+        "verdict_none": "{cr}: no check applies to this change.",
+        "verdict_wait": "{cr} is not decided yet: the checks wait for the values on the card.",
+        "next_new": "Next: describe another change when you need one.",
+        "tag_missing": "No change request yet: '{tag}' is not on this drawing. Which item did you mean? Retype the request with its exact tag, for example: {example}.",
         "area_short": "Affected area: {n} items, shown in 3D.",
         "conf_first": "{n} parts in this change to confirm first (Review now).",
         "conf_gate": "{cr}: the checks wait until {n} parts in this change are confirmed (Review now).",
@@ -85,9 +100,10 @@ T: dict[str, dict[str, str]] = {
         "details_missing": "waiting for",
         "values_used": "Values that will be used (change with 'S1 = value'):",
         "confirm_next_short": "Next: 'confirm {cr}', or 'correction: ...'.",
-        "corrected_short": "{cr} - corrected: {what}.",
+        "corrected_short": "{cr}: corrected ({what}); not checked yet.",
         "graph_lost": "Graph search: closing {valve} leaves {pumps} without a discharge path.",
         "graph_kept": "Graph search: every pump keeps a discharge path when {valve} closes.",
+        "reroute_note": "The flow that moves to other paths is not calculated.",
         "continues": "Continues on another sheet, not analysed: {sheets}.",
         "next_card_quick": "The card below asks {n} values for the quick check.",
         "next_card_quick_one": "The card below asks 1 value for the quick check.",
@@ -111,6 +127,8 @@ T: dict[str, dict[str, str]] = {
         "confirm_head": "{cr} - يرجى تأكيد التغيير ({cls})",
         "resize": "تغيير {line} من {frm} إلى {to}، من {start} إلى {end}.",
         "from_mismatch": "ملاحظة: ذكرت {stated}؛ والقيمة في المخطط {frm}.",
+        "from_used_graph": "الفحوصات تعتمد قيمة المخطط.",
+        "from_used_stated": "الفحوصات تعتمد القطر الذي ذكرته.",
         "pipes": "عدد الأنابيب في الخط: {n}.",
         "inline": "العناصر على الخط: {items}.",
         "insts": "الأجهزة على الخط: {items}.",
@@ -152,27 +170,30 @@ T: dict[str, dict[str, str]] = {
         "card_left_one": "بقي حقل واحد في {card}.",
         "card_left_two": "بقي حقلان في {card}.",
         "card_left_few": "بقيت {n} حقول في {card}.",
-        "approved": "تم اعتماد {cr} بواسطة {who}. نسخة المخطط الجديدة: {path}. التقرير: {report}.",
+        "approved_demo": "استُخدمت قيم توضيحية، لذلك لا تُحمَّل هذه النسخة في التوأم الرقمي ويبقى على المخطط.",
+        "approved": "تم اعتماد {cr} بواسطة {who}. نسخة المخطط الجديدة: {path}. التقرير: {report}.\nالتالي: اكتب التغيير التالي متى احتجت.",
         "approve_conflict": "لم يتم اعتماد {cr}: التعديل لم يعد ينطبق على آخر نسخة معتمدة ({base}). ارفضه وافتح طلب تغيير جديد.",
-        "rejected": "رفض {who} الطلب {cr}، ولم يُطبَّق التغيير. التقرير: {report}.",
+        "rejected": "رفض {who} الطلب {cr}، ولم يُطبَّق التغيير. التقرير: {report}.\nالتالي: اكتب التغيير التالي متى احتجت.",
         "approve_blocked_state": "لا يمكن اعتماد {cr} في الحالة {state}.",
         "approve_blocked_needs": "لا يمكن اعتماد {cr}: ما زال {n} فحص بحاجة إلى بيانات NEEDS DATA.",
         "report_rejected": "{cr}: فشل التحقق من أرقام التقرير ({bad})؛ لم يتم الاعتماد. تم تسجيل الخطأ.",
         "no_cr": "لا يوجد طلب تغيير مفتوح. صف التغيير، مثال: قلل خط الطرد للمضخة <الوسم> من 6 انش إلى 4 انش.",
         "not_understood": "لم أتمكن من فهم طلب تغيير. المدعوم: تغيير قطر خط طرد أو سحب مضخة، فتح أو إغلاق صمام، استبدال بمثيل مطابق.",
-        "tag_not_found": "الوسم '{target}' غير موجود في هذا المخطط. يرجى التحقق منه.",
+        "tag_not_found": "لم يُنشأ طلب تغيير: الوسم في '{target}' غير موجود في هذا المخطط. أي عنصر تقصد؟ أعد كتابة الطلب بالوسم الصحيح.",
         "tag_suggest": "الوسم في '{target}' غير موجود في المخطط. هل تقصد: {suggestions}؟ يرجى إعادة كتابة الطلب بالوسم الصحيح.",
         "tag_ambiguous": "'{target}' يطابق أكثر من عنصر: {candidates}. يرجى تحديد العنصر.",
-        "need_new_size": "يرجى ذكر القطر الجديد لخط {target} (مثلاً 'إلى 4 انش').",
+        "need_new_size": "لم يُنشأ طلب تغيير بعد: القطر الجديد غير مذكور. ما القطر الجديد لخط {target} (مثلاً 'إلى 4 in')؟",
         "no_port": "{target} ليس له منفذ {side} في المخطط؛ حدد الخط عبر أحد صماماته.",
         "no_line": "لا يوجد خط عملية عند {target}.",
+        "already_size": "لا يوجد تغيير: {line} مقاسه الحالي {size} ({src}). لم يُفتح طلب تغيير.",
+        "already_state": "لا يوجد تغيير: {target} حالته الحالية {state} ({src}). لم يُفتح طلب تغيير.",
         "not_a_valve": "{target} هو {type} وليس صماماً.",
         "unsupported_kind": "نوع التغيير '{kind}' غير مدعوم بعد.",
         "confirmed": "تم تأكيد {cr} بواسطة {who}.",
         "state": "{cr}: {state}.",
         "status_open_fields": "قيم باقية في البطاقة: {n}.",
         "status_report": "التقرير: {report}.",
-        "confirm_head_short": "{cr} - يرجى التأكيد",
+        "confirm_head_short": "{cr}: لم يُفحص بعد. يرجى تأكيد هذا التغيير.",
         "area_short": "المنطقة المتأثرة: {n} عنصراً، معروضة في العرض ثلاثي الأبعاد.",
         "conf_first": "{n} أجزاء في هذا التغيير تحتاج تأكيداً أولاً (راجع الآن).",
         "conf_gate": "{cr}: تنتظر الفحوصات تأكيد {n} أجزاء في هذا التغيير (راجع الآن).",
@@ -181,6 +202,20 @@ T: dict[str, dict[str, str]] = {
         "values_needed_1": "قيمة واحدة مطلوبة لـ{check}.",
         "values_needed_two": "قيمتان مطلوبتان لـ{check}.",
         "values_needed_other": "{n} قيمة مطلوبة لـ{check}.",
+        "verdict_fail": "{cr} لا يجتاز الفحص: {n} فحوص غير مقبولة ({names}).",
+        "verdict_fail_one": "{cr} لا يجتاز الفحص: فحص واحد غير مقبول ({names}).",
+        "verdict_fail_two": "{cr} لا يجتاز الفحص: فحصان غير مقبولين ({names}).",
+        "verdict_fail_other": "{cr} لا يجتاز الفحص: {n} فحصاً غير مقبول ({names}).",
+        "verdict_needs": "{cr} لم يُحسم بعد: {n} فحوص تنقصها بيانات.",
+        "verdict_needs_one": "{cr} لم يُحسم بعد: فحص واحد تنقصه بيانات.",
+        "verdict_needs_two": "{cr} لم يُحسم بعد: فحصان تنقصهما بيانات.",
+        "verdict_needs_other": "{cr} لم يُحسم بعد: {n} فحصاً تنقصه بيانات.",
+        "verdict_pass": "{cr} يجتاز الفحص الأولي: الفحوص التي شُغّلت ({n}) مقبولة.",
+        "verdict_pass_one": "{cr} يجتاز الفحص الأولي: الفحص الذي شُغّل مقبول.",
+        "verdict_none": "{cr}: لا ينطبق أي فحص على هذا التغيير.",
+        "verdict_wait": "{cr} لم يُحسم بعد: الفحوص تنتظر قيم البطاقة.",
+        "next_new": "التالي: اكتب التغيير التالي متى احتجت.",
+        "tag_missing": "لم يُنشأ طلب تغيير: '{tag}' غير موجود في هذا المخطط. أي عنصر تقصد؟ أعد كتابة الطلب بالوسم الصحيح، مثلاً: {example}.",
         "valves_confirmed": "أكد المهندس أن {n} صمامات مفترضة الفتح مفتوحة.",
         "card_unknown_ids": "{ids} ليس في {card} (الحقول {have})؛ لم يقبل.",
         "llm_failed_no_network": "تعذر الوصول إلى Claude (لا شبكة)؛ تمت الإجابة دون اتصال.",
@@ -195,9 +230,10 @@ T: dict[str, dict[str, str]] = {
         "details_missing": "بانتظار",
         "values_used": "القيم التي ستستخدم (للتغيير اكتب 'S1 = القيمة'):",
         "confirm_next_short": "التالي: 'confirm {cr}' أو 'أؤكد {cr}'، أو 'تصحيح: ...'.",
-        "corrected_short": "{cr} - تم التصحيح: {what}.",
+        "corrected_short": "{cr}: تم التصحيح ({what})، ولم يُفحص بعد.",
         "graph_lost": "بحث المخطط: إغلاق {valve} يترك {pumps} بلا مسار طرد.",
         "graph_kept": "بحث المخطط: كل المضخات تحتفظ بمسار طرد عند إغلاق {valve}.",
+        "reroute_note": "التدفق الذي ينتقل إلى المسارات الأخرى لا يُحسب.",
         "continues": "يستمر في مخطط آخر، لم يحلل: {sheets}.",
         "next_card_quick": "البطاقة أدناه تطلب {n} قيمة للفحص السريع.",
         "next_card_quick_one": "البطاقة أدناه تطلب قيمة واحدة للفحص السريع.",
@@ -210,8 +246,13 @@ T: dict[str, dict[str, str]] = {
         "demo_hint": "عرض المخطط 7: 'load demo data' أو 'حمّل بيانات العرض' يملأ البطاقة بقيم توضيحية.",
         "demo_none": "لا توجد بيانات عرض لهذا المخطط.",
         "demo_no_card": "لا توجد بطاقة طلب بيانات مفتوحة.",
-        "demo_loaded": "تم تحميل بيانات العرض: {n} قيمة توضيحية، معلمة كذلك في البطاقة والنتائج والتقرير، ولا تحفظ كبيانات للمصنع.",
-        "stored_changed": "تم، غيّرتُ {n} قيمة محفوظة (المصدر: المهندس).",
+        "demo_loaded": "تم تحميل بيانات العرض: {n} قيم توضيحية، معلمة كذلك في البطاقة والنتائج والتقرير، ولا تحفظ كبيانات للمصنع.",
+        "demo_loaded_one": "تم تحميل بيانات العرض: قيمة توضيحية واحدة، معلمة كذلك في البطاقة والنتائج والتقرير، ولا تحفظ كبيانات للمصنع.",
+        "demo_loaded_two": "تم تحميل بيانات العرض: قيمتان توضيحيتان، معلمتان كذلك في البطاقة والنتائج والتقرير، ولا تحفظان كبيانات للمصنع.",
+        "demo_loaded_other": "تم تحميل بيانات العرض: {n} قيمة توضيحية، معلمة كذلك في البطاقة والنتائج والتقرير، ولا تحفظ كبيانات للمصنع.",
+        "stored_changed": "تم، غيّرتُ {n} قيم محفوظة (المصدر: المهندس).",
+        "stored_changed_two": "تم، غيّرتُ قيمتين محفوظتين (المصدر: المهندس).",
+        "stored_changed_other": "تم، غيّرتُ {n} قيمة محفوظة (المصدر: المهندس).",
         "stored_changed_one": "تم، غيّرتُ قيمة محفوظة واحدة (المصدر: المهندس).",
         "stored_changed_two": "تم، غيّرتُ قيمتين محفوظتين (المصدر: المهندس).",
         "stored_changed_few": "تم، غيّرتُ {n} قيم محفوظة (المصدر: المهندس).",
@@ -260,7 +301,7 @@ STATE_WORDS = {
 def change_text(words: dict, cls: str, lang: str) -> str:
     if lang == "ar":     # Arabic phrases for the agent's English item words (tags and sizes unchanged)
         from .labels import words_ar
-        w = {k: (words_ar(v) if isinstance(v, str) and k not in ("action", "valve", "type", "stated_from") else
+        w = {k: (words_ar(v) if isinstance(v, str) and k not in ("action", "valve", "type", "stated_from", "from_used") else
                  [words_ar(x) for x in v] if isinstance(v, list) and k in ("inline",) else v) for k, v in words.items()}
         words = w
     a = words["action"]
@@ -269,7 +310,8 @@ def change_text(words: dict, cls: str, lang: str) -> str:
         line = words["line"] + (f" ({', '.join(words['line_numbers'])})" if words["line_numbers"] else "")
         out.append(t(lang, "resize", line=line, frm=words["from"], to=words["to"], start=words["start"], end=words["end"]))
         if words.get("from_mismatch"):
-            out.append(t(lang, "from_mismatch", stated=words["stated_from"], frm=words["from"]))
+            out.append(t(lang, "from_mismatch", stated=words["stated_from"], frm=words["from"]) + " "
+                       + t(lang, "from_used_" + ("graph" if words.get("from_used") == "graph" else "stated")))
         out.append(t(lang, "pipes", n=words["n_pipes"]))
         if words["inline"]:
             out.append(t(lang, "inline", items=("، " if lang == "ar" else ", ").join(words["inline"])))
@@ -279,7 +321,7 @@ def change_text(words: dict, cls: str, lang: str) -> str:
         out.append(t(lang, a, valve=words["valve"], subtype=words["subtype"].replace("_", " "), frm=words["from"],
                      to=words["to"], start=words["start"], end=words["end"]))
     else:
-        out.append(t(lang, "lfl", item=words["item"], type=words["type"], same=", ".join(words["same"])))
+        out.append(t(lang, "lfl", item=words["item"], type=words["type"], same=_same(words["same"], lang)))
         if words["not_stated"]:
             out.append(t(lang, "lfl_missing", missing=", ".join(words["not_stated"])))
     return "\n".join(out)
@@ -360,16 +402,30 @@ def change_line(words: dict, lang: str) -> str:
     a = words["action"]
     if a == "resize_line":
         line = words["line"] if lang == "en" else _line_ar(words["line"])
-        frm = words["stated_from"] or words["from"].split(" (")[0]
+        frm = (words["stated_from"] if words.get("from_used") != "graph" else None) or words["from"].split(" (")[0]
         return t(lang, "resize_short", line=line, frm=frm, to=words["to"])
     if a in ("close_valve", "open_valve"):
         verb = {("close_valve", "en"): "Close", ("open_valve", "en"): "Open",
                 ("close_valve", "ar"): "إغلاق", ("open_valve", "ar"): "فتح"}[(a, lang if lang in ("en", "ar") else "en")]
         st = words["subtype"].replace("_", " ")
+        if lang == "ar":
+            from .labels import VALVE_AR
+            st = VALVE_AR.get(words["subtype"], st)
         if st in words["valve"] or st == "unknown":
             return f"{verb} {words['valve']}."
         return t(lang, "valve_short", verb=verb, valve=words["valve"], subtype=st)
-    return t(lang, "lfl_short", item=words["item"], same=", ".join(words["same"]))
+    return t(lang, "lfl_short", item=words["item"], same=_same(words["same"], lang))
+
+
+SAME_AR = {"type": "النوع", "size": "القطر", "pressure class": "فئة الضغط", "materials": "المواد",
+           "fail position": "وضع الصمام عند العطل", "all": "كل الخصائص"}
+
+
+def _same(same: list[str], lang: str) -> str:
+    """Attributes the engineer said stay the same, in the reply language."""
+    if lang == "ar":
+        return "، ".join(SAME_AR.get(x, x) for x in same)
+    return ", ".join(same)
 
 
 def word_diff(old: dict, new: dict, lang: str) -> str:
@@ -405,9 +461,9 @@ def graph_search(ctx: Any, lang: str) -> str:
     from . import triggers as trg
     lost = trg.blocked_pumps(ctx)
     valve = ctx.gi.label(ctx.plan.target)
-    if lost:
-        return t(lang, "graph_lost", valve=valve, pumps=", ".join(ctx.gi.label(p) for p in lost))
-    return t(lang, "graph_kept", valve=valve)
+    head = (t(lang, "graph_lost", valve=valve, pumps=", ".join(ctx.gi.label(p) for p in lost)) if lost
+            else t(lang, "graph_kept", valve=valve))
+    return head + " " + t(lang, "reroute_note")
 
 
 def continues_text(area: dict, lang: str) -> str:

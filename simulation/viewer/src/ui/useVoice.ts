@@ -33,7 +33,7 @@ function fakeMicStream(): MediaStream | null {
 }
 
 /**
- * Voice input for Castor: press to record (tap = start/stop, hold = talk while held), Esc cancels.
+ * Voice input for Súndoq: press to record (tap = start/stop, hold = talk while held), Esc cancels.
  * The microphone is asked for only when the engineer presses the button. The result goes back as text for
  * the input box; it is never sent by itself.
  */
