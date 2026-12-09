@@ -108,9 +108,20 @@ const AR_WORD: Record<string, string> = {
 
 /** "Read as" option label. */
 export function typeLabel(lang: Lang, nodeType: string | undefined, v: string): string {
+  const i = v.indexOf(":");
+  if (i >= 0) {                                       // another kind: "valve:check" -> "Check valve" / "صمام عدم رجوع"
+    const kind = v.slice(0, i), sub = v.slice(i + 1);
+    if (lang === "ar") return AR_SUB[kind]?.[sub] ?? (sub === "unknown" ? arType(kind) : `${arType(kind)} ${typeWord(sub)}`);
+    if (sub === "unknown") return kind === "equipment" ? "Equipment (other)" : typeWord(kind);
+    if (kind === "instrument" || kind === "fitting") return typeWord(sub);
+    return `${typeWord(sub)} ${kind}`;
+  }
   if (lang === "ar") return AR_SUB[nodeType ?? ""]?.[v] ?? typeWord(v);
   return typeWord(v);
 }
+
+/** Group heading in the "Read as" list: "Valve" / "صمام". */
+export const kindHeading = (lang: Lang, kind: string) => (lang === "ar" ? arType(kind) : typeWord(kind));
 
 export function arTypeName(n: GNode | undefined): string {
   if (!n) return "قطعة";

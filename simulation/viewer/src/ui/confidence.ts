@@ -126,6 +126,10 @@ export const TYPE_CHOICES: Record<string, string[]> = {
   fitting: ["orifice_plate", "strainer"],
 };
 
+/** Kinds a part can be set to in review when the model read the kind itself wrong (a check valve read as equipment).
+ *  The value is "<kind>:<subtype>"; same lists as the server (agent/core/review.py KINDS). */
+export const KINDS: Record<string, string[]> = { ...TYPE_CHOICES, equipment: ["unknown"] };
+
 /** A part to confirm: every low-confidence value of one item (node or edge). */
 export interface ReviewPart {
   key: string;                    // "node:valve74"
@@ -152,10 +156,20 @@ export function reviewParts(rows: ReviewRow[]): ReviewPart[] {
 }
 
 /** "Read as" options: the model's reading and its alternatives first, then every other type of the category. */
-export function typeOptions(n: GNode | undefined, r: ReviewRow): { model: string[]; rest: string[] } {
+export function typeOptions(n: GNode | undefined, r: ReviewRow): { model: string[]; rest: string[]; kinds: { kind: string; values: string[] }[] } {
   const model = [...new Set([r.read, ...r.alternatives].map(String))];
   const rest = (TYPE_CHOICES[n?.type ?? ""] ?? []).filter((x) => !model.includes(x));
-  return { model, rest };
+  // another kind altogether ("valve:check"), for parts whose kind can be wrong (not junctions, page ends, cuts)
+  const kinds = n && n.type in KINDS
+    ? Object.entries(KINDS).filter(([k]) => k !== n.type).map(([kind, subs]) => ({ kind, values: subs.map((s) => `${kind}:${s}`) }))
+    : [];
+  return { model, rest, kinds };
+}
+
+/** "valve:check" -> { type: "valve", subtype: "check" }; a plain subtype keeps the node's type. */
+export function splitKind(v: string, type: string): { type: string; subtype: string } {
+  const i = v.indexOf(":");
+  return i < 0 ? { type, subtype: v } : { type: v.slice(0, i), subtype: v.slice(i + 1) };
 }
 
 const TYPE_WORD: Record<string, string> = { psv: "PSV / relief", motor_operated: "Motor-operated", positive_displacement: "Positive displacement" };

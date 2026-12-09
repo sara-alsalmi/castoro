@@ -6,7 +6,9 @@ graph files are never edited. After a fix the value has source "engineer" and co
 listed again; Undo restores the value recorded as "old" in the log.
 
 Fix shape (from the viewer): {"kind": "node" | "edge", "id": str, "field": "subtype" | "tag" | "nps" |
-"polyline_px", "action": "correct" | "fix" | "undo", "value": <new value, for "fix">}. For a connection
+"polyline_px", "action": "correct" | "fix" | "undo", "value": <new value, for "fix">}. A subtype fix may also change
+what the part is: the value "<kind>:<subtype>" (e.g. "valve:check" for a check valve read as equipment) sets the node
+type too; Undo restores both. For a connection
 (polyline_px) the new value is an end pair {from, from_port, to, to_port}: the current ends or one of the
 alternatives the reading offered.
 """
@@ -22,6 +24,17 @@ from .sandbox import next_version_path, schema_errors
 
 FIELDS = {"node": ("subtype", "tag"), "edge": ("nps", "polyline_px")}
 ACTIONS = ("correct", "fix", "undo")
+# what a part can be set to in review ("<kind>:<subtype>"); same lists as the viewer (ui/confidence.ts KINDS)
+KINDS = {
+    "valve": ("gate", "globe", "ball", "butterfly", "check", "control", "motor_operated", "psv", "unknown"),
+    "pump": ("centrifugal", "positive_displacement"),
+    "tank": ("vertical", "horizontal"),
+    "instrument": ("pressure_transmitter", "flow_transmitter", "flow_controller", "flow_orifice", "level_gauge",
+                   "level_transmitter", "temperature_element", "temperature_controller", "valve_position"),
+    "fitting": ("orifice_plate", "strainer"),
+    "equipment": ("unknown",),
+}
+REKIND_FROM = set(KINDS)        # parts read as one of these can be set to another kind (not junctions, ends, cuts)
 
 
 class ReviewError(ValueError):
@@ -114,6 +127,8 @@ def apply_fixes(graph: dict, fixes: list[dict], who: str, log_rows: list[dict]) 
         if old is None:
             raise ReviewError(f"{field} not present on this {kind}")
         old_rec = {"prop": copy.deepcopy(old)}
+        if kind == "node" and field == "subtype":
+            old_rec["type"] = item["type"]
         if field == "polyline_px":
             old_rec["ends"] = _ends(item)
         if action == "undo":
@@ -125,8 +140,11 @@ def apply_fixes(graph: dict, fixes: list[dict], who: str, log_rows: list[dict]) 
             _set(item, kind, field, copy.deepcopy(last["old"]["prop"]))
             if "ends" in last["old"]:
                 item.update(last["old"]["ends"])
+            if "type" in last["old"]:
+                item["type"] = last["old"]["type"]
             undone.add(last["seq"])
-            new_rec = {"prop": last["old"]["prop"], **({"ends": last["old"]["ends"]} if "ends" in last["old"] else {})}
+            new_rec = {"prop": last["old"]["prop"], **({"ends": last["old"]["ends"]} if "ends" in last["old"] else {}),
+                       **({"type": last["old"]["type"]} if "type" in last["old"] else {})}
             entry = {"action": "undo", "undoes": last["seq"]}
         elif action == "correct":
             new = _confirmed(old, who, "confirmed")
@@ -139,6 +157,14 @@ def apply_fixes(graph: dict, fixes: list[dict], who: str, log_rows: list[dict]) 
                 new = _confirmed(old, who, "connection ends corrected")
                 item.update(value)
                 new_rec = {"prop": new, "ends": value}
+            elif field == "subtype" and ":" in value:
+                to_kind, to_sub = value.split(":", 1)
+                if item["type"] not in REKIND_FROM or to_kind not in KINDS or to_sub not in KINDS[to_kind]:
+                    raise ReviewError("this part cannot be set to that kind")
+                read_as = f"{item['type']} {old.get('value')}"
+                new = _confirmed(old, who, f"corrected (read as {read_as})", to_sub, fixed=True)
+                item["type"] = to_kind
+                new_rec = {"prop": new, "type": to_kind}
             else:
                 new = _confirmed(old, who, f"corrected (read as {old.get('value')})", value, fixed=True)
                 new_rec = {"prop": new}

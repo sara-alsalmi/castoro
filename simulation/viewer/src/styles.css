@@ -717,7 +717,7 @@ details.more[open] summary::before { content: "▾ "; }
 .rc-head b { flex: 1; font-weight: 600; font-size: 14px; }
 .rc-x { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; border: 0; background: none; color: var(--rc-ink-2); }
 .rc-x:hover { background: var(--rc-hover); color: var(--rc-ink); }
-.rc-body { display: grid; gap: 10px; padding: 4px 16px 16px; overflow: auto; }
+.rc-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: 10px; padding: 4px 16px 16px; overflow: auto; min-height: 0; }
 .rc-nav { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--rc-ink-2); }
 .rc-arrow { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 0; background: none; color: var(--rc-ink-2); }
 .rc-arrow:first-child svg { transform: scaleX(-1); }

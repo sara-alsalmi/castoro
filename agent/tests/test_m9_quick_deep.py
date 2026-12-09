@@ -293,3 +293,27 @@ def test_report_follows_the_cr_language_and_lists_unknown_values(tmp_path):
     assert head.startswith("القرار") and "رفضه المهندس" in head
     assert "غير معروفة (لم تُستخدم)" in report and "## مراجعة السلامة قبل التشغيل" not in report   # rejected: no PSSR
     assert not INTERNAL_ID.search(report) and "RFC 6902" not in report and "triggers.yaml" not in report
+
+
+def test_review_can_change_what_a_part_is_and_undo_it(tmp_path):
+    """The demo drawing's check valve on pump B's discharge was read as equipment (s20, confidence 0.32): the
+    engineer sets it to a check valve in review, and Undo gives back the reading."""
+    from agent.core.review import ReviewError
+
+    demo = REPO / "simulation" / "demo" / "acw_pid_301.json"
+    o = Orchestrator(demo, tmp_path)
+    assert o.base_gi.node_type("s20") == "equipment"
+    o.review([{"kind": "node", "id": "s20", "field": "subtype", "action": "fix", "value": "valve:check"}], "engineer")
+    g, _ = o.latest_graph()
+    node = next(n for n in g["nodes"] if n["id"] == "s20")
+    assert (node["type"], node["subtype"]["value"], node["subtype"]["source"]) == ("valve", "check", "engineer")
+    assert "equipment unknown" in node["subtype"]["method"]
+    o.review([{"kind": "node", "id": "s20", "field": "subtype", "action": "undo"}], "engineer")
+    g, _ = o.latest_graph()
+    node = next(n for n in g["nodes"] if n["id"] == "s20")
+    assert (node["type"], node["subtype"]["value"]) == ("equipment", "unknown")
+    junction = next(n["id"] for n in g["nodes"] if n["type"] == "junction")
+    with pytest.raises(ReviewError):                     # a pipe tee is not turned into a valve
+        o.review([{"kind": "node", "id": junction, "field": "subtype", "action": "fix", "value": "valve:gate"}], "engineer")
+    with pytest.raises(ReviewError):                     # only the listed kinds and subtypes
+        o.review([{"kind": "node", "id": "s20", "field": "subtype", "action": "fix", "value": "valve:teleporter"}], "engineer")

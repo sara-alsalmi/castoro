@@ -20,6 +20,7 @@ const DEMO_URL = "/demo/acw_pid_301.png";
 const DEMO_NAME = "ACW-PID-301 (demo).png";
 import { MyDrawings } from "./ui/MyDrawings";
 import { swapOut } from "./three/swap";
+import { splitKind } from "./ui/confidence";
 import type { Graph } from "./data/types";
 
 /** Dev-only test fixtures served by the agent (agent/tests/fixtures), never listed in the sheet picker. */
@@ -221,7 +222,11 @@ export function App() {
   const viewGraph = useMemo(() => {
     const g = s.graph, p = s.reviewPreview;
     if (!g || !p) return g;
-    return { ...g, nodes: g.nodes.map((n) => (n.id === p.nodeId ? { ...n, subtype: { ...(n.subtype ?? { source: "engineer" }), value: p.subtype } } : n)) } as Graph;
+    return { ...g, nodes: g.nodes.map((n) => {
+      if (n.id !== p.nodeId) return n;
+      const k = splitKind(p.subtype, n.type);        // "valve:check" also previews the new kind
+      return { ...n, type: k.type, subtype: { ...(n.subtype ?? { source: "engineer" }), value: k.subtype } };
+    }) } as Graph;
   }, [s.graph, s.reviewPreview]);
   const lastPreview = useRef<string | null>(null);
   useEffect(() => {

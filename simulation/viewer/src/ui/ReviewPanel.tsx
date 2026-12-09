@@ -5,7 +5,7 @@ import { postReview, type ReviewFix } from "../agent/agent";
 import { Icon } from "./chrome";
 import { edgePoints } from "./model";
 import { reviewParts, reviewRows, typeOptions, type Ends, type ReviewPart } from "./confidence";
-import { REVIEW_STR, endsTextL, partTitleL, typeLabel } from "./reviewText";
+import { REVIEW_STR, endsTextL, kindHeading, partTitleL, typeLabel } from "./reviewText";
 
 /** Review text follows the app language (top bar switch). */
 function useLang() {
@@ -268,7 +268,8 @@ export function ReviewPanel() {
               {r.field === "subtype" && (
                 <>
                   <span>{R.readAs}</span>
-                  <select value={type} onChange={(e) => pickType(e.target.value)} disabled={!!saved}>
+                  <select value={node && type.startsWith(`${node.type}:`) ? type.slice(node.type.length + 1) : type}
+                    onChange={(e) => pickType(e.target.value)} disabled={!!saved}>
                     {(() => {
                       const o = typeOptions(node, r);
                       return (
@@ -276,6 +277,11 @@ export function ReviewPanel() {
                           {o.model.map((v) => <option key={v} value={v}>{typeLabel(LANG, node?.type, v)}</option>)}
                           {o.rest.length > 0 && <option disabled>──────────</option>}
                           {o.rest.map((v) => <option key={v} value={v}>{typeLabel(LANG, node?.type, v)}</option>)}
+                          {o.kinds.map((k) => (
+                            <optgroup key={k.kind} label={kindHeading(LANG, k.kind)}>
+                              {k.values.map((v) => <option key={v} value={v}>{typeLabel(LANG, node?.type, v)}</option>)}
+                            </optgroup>
+                          ))}
                         </>
                       );
                     })()}
