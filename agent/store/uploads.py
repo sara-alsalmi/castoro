@@ -149,7 +149,7 @@ class UploadStore:
     """SQLite at <root>/castoro.db, files under <root>/files. One lock: writes are serialised."""
 
     def __init__(self, root: Path, sheet_index: Optional[Path] = None, versions_dir: Optional[Path] = None,
-                 run_models: ModelRunner = no_models, background: bool = False):
+                 run_models: ModelRunner = no_models, background: bool = False, demo_dir: Optional[Path] = None):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.db_path = self.root / "castoro.db"
@@ -159,6 +159,7 @@ class UploadStore:
         self.run_models = run_models
         self.background = background
         self.lock = threading.Lock()
+        self.demos = self._demo_graphs(Path(demo_dir)) if demo_dir else {}
         with self._db() as db:
             db.executescript(SCHEMA)
             if background:  # a run cut off by a server restart will never finish: let the user retry it
@@ -270,22 +271,49 @@ class UploadStore:
         log.info("upload %s stored (%s, %d bytes)", uid, kind, len(data))
         return self._process(session, uid)
 
-    def read_before(self, uid: str, sha: str) -> Optional[str]:
-        """The graph of an earlier upload of the same file (same SHA-256): the models give the same result on the
-        same image, so it opens at once instead of being read again."""
+    @staticmethod
+    def _demo_graphs(folder: Path) -> dict[str, Path]:
+        """Demo drawings shipped with the app: <name>.png (or .jpg) next to <name>.json, its reading.
+        Keyed by the SHA-256 of the image, so the demo drawing opens at once like any drawing read before."""
+        out: dict[str, Path] = {}
+        for g in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            for ext in (".png", ".jpg", ".jpeg", ".webp"):
+                img = g.with_suffix(ext)
+                if img.is_file():
+                    out[hashlib.sha256(img.read_bytes()).hexdigest()] = g
+                    break
+        return out
+
+    def read_before(self, uid: str, sha: str) -> Optional[Path]:
+        """The reading of the same file (same SHA-256) done before: a demo drawing or an earlier upload. The
+        models give the same result on the same image, so it opens at once instead of being read again."""
+        if sha in self.demos:
+            return self.demos[sha]
         with self._db() as db:
             rows = db.execute("SELECT sheet_id FROM uploads WHERE sha256 = ? AND id != ? AND status = 'ready'"
                               " AND sheet_id IS NOT NULL ORDER BY created_at DESC", (sha, uid)).fetchall()
         for row in rows:
-            if self.graph_file(row["sheet_id"]) is not None:
+            path = self.graph_file(row["sheet_id"])
+            if path is not None:
                 log.info("upload %s: same file as %s, its reading is reused", uid, row["sheet_id"])
-                return str(row["sheet_id"])
+                return path
         return None
+
+    def _copy_reading(self, uid: str, src: Path) -> str:
+        """The upload gets its own copy of the reading: changes, plant data and chat on it stay with this upload
+        (another visitor who uploads the same file starts from the clean reading)."""
+        graph = json.loads(src.read_text(encoding="utf-8"))
+        graph.setdefault("sheet", {})["id"] = uid
+        self.files.put(f"graphs/{uid}.json", json.dumps(graph, ensure_ascii=False).encode("utf-8"))
+        return uid
 
     def _process(self, session: str, uid: str) -> dict[str, Any]:
         with self._db() as db:
             r = self._row(db, session, uid)
-        sheet = self.known_sheet(r["sha256"]) or self.read_before(uid, r["sha256"])
+        sheet = self.known_sheet(r["sha256"])
+        if sheet is None:
+            before = self.read_before(uid, r["sha256"])
+            sheet = self._copy_reading(uid, before) if before is not None else None
         if sheet is None and self.background:
             threading.Thread(target=self._recognise, args=(session, uid, r["file_key"]), daemon=True,
                              name=f"recognise-{uid}").start()

@@ -14,6 +14,10 @@ import { Castor } from "./ui/Castor";
 import { ReviewBar, ReviewPanel } from "./ui/ReviewPanel";
 import { agentGraph, agentHealth } from "./agent/agent";
 import { getUpload, sendUpload, uploadsChanged, type Upload } from "./agent/uploads";
+
+/** The demo drawing (simulation/demo, copied to public/demo): a sheet the team drew, read by the models. */
+const DEMO_URL = "/demo/acw_pid_301.png";
+const DEMO_NAME = "ACW-PID-301 (demo).png";
 import { MyDrawings } from "./ui/MyDrawings";
 import { swapOut } from "./three/swap";
 import type { Graph } from "./data/types";
@@ -187,6 +191,18 @@ export function App() {
     }
   }, [load, openUpload]);
 
+  /** "Try the demo": the sample drawing goes up like any upload; the server already has its reading, so the
+   *  twin opens at once and this visitor gets their own copy. */
+  const tryDemo = useCallback(async () => {
+    try {
+      const r = await fetch(DEMO_URL);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      await onFile(new File([await r.blob()], DEMO_NAME, { type: "image/png" }));
+    } catch (e) {
+      useApp.getState().set({ status: "error", graph: null, message: (e as Error).message });
+    }
+  }, [onFile]);
+
   useEffect(() => { document.documentElement.dataset.theme = s.theme; }, [s.theme]);
 
   // the graph was replaced in place (Review-mode fix or undo): rebuild the twin, keep the old one on screen
@@ -231,6 +247,11 @@ export function App() {
     const fx = import.meta.env.DEV ? FIXTURES[params.get("fixture") ?? ""] : undefined;
     // the site starts empty: an engineer uploads a drawing; OPEN100 sheets stay in the picker as a backup
     const start = params.get("sheet");
+    if (!fx && !start && params.get("demo") === "1") {
+      history.replaceState(null, "", location.pathname);   // a reload does not upload the demo again
+      void tryDemo();
+      return;
+    }
     if (!fx && !start) return;
     load(fx ? { kind: "agent", ...fx } : { kind: "sheet", id: start! }).then(() => {
       const st = useApp.getState();
@@ -245,6 +266,41 @@ export function App() {
       if (params.get("drawing") === "1") st.set({ drawingOpen: true });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // phone: drag the bar on top of an open sheet to share the screen between the 3D and the panel (28%-85%)
+  useEffect(() => {
+    const SHEETS = ".props.open, .castor-panel.open, .tree.open, .review-card.open";
+    const root = document.documentElement;
+    let drag: { y: number; h: number } | null = null;
+    const down = (e: PointerEvent) => {
+      if (window.innerWidth > 640) return;
+      const el = (e.target as HTMLElement | null)?.closest?.(SHEETS) as HTMLElement | null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (e.clientY - r.top > 30) return;              // only the bar at the top
+      drag = { y: e.clientY, h: r.height };
+      e.preventDefault();
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      const h = Math.min(window.innerHeight * 0.85, Math.max(window.innerHeight * 0.28, drag.h + drag.y - e.clientY));
+      root.style.setProperty("--sheet-h", `${Math.round(h)}px`);
+    };
+    const up = () => { drag = null; };
+    const noScroll = (e: TouchEvent) => { if (drag) e.preventDefault(); };
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("touchmove", noScroll, { passive: false });
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("touchmove", noScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -378,7 +434,10 @@ export function App() {
               <p dir="auto">{s.lang === "ar"
                 ? "ارفع رسمة P&ID (صورة أو PDF) أو اسحبها هنا. النماذج تقرأ الرموز والخطوط والنصوص وتبني التوأم الرقمي، ثم يراجع الوكيل التغييرات عليه."
                 : "Upload a P&ID (image or PDF) or drop it here. The models read symbols, lines and text and build the digital twin; the agent then reviews changes on it."}</p>
-              <button className="btn" onClick={() => fileInput.current?.click()}>{s.lang === "ar" ? "ارفع رسمة" : "Upload a drawing"}</button>
+              <div className="vision-actions">
+                <button className="btn" onClick={() => void tryDemo()}>{s.lang === "ar" ? "جرّب رسمة الديمو" : "Try the demo drawing"}</button>
+                <button className="btn btn-quiet" onClick={() => fileInput.current?.click()}>{s.lang === "ar" ? "ارفع رسمتك" : "Upload your own"}</button>
+              </div>
             </div>
           </div>
         ) : s.status === "error" ? (

@@ -26,6 +26,7 @@ simulation/viewer/public/graphs/
 simulation/viewer/public/hdri/
 simulation/viewer/public/draco/
 simulation/viewer/public/drawings/
+simulation/viewer/public/demo/
 
 # --- MOC agent: local secrets (never committed; see agent/.env.example)
 agent/.env

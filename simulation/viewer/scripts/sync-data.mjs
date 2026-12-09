@@ -4,6 +4,7 @@
 //   index    ../assets/port_roles.json        -> public/assets-opt/index.json
 //   hdri     Blender's CC0 studio.exr         -> public/hdri/studio.exr
 //   draco    three's draco decoder            -> public/draco/
+//   demo     ../demo/*.png                    -> public/demo/  (the "Try the demo" drawing; its reading is on the server)
 // Port empties, node names and extras are kept (no prune/join/flatten).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -51,6 +52,14 @@ for (const g of graphs) {
 }
 writeFileSync(join(gDir, "index.json"), JSON.stringify(graphs, null, 1));
 log(`graphs: ${graphs.length}, drawings: ${graphs.filter((g) => g.drawing).length}`);
+
+// demo drawings: sent as an upload by "Try the demo"; the server knows them by SHA-256 and opens them at once
+const demoSrc = join(sim, "demo");
+const demoDir = join(pub, "demo");
+mkdirSync(demoDir, { recursive: true });
+for (const f of existsSync(demoSrc) ? readdirSync(demoSrc).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)) : []) {
+  if (newer(join(demoSrc, f), join(demoDir, f))) copyFileSync(join(demoSrc, f), join(demoDir, f));
+}
 
 // assets
 const aDir = join(pub, "assets-opt");

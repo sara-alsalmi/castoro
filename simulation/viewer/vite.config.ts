@@ -60,8 +60,24 @@ function agentServer(): Plugin {
   };
 }
 
+/** Same paths as the hosted site (vercel.json): "/" is the landing page, the app is served at /app. */
+function sitePaths(): Plugin {
+  return {
+    name: "castoro-site-paths",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const [path, query] = (req.url ?? "").split("?");
+        if (path === "/") { res.statusCode = 307; res.setHeader("Location", "/site/index.html"); res.end(); return; }
+        if (path === "/app") req.url = "/" + (query ? `?${query}` : "");
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), screenshots(), agentServer()],
+  plugins: [sitePaths(), react(), screenshots(), agentServer()],
   server: {
     port: 5173,
     strictPort: true,

@@ -257,6 +257,22 @@ def test_the_same_image_again_opens_its_earlier_reading(tmp_path):
 
     store = UploadStore(tmp_path / "re", run_models=run)
     first = store.add(SESSION, "plant.png", png(seed=9))
-    second = store.add(SESSION, "plant again.png", png(seed=9))
-    assert calls == [first["id"]]                                   # the models ran once
-    assert second["status"] == "ready" and second["sheet_id"] == first["id"]
+    second = store.add("another-session-0001", "plant again.png", png(seed=9))   # someone else, same file
+    assert calls == [first["id"]] and second["id"] != first["id"]   # the models ran once
+    assert second["status"] == "ready" and second["sheet_id"] == second["id"]   # its own copy of the reading
+    assert json.loads(store.graph_file(second["id"]).read_text())["sheet"]["id"] == second["id"]
+
+
+def test_a_demo_drawing_opens_at_once_with_its_own_copy(tmp_path):
+    demo = tmp_path / "demo"
+    demo.mkdir()
+    image = png(seed=11)
+    (demo / "sample.png").write_bytes(image)
+    (demo / "sample.json").write_text(json.dumps({"sheet": {"id": "sample"}, "nodes": [], "edges": []}))
+    store = UploadStore(tmp_path / "dm", run_models=lambda p: (_ for _ in ()).throw(AssertionError("no model run")),
+                        demo_dir=demo)
+    a = store.add(SESSION, "sample.png", image)
+    b = store.add("another-visitor-0001", "sample.png", image)
+    assert a["status"] == b["status"] == "ready" and a["sheet_id"] == a["id"] and b["sheet_id"] == b["id"]
+    assert a["sheet_id"] != b["sheet_id"]                           # two visitors never share one twin
+    assert json.loads(store.graph_file(b["id"]).read_text())["sheet"]["id"] == b["id"]

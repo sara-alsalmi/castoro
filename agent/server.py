@@ -67,6 +67,7 @@ log = logging.getLogger("agent.server")
 
 GRAPHS_DIR = REPO / "simulation" / "data" / "graphs"
 FIXTURES_DIR = REPO / "agent" / "tests" / "fixtures"
+DEMO_DIR = REPO / "simulation" / "demo"           # demo drawings + their readings: open at once, per visitor
 SHEET_INDEX = REPO / "simulation" / "viewer" / "public" / "graphs" / "index.json"
 UPLOAD_ROUTE = re.compile(r"^/api/agent/uploads(?:/(up_[0-9a-f]{16})(?:/(file|rename|delete|restore|retry))?)?$")
 SHEET_ID = re.compile(r"^[A-Za-z0-9_\-]{1,64}$")
@@ -157,7 +158,8 @@ class AgentService:
         from .store.recognition import make_runner
 
         self.uploads = UploadStore(self.out_dir, sheet_index=sheet_index, versions_dir=self.out_dir / "graphs",
-                                   run_models=make_runner(self.out_dir / "recognition"), background=True)
+                                   run_models=make_runner(self.out_dir / "recognition"), background=True,
+                                   demo_dir=DEMO_DIR)
         self.llm = None
         from .speech.service import make_transcriber
 

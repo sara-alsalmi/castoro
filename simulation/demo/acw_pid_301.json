@@ -1,0 +1,3791 @@
+{
+ "schema_version": "1.0",
+ "source": "predicted",
+ "sheet": {
+  "id": "acw_pid_301",
+  "image": null,
+  "width_px": 2990,
+  "height_px": 1990,
+  "section_px": null
+ },
+ "assumptions": [
+  {
+   "key": "pipe_nps",
+   "value": 6,
+   "source": "assumption",
+   "unit": "in",
+   "note": "Process pipe size for every pipe run (diameter is not given on OPEN100 drawings)."
+  },
+  {
+   "key": "instrument_tap_nps",
+   "value": 0.5,
+   "source": "assumption",
+   "unit": "in",
+   "note": "Impulse/tap line from a process pipe to an instrument (a 6 in tap would be unrealistic)."
+  },
+  {
+   "key": "pipe_schedule",
+   "value": "STD",
+   "source": "assumption",
+   "note": "Wall thickness per ASME B36.10 standard weight."
+  },
+  {
+   "key": "flange_class",
+   "value": 150,
+   "source": "assumption",
+   "note": "ASME B16.5 pressure class for all flanges and flanged valves."
+  },
+  {
+   "key": "valve_state",
+   "value": "open",
+   "source": "assumption",
+   "note": "Initial state of every valve."
+  },
+  {
+   "key": "pump_state",
+   "value": "running",
+   "source": "assumption",
+   "note": "Initial state of every pump."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s1",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.946,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "HV 301250",
+    "source": "ocr",
+    "confidence": 0.999,
+    "method": "ocr:instrument_tag"
+   },
+   "bbox_px": [
+    1303.7,
+    364.2,
+    1336.0,
+    395.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1338.7,
+      380.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1300.2,
+      379.9
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.946
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.946
+    }
+   }
+  },
+  {
+   "id": "s3",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.969,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "LIT 301205",
+    "source": "ocr",
+    "confidence": 0.997,
+    "method": "ocr:instrument_tag"
+   },
+   "bbox_px": [
+    728.2,
+    653.8,
+    801.6,
+    725.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      724.8,
+      690.3
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "instrumentation",
+     "source": "model",
+     "confidence": 0.969
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.969
+    }
+   }
+  },
+  {
+   "id": "s4",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.965,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "PIT 301210",
+    "source": "ocr",
+    "confidence": 0.987,
+    "method": "ocr:instrument_tag"
+   },
+   "bbox_px": [
+    1232.9,
+    832.8,
+    1306.3,
+    884.4
+   ],
+   "ports": [],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "instrumentation",
+     "source": "model",
+     "confidence": 0.965
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.965
+    }
+   }
+  },
+  {
+   "id": "s6",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.901,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1355.2,
+    947.4,
+    1388.1,
+    979.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1389.5,
+      964.0
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1352.8,
+      960.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.901
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.901
+    }
+   }
+  },
+  {
+   "id": "s7",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.949,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1455.3,
+    947.6,
+    1487.4,
+    978.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1451.4,
+      961.8
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1490.8,
+      962.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.949
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.949
+    }
+   }
+  },
+  {
+   "id": "s9",
+   "type": "pump",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.941,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "ACW-PU-301A",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:equipment_tag"
+   },
+   "bbox_px": [
+    1109.0,
+    959.9,
+    1204.0,
+    1051.9
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1105.6,
+      1001.2
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "suction",
+      "source": "assumption",
+      "method": "symbol_geometry"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1206.9,
+      962.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "discharge",
+      "source": "assumption",
+      "method": "symbol_geometry"
+     }
+    }
+   ],
+   "state": {
+    "value": "running",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "pump",
+     "source": "model",
+     "confidence": 0.941
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.941
+    }
+   }
+  },
+  {
+   "id": "s10",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.924,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    994.9,
+    984.5,
+    1027.6,
+    1015.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1030.9,
+      1000.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      992.4,
+      1002.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.924
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.924
+    }
+   }
+  },
+  {
+   "id": "s11",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.97,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "FCV 301240",
+    "source": "ocr",
+    "confidence": 0.999,
+    "method": "ocr:instrument_tag"
+   },
+   "bbox_px": [
+    2084.9,
+    1000.2,
+    2157.6,
+    1072.6
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2120.1,
+      1075.9
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "instrumentation",
+     "source": "model",
+     "confidence": 0.97
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.97
+    }
+   }
+  },
+  {
+   "id": "s12",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.965,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "FT 301230",
+    "source": "ocr",
+    "confidence": 0.999,
+    "method": "ocr:instrument_tag"
+   },
+   "bbox_px": [
+    1818.7,
+    1010.1,
+    1891.6,
+    1082.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1855.2,
+      1084.3
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "instrumentation",
+     "source": "model",
+     "confidence": 0.965
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.965
+    }
+   }
+  },
+  {
+   "id": "s13",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.577,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    514.9,
+    1044.3,
+    547.2,
+    1077.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      530.7,
+      1081.2
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      529.8,
+      1040.1
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.577
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.577
+    }
+   }
+  },
+  {
+   "id": "s14",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.954,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    2105.2,
+    1105.7,
+    2137.4,
+    1158.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2139.1,
+      1139.6
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      2102.4,
+      1140.5
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      2120.1,
+      1096.7
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.954
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.954
+    }
+   }
+  },
+  {
+   "id": "s15",
+   "type": "inlet_outlet",
+   "subtype": {
+    "value": "off_page",
+    "source": "model",
+    "confidence": 0.911,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "ACW PID 310",
+    "source": "ocr",
+    "confidence": 0.998,
+    "method": "ocr:drawing_reference"
+   },
+   "bbox_px": [
+    2386.6,
+    1111.5,
+    2545.2,
+    1173.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      2382.4,
+      1141.8
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "inlet/outlet",
+     "source": "model",
+     "confidence": 0.911
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.911
+    }
+   }
+  },
+  {
+   "id": "s19",
+   "type": "instrument",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.964,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "PIT 301211",
+    "source": "ocr",
+    "confidence": 0.974,
+    "method": "ocr:instrument_tag"
+   },
+   "bbox_px": [
+    1233.6,
+    1193.0,
+    1307.4,
+    1265.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1270.1,
+      1267.9
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "instrumentation",
+     "source": "model",
+     "confidence": 0.964
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.964
+    }
+   }
+  },
+  {
+   "id": "s20",
+   "type": "equipment",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.317,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1354.6,
+    1305.7,
+    1387.9,
+    1338.0
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1351.1,
+      1321.8
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "general",
+     "source": "model",
+     "confidence": 0.317
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.317
+    }
+   }
+  },
+  {
+   "id": "s21",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.873,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1355.1,
+    1307.3,
+    1388.1,
+    1339.5
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1389.5,
+      1319.6
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.873
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.873
+    }
+   }
+  },
+  {
+   "id": "s22",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.95,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1455.3,
+    1307.7,
+    1487.4,
+    1338.7
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1452.8,
+      1320.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1490.8,
+      1322.2
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.95
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.95
+    }
+   }
+  },
+  {
+   "id": "s24",
+   "type": "pump",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.944,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "ACW-PU-301B",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:equipment_tag"
+   },
+   "bbox_px": [
+    1109.0,
+    1319.8,
+    1204.2,
+    1412.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1105.2,
+      1360.7
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "suction",
+      "source": "assumption",
+      "method": "symbol_geometry"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1207.8,
+      1322.2
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "discharge",
+      "source": "assumption",
+      "method": "symbol_geometry"
+     }
+    }
+   ],
+   "state": {
+    "value": "running",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "pump",
+     "source": "model",
+     "confidence": 0.944
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.944
+    }
+   }
+  },
+  {
+   "id": "s25",
+   "type": "valve",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.922,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    994.9,
+    1344.5,
+    1027.6,
+    1375.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1030.9,
+      1360.3
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      992.4,
+      1362.0
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": "open",
+    "source": "assumption"
+   },
+   "props": {
+    "rating_class": {
+     "value": 150,
+     "source": "assumption"
+    },
+    "model_label": {
+     "value": "valve",
+     "source": "model",
+     "confidence": 0.922
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.922
+    }
+   }
+  },
+  {
+   "id": "s26",
+   "type": "tank",
+   "subtype": {
+    "value": "unknown",
+    "source": "model",
+    "confidence": 0.705,
+    "method": "yolo_detection"
+   },
+   "tag": {
+    "value": "ACW-TK-301",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:equipment_tag"
+   },
+   "bbox_px": [
+    413.7,
+    406.2,
+    672.9,
+    970.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      675.7,
+      820.8
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      532.5,
+      971.6
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      532.9,
+      404.2
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p3",
+     "pos_px": [
+      589.5,
+      402.4
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p4",
+     "pos_px": [
+      675.7,
+      560.7
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "unknown",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "tank",
+     "source": "model",
+     "confidence": 0.705
+    },
+    "detection": {
+     "value": "yolo",
+     "source": "model",
+     "confidence": 0.705
+    }
+   }
+  },
+  {
+   "id": "j7",
+   "type": "boundary",
+   "subtype": {
+    "value": "open_end",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    438.0,
+    326.1,
+    442.0,
+    330.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      440.0,
+      328.1
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j18",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    688.9,
+    688.8,
+    692.9,
+    692.8
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      690.9,
+      690.8
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      690.9,
+      690.8
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      690.9,
+      690.8
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j25",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1267.7,
+    960.2,
+    1271.7,
+    964.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1269.7,
+      962.2
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1269.7,
+      962.2
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1269.7,
+      962.2
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j22",
+   "type": "boundary",
+   "subtype": {
+    "value": "open_end",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1267.7,
+    903.2,
+    1271.7,
+    907.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1269.7,
+      905.2
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j59",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1958.0,
+    1140.1,
+    1962.0,
+    1144.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1960.0,
+      1142.1
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1960.0,
+      1142.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1960.0,
+      1142.1
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j58",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1698.6,
+    1140.4,
+    1702.6,
+    1144.4
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1700.6,
+      1142.4
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1700.6,
+      1142.4
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1700.6,
+      1142.4
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j77",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    897.9,
+    1178.3,
+    901.9,
+    1182.3
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      899.9,
+      1180.3
+     ],
+     "dir": [
+      0.0,
+      1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      899.9,
+      1180.3
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      899.9,
+      1180.3
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j53",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1850.4,
+    1132.2,
+    1854.4,
+    1136.2
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1852.4,
+      1134.2
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "out",
+      "source": "drawing",
+      "method": "flow_propagation"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1852.4,
+      1134.2
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "in",
+      "source": "drawing",
+      "method": "arrow_pixels"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1852.4,
+      1134.2
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  },
+  {
+   "id": "j81",
+   "type": "junction",
+   "subtype": {
+    "value": "tee",
+    "source": "model"
+   },
+   "tag": {
+    "value": null,
+    "source": "model"
+   },
+   "bbox_px": [
+    1267.7,
+    1320.1,
+    1271.7,
+    1324.1
+   ],
+   "ports": [
+    {
+     "id": "p0",
+     "pos_px": [
+      1269.7,
+      1322.1
+     ],
+     "dir": [
+      -1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p1",
+     "pos_px": [
+      1269.7,
+      1322.1
+     ],
+     "dir": [
+      0.0,
+      -1.0
+     ],
+     "role": {
+      "value": "tap",
+      "source": "model"
+     }
+    },
+    {
+     "id": "p2",
+     "pos_px": [
+      1269.7,
+      1322.1
+     ],
+     "dir": [
+      1.0,
+      0.0
+     ],
+     "role": {
+      "value": "branch",
+      "source": "model"
+     }
+    }
+   ],
+   "state": {
+    "value": null,
+    "source": "assumption"
+   },
+   "props": {
+    "model_label": {
+     "value": "crossing",
+     "source": "model"
+    }
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "pipe_s1__s26",
+   "from": "s1",
+   "from_port": "p1",
+   "to": "s26",
+   "to_port": "p3",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1300.2,
+       379.9
+      ],
+      [
+       590.8,
+       380.3
+      ],
+      [
+       589.5,
+       402.4
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 2.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j59__s1",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "stainless steel 316",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j59__s1"
+    },
+    "pressure_rating": {
+     "value": "PN16",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j59__s1"
+    }
+   }
+  },
+  {
+   "id": "pipe_j59__s1",
+   "from": "j59",
+   "from_port": "p2",
+   "to": "s1",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": "2\"-ACW-301104-SS316-PN16",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:line_number"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1960.0,
+       1142.1
+      ],
+      [
+       1960.5,
+       914.5
+      ],
+      [
+       1960.4,
+       901.3
+      ],
+      [
+       1959.6,
+       887.5
+      ],
+      [
+       1960.0,
+       381.2
+      ],
+      [
+       1958.7,
+       379.9
+      ],
+      [
+       1662.8,
+       380.3
+      ],
+      [
+       1661.5,
+       378.5
+      ],
+      [
+       1652.0,
+       379.8
+      ],
+      [
+       1641.2,
+       379.9
+      ],
+      [
+       1338.7,
+       380.3
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.988
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 2.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "stainless steel 316",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    },
+    "pressure_rating": {
+     "value": "PN16",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    }
+   }
+  },
+  {
+   "id": "pipe_j18__s3",
+   "from": "s3",
+   "from_port": "p0",
+   "to": "j18",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       724.8,
+       690.3
+      ],
+      [
+       690.9,
+       690.8
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.999
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j25__s6",
+   "from": "j25",
+   "from_port": "p0",
+   "to": "s6",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": "6\"-ACW-301102-PVC-PN10",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:line_number"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1269.7,
+       962.2
+      ],
+      [
+       1350.6,
+       962.3
+      ],
+      [
+       1352.8,
+       960.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    }
+   }
+  },
+  {
+   "id": "pipe_s6__s7",
+   "from": "s6",
+   "from_port": "p0",
+   "to": "s7",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1389.5,
+       964.0
+      ],
+      [
+       1391.7,
+       961.8
+      ],
+      [
+       1451.4,
+       961.8
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6"
+    }
+   }
+  },
+  {
+   "id": "pipe_j58__s7",
+   "from": "s7",
+   "from_port": "p1",
+   "to": "j58",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1490.8,
+       962.3
+      ],
+      [
+       1586.3,
+       961.8
+      ],
+      [
+       1598.7,
+       962.6
+      ],
+      [
+       1608.4,
+       964.5
+      ],
+      [
+       1611.1,
+       961.8
+      ],
+      [
+       1700.0,
+       962.7
+      ],
+      [
+       1700.6,
+       1142.4
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.984
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6"
+    }
+   }
+  },
+  {
+   "id": "pipe_j25__s9",
+   "from": "s9",
+   "from_port": "p1",
+   "to": "j25",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1206.9,
+       962.3
+      ],
+      [
+       1269.7,
+       962.2
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j25__s6"
+    }
+   }
+  },
+  {
+   "id": "pipe_s10__s9",
+   "from": "s9",
+   "from_port": "p0",
+   "to": "s10",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1105.6,
+       1001.2
+      ],
+      [
+       1104.3,
+       999.9
+      ],
+      [
+       1030.9,
+       1000.3
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j77__s10",
+   "from": "s10",
+   "from_port": "p1",
+   "to": "j77",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       992.4,
+       1002.1
+      ],
+      [
+       990.2,
+       999.9
+      ],
+      [
+       901.3,
+       999.9
+      ],
+      [
+       900.0,
+       1001.2
+      ],
+      [
+       899.9,
+       1180.3
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_s11__s14",
+   "from": "s11",
+   "from_port": "p0",
+   "to": "s14",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2120.1,
+       1075.9
+      ],
+      [
+       2120.1,
+       1096.7
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.999
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j53__s12",
+   "from": "s12",
+   "from_port": "p0",
+   "to": "j53",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1855.2,
+       1084.3
+      ],
+      [
+       1853.4,
+       1085.7
+      ],
+      [
+       1852.4,
+       1130.5
+      ],
+      [
+       1852.4,
+       1134.2
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.994
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_s13__s26",
+   "from": "s26",
+   "from_port": "p1",
+   "to": "s13",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       532.5,
+       971.6
+      ],
+      [
+       529.8,
+       974.2
+      ],
+      [
+       529.8,
+       1040.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 8.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j77__s13",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j77__s13"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j77__s13"
+    }
+   }
+  },
+  {
+   "id": "pipe_j77__s13",
+   "from": "s13",
+   "from_port": "p0",
+   "to": "j77",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": "8\"-ACW-301101-PVC-PN10",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:line_number"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       530.7,
+       1081.2
+      ],
+      [
+       530.2,
+       1179.0
+      ],
+      [
+       532.0,
+       1180.3
+      ],
+      [
+       747.8,
+       1179.8
+      ],
+      [
+       759.5,
+       1179.9
+      ],
+      [
+       770.4,
+       1179.8
+      ],
+      [
+       899.9,
+       1180.3
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.983
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 8.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    }
+   }
+  },
+  {
+   "id": "pipe_s14__s15",
+   "from": "s14",
+   "from_port": "p0",
+   "to": "s15",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       2139.1,
+       1139.6
+      ],
+      [
+       2141.3,
+       1142.3
+      ],
+      [
+       2286.4,
+       1141.8
+      ],
+      [
+       2299.0,
+       1141.9
+      ],
+      [
+       2311.2,
+       1142.7
+      ],
+      [
+       2382.4,
+       1141.8
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.981
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j59__s14",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j59__s14"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j59__s14"
+    }
+   }
+  },
+  {
+   "id": "pipe_j59__s14",
+   "from": "j59",
+   "from_port": "p0",
+   "to": "s14",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": "6\"-ACW-301105-PVC-PN10",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:line_number"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1960.0,
+       1142.1
+      ],
+      [
+       2100.7,
+       1142.3
+      ],
+      [
+       2102.4,
+       1140.5
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    }
+   }
+  },
+  {
+   "id": "pipe_j81__s19",
+   "from": "s19",
+   "from_port": "p0",
+   "to": "j81",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1270.1,
+       1267.9
+      ],
+      [
+       1269.7,
+       1322.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "instrument_tap",
+     "source": "assumption"
+    },
+    "nps": {
+     "value": 0.5,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j81__s20",
+   "from": "s20",
+   "from_port": "p0",
+   "to": "j81",
+   "to_port": "p2",
+   "kind": "pipe",
+   "line_no": {
+    "value": "6\"-ACW-301103-PVC-PN10",
+    "source": "ocr",
+    "confidence": 1.0,
+    "method": "ocr:line_number"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1351.1,
+       1321.8
+      ],
+      [
+       1269.7,
+       1322.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number"
+    }
+   }
+  },
+  {
+   "id": "pipe_s21__s22",
+   "from": "s21",
+   "from_port": "p0",
+   "to": "s22",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1389.5,
+       1319.6
+      ],
+      [
+       1391.7,
+       1322.2
+      ],
+      [
+       1450.6,
+       1322.2
+      ],
+      [
+       1452.8,
+       1320.0
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.999
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j58__s22",
+   "from": "s22",
+   "from_port": "p1",
+   "to": "j58",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1490.8,
+       1322.2
+      ],
+      [
+       1586.3,
+       1322.2
+      ],
+      [
+       1587.6,
+       1323.6
+      ],
+      [
+       1598.9,
+       1322.6
+      ],
+      [
+       1608.9,
+       1324.5
+      ],
+      [
+       1611.5,
+       1321.8
+      ],
+      [
+       1699.1,
+       1322.2
+      ],
+      [
+       1700.4,
+       1320.9
+      ],
+      [
+       1700.6,
+       1142.4
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.987
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j81__s24",
+   "from": "s24",
+   "from_port": "p1",
+   "to": "j81",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1207.8,
+       1322.2
+      ],
+      [
+       1269.7,
+       1322.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6.0,
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j81__s20",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    },
+    "material": {
+     "value": "PVC",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j81__s20"
+    },
+    "pressure_rating": {
+     "value": "PN10",
+     "source": "ocr",
+     "confidence": 1.0,
+     "method": "ocr:line_number, carried along the run from pipe_j81__s20"
+    }
+   }
+  },
+  {
+   "id": "pipe_s24__s25",
+   "from": "s24",
+   "from_port": "p0",
+   "to": "s25",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1105.2,
+       1360.7
+      ],
+      [
+       1030.9,
+       1360.3
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j77__s25",
+   "from": "s25",
+   "from_port": "p1",
+   "to": "j77",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       992.4,
+       1362.0
+      ],
+      [
+       990.6,
+       1360.3
+      ],
+      [
+       900.4,
+       1359.4
+      ],
+      [
+       899.9,
+       1180.3
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j7__s26",
+   "from": "s26",
+   "from_port": "p2",
+   "to": "j7",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       532.9,
+       404.2
+      ],
+      [
+       529.8,
+       401.5
+      ],
+      [
+       529.4,
+       328.1
+      ],
+      [
+       440.0,
+       328.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j18__s26",
+   "from": "s26",
+   "from_port": "p4",
+   "to": "j18",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       675.7,
+       560.7
+      ],
+      [
+       690.8,
+       561.6
+      ],
+      [
+       690.9,
+       690.8
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j18__s26__c20",
+   "from": "s26",
+   "from_port": "p0",
+   "to": "j18",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       675.7,
+       820.8
+      ],
+      [
+       689.9,
+       820.3
+      ],
+      [
+       690.8,
+       819.0
+      ],
+      [
+       690.9,
+       690.8
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j22__j25",
+   "from": "j25",
+   "from_port": "p2",
+   "to": "j22",
+   "to_port": "p0",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1269.7,
+       962.2
+      ],
+      [
+       1269.7,
+       905.2
+      ]
+     ],
+     "source": "model",
+     "confidence": 1.0
+    },
+    "flow": {
+     "value": "unknown",
+     "source": "model"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j53__j59",
+   "from": "j53",
+   "from_port": "p0",
+   "to": "j59",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1852.4,
+       1134.2
+      ],
+      [
+       1858.7,
+       1143.1
+      ],
+      [
+       1960.0,
+       1142.1
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.968
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "flow_propagation"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  },
+  {
+   "id": "pipe_j53__j58",
+   "from": "j58",
+   "from_port": "p2",
+   "to": "j53",
+   "to_port": "p1",
+   "kind": "pipe",
+   "line_no": {
+    "value": null,
+    "source": "model"
+   },
+   "props": {
+    "polyline_px": {
+     "value": [
+      [
+       1700.6,
+       1142.4
+      ],
+      [
+       1765.9,
+       1142.3
+      ],
+      [
+       1768.5,
+       1144.9
+      ],
+      [
+       1778.7,
+       1142.7
+      ],
+      [
+       1790.6,
+       1142.7
+      ],
+      [
+       1850.8,
+       1142.8
+      ],
+      [
+       1852.4,
+       1134.2
+      ]
+     ],
+     "source": "model",
+     "confidence": 0.952
+    },
+    "flow": {
+     "value": "forward",
+     "source": "drawing",
+     "method": "arrow_pixels"
+    },
+    "role": {
+     "value": "process",
+     "source": "model"
+    },
+    "nps": {
+     "value": 6,
+     "source": "assumption",
+     "unit": "in"
+    },
+    "schedule": {
+     "value": "STD",
+     "source": "assumption"
+    }
+   }
+  }
+ ],
+ "repairs": [
+  {
+   "kind": "dropped_orphan_line",
+   "items": [
+    "b2_0",
+    "c9",
+    "j114",
+    "j5",
+    "j6",
+    "s0",
+    "b0_0",
+    "b0_1",
+    "b0_2",
+    "b0_3",
+    "b0_4",
+    "j10",
+    "j3",
+    "j45",
+    "j46",
+    "j49",
+    "j50",
+    "j96",
+    "j97",
+    "j100",
+    "j101",
+    "j104",
+    "j105",
+    "j108",
+    "j109",
+    "j112",
+    "j113"
+   ],
+   "note": "Point chains touching no symbol/junction (e.g. text leader lines traced as pipes)."
+  },
+  {
+   "kind": "snapped_dangling_end",
+   "items": [
+    "j53"
+   ],
+   "note": "Line ends within 10.0 px of a pipe became tees."
+  },
+  {
+   "kind": "dropped_self_loop",
+   "items": [
+    "s9 (122 px)",
+    "s9 (5 px)",
+    "s24 (3 px)",
+    "s24 (24 px)"
+   ],
+   "note": "Runs starting and ending on the same symbol (tracing artefacts) - no flow path."
+  },
+  {
+   "kind": "split_crossing",
+   "items": [],
+   "note": "4-way crossings split into two straight pass-throughs."
+  }
+ ],
+ "recognition": {
+  "confidence_note": "Symbol confidence = YOLO score; pipe confidence = mean U-Net line probability along the pipe (0 where a gap was bridged). Raw model scores, not calibrated probabilities.",
+  "models": {
+   "symbols": "yolo_final_all9.pt",
+   "lines": "structure_unet_v3_all12.pt"
+  },
+  "timings_s": {
+   "yolo_s": 8.5,
+   "unet_s": 70.5,
+   "total": 157.5
+  },
+  "rules": {
+   "area_px": [
+    59.7,
+    59.7,
+    2556.8,
+    1930.3
+   ],
+   "symbols_outside": 0,
+   "points_outside": 75,
+   "fragments_dropped": 3,
+   "tank_fragments_merged": 1,
+   "low_conf_to_general": 0
+  },
+  "trace": {
+   "skeleton_px": 15261,
+   "raw_segments": 65,
+   "ends_on_symbols": 58,
+   "spurs_removed": 1,
+   "gaps_bridged": 0,
+   "tees_snapped": 1,
+   "arrows_touching": 0,
+   "actuators_touching": 0,
+   "bends": 39,
+   "segments": 53,
+   "nodes": 153,
+   "edges": 147
+  },
+  "drawing_area_px": [
+   59.7,
+   59.7,
+   2556.8,
+   1930.3
+  ],
+  "text": {
+   "texts": 93,
+   "by_category": {
+    "capacity": 2,
+    "drawing_metadata": 31,
+    "drawing_reference": 2,
+    "equipment_description": 4,
+    "equipment_tag": 5,
+    "flow_rate": 2,
+    "instrument_tag": 6,
+    "length": 8,
+    "line_number": 6,
+    "other": 17,
+    "partial_tag": 4,
+    "physical_value": 1,
+    "placeholder": 1,
+    "power": 1,
+    "pressure": 1,
+    "pump_head": 1,
+    "temperature": 1
+   },
+   "linked": 15,
+   "fields_written": 51,
+   "note": "Text read by OCR (PaddleOCR) and classified by rules; every field written has source 'ocr' and needs the engineer's review. Values (pressures, flows, set points) are not written."
+  },
+  "converter": {
+   "self_loops": 4,
+   "dropped": 27,
+   "snapped": 1,
+   "split": 0,
+   "flow_arrow": 6,
+   "flow_prop": 7,
+   "runs": 28
+  }
+ }
+}

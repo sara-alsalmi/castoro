@@ -60,6 +60,7 @@ api_image = (
     .add_local_file(REPO / "simulation" / "data" / "asme_sizes.json", f"{ROOT}/simulation/data/asme_sizes.json")
     .add_local_file(REPO / "simulation" / "data" / "assumptions.yaml", f"{ROOT}/simulation/data/assumptions.yaml")
     .add_local_dir(REPO / "simulation" / "schema", f"{ROOT}/simulation/schema", ignore=_skip)
+    .add_local_dir(REPO / "simulation" / "demo", f"{ROOT}/simulation/demo", ignore=_skip)
 )
 
 

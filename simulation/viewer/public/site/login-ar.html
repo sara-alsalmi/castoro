@@ -135,8 +135,8 @@ html[dir="rtl"] .read .k span:last-child{font-size:11.5px}
 document.getElementById('tg').onclick=()=>{const r=document.documentElement,t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('cst-theme10',t)}catch(e){}};
 const pw=document.getElementById('pw'),pt=document.getElementById('pwt');pt.onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';pt.textContent=s?pt.dataset.h:pt.dataset.s};
 const note=document.getElementById('note'),show=()=>note.classList.add('on');
-document.getElementById('fm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(!f.checkValidity()){f.reportValidity();return}location.href='/'});
-document.querySelectorAll('.demo').forEach(b=>b.onclick=()=>{location.href='/'});
+document.getElementById('fm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(!f.checkValidity()){f.reportValidity();return}location.href='/app'});
+document.querySelectorAll('.demo').forEach(b=>b.onclick=()=>{location.href='/app'});
 </script>
 </body>
 </html>
