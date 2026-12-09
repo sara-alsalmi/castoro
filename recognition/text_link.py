@@ -123,12 +123,24 @@ def _is_tap(e: dict) -> bool:
     return (e["props"].get("role") or {}).get("value") == "instrument_tap"
 
 
+STUB_MAX_PX = 100.0
+
+
+def _dead_end_stub(e: dict, types: dict) -> bool:
+    """A short piece ending at a line end (a nozzle or a tracing leftover) is not a branch of the run."""
+    if "boundary" not in (types.get(e["from"]), types.get(e["to"])):
+        return False
+    pts = (e["props"].get("polyline_px") or {}).get("value") or []
+    length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    return 0 < length < STUB_MAX_PX
+
+
 def carry_line_numbers(graph: dict) -> int:
     """A line number labels one pipe segment on the drawing but names the whole run: carry its size, material and
     rating to the next segments through inline valves and instruments, up to equipment, a tee (three process pipes)
     or another line number. Only values that are still assumptions are filled; each says it was carried."""
     types = {n["id"]: n["type"] for n in graph["nodes"]}
-    process = [e for e in graph["edges"] if not _is_tap(e)]
+    process = [e for e in graph["edges"] if not _is_tap(e) and not _dead_end_stub(e, types)]
     at: dict[str, list[dict]] = {}
     for e in process:
         at.setdefault(e["from"], []).append(e)

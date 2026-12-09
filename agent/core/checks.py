@@ -205,7 +205,11 @@ def spec_line_change(ctx: Ctx, cid: str, flow_key: str = "flow_rate", old_size: 
     ref = ctx.line_ref()
     # inside diameters, roughness, fluid properties and the velocity limit are resolved from the size and
     # fluid (agent/core/resolver.py); the card asks only what has no source
-    needs = _line_needs(ctx, f"{cid} {name}", [flow_key, "length", "fluid", "existing_nps", "elbows", "fittings"])
+    # a size or roughness with no reference (a line that is not carbon steel) is asked on the card
+    no_ref = getattr(ctx.lookup, "_line_not_carbon_steel", lambda: False)()
+    needs = _line_needs(ctx, f"{cid} {name}", [flow_key, "length", "fluid", "existing_nps", "elbows", "fittings"]
+                        + (["inside_diameter", "roughness"] + (["inside_diameter_existing"] if old_size else [])
+                           if no_ref else []))
     needs += _unknown_valve_needs(ctx, f"{cid} {name}")
 
     def run(v: Values, c: Ctx) -> ToolResult:
