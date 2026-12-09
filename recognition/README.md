@@ -24,12 +24,12 @@ No model is trained in this repository.
 
 ### Changes from the team's OCR v7 and NLP rules
 
-The models are unchanged; these changes are in how text is read and understood here. None of them is measured yet
-(PID2Graph has no text labels).
+The models are unchanged; these changes are in how text is read and understood here. PID2Graph has no text labels; the only measurement is one test drawing:
+[eval/acw_pid_301](eval/acw_pid_301/README.md) (recall 0.956 on 91 placed texts, all tags and line numbers read).
 
 | Part | Team v7 | Here | Why |
 |---|---|---|---|
-| OCR speed | sheet x2, read at 0/90/270 degrees | same for large sheets; a sheet up to 3000 px is read at x1 and 0 degrees only (`FAST` in `ocr.py`) | about 4.5 min instead of 45+ min on CPU; vertical text on such sheets can be missed |
+| OCR speed | sheet x2, read at 0/90/270 degrees | same for large sheets; a sheet up to 3000 px is read at x1 and 0 degrees only (`FAST` in `ocr.py`) | 4.5 to 20 min on CPU (45+ min before); vertical text on such sheets can be missed |
 | Stuck tags | one box per OCR line | two tags read as one ("XV-211A P-201A") are split into two | each tag reaches its own symbol |
 | Line numbers | size only | size, material and pressure rating (`6"-ACW-301102-PVC-PN10` -> 6 in, PVC, PN10) | the agent needs the material (steel references are not used for PVC) |
 | Extra rules | ISA-5.1 tags, line numbers, equipment tags, values | plus DN/material/PN specs, off-page references, drawing numbers, strainers | text found on real sheets |

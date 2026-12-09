@@ -1,0 +1,76 @@
+{
+ "drawing": "ACW-PID-301 (2990 x 1990 px, drawn by the team in the OPEN100 style)",
+ "ground_truth": "every text the drawing script placed, with its box; instrument bubbles joined as one tag",
+ "replayed_image_identical_to_upload": true,
+ "matching": "a placed text counts as read when an OCR box overlapping it has the same characters (case and spaces ignored)",
+ "groups": {
+  "all": {
+   "placed": 91,
+   "read_exactly": 87,
+   "recall": 0.956,
+   "mean_cer": 0.029
+  },
+  "equipment tag": {
+   "placed": 4,
+   "read_exactly": 4,
+   "recall": 1.0,
+   "mean_cer": 0.0
+  },
+  "grid label": {
+   "placed": 32,
+   "read_exactly": 30,
+   "recall": 0.938,
+   "mean_cer": 0.062
+  },
+  "instrument tag": {
+   "placed": 6,
+   "read_exactly": 6,
+   "recall": 1.0,
+   "mean_cer": 0.0
+  },
+  "line number": {
+   "placed": 6,
+   "read_exactly": 6,
+   "recall": 1.0,
+   "mean_cer": 0.0
+  },
+  "notes, data and titles": {
+   "placed": 43,
+   "read_exactly": 41,
+   "recall": 0.953,
+   "mean_cer": 0.014
+  }
+ },
+ "ocr_boxes": 93,
+ "ocr_boxes_not_matching_a_placed_text": [
+  "X",
+  ":",
+  "A/B",
+  "REV A"
+ ],
+ "precision_all": 0.935,
+ "misses": [
+  {
+   "text": "F",
+   "group": "grid label",
+   "read": ""
+  },
+  {
+   "text": "D",
+   "group": "grid label",
+   "read": ""
+  },
+  {
+   "text": "PUMP CENTRELINE: EL 0.0 M",
+   "group": "notes, data and titles",
+   "read": "PUMP CENTRELINE: EL O.O M"
+  },
+  {
+   "text": "1 OF 1   REV A",
+   "group": "notes, data and titles",
+   "read": "1 OF 1"
+  }
+ ],
+ "ocr_settings": "recognition/ocr.py FAST profile (sheet up to 3000 px: x1, 0 degrees only), CPU, 1206 s",
+ "note_on_misses": "'1 OF 1   REV A' was read as two boxes '1 OF 1' and 'REV A' (counted as a miss); 'EL 0.0 M' was read 'EL O.O M'"
+}
