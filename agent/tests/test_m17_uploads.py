@@ -246,3 +246,17 @@ def test_a_run_cut_by_a_restart_can_be_retried(tmp_path):
     assert again.get(SESSION, u["id"])["status"] == "failed"
     gate.set()
 
+
+
+def test_the_same_image_again_opens_its_earlier_reading(tmp_path):
+    calls = []
+
+    def run(path):
+        calls.append(path.stem)
+        return {"nodes": [], "edges": []}
+
+    store = UploadStore(tmp_path / "re", run_models=run)
+    first = store.add(SESSION, "plant.png", png(seed=9))
+    second = store.add(SESSION, "plant again.png", png(seed=9))
+    assert calls == [first["id"]]                                   # the models ran once
+    assert second["status"] == "ready" and second["sheet_id"] == first["id"]

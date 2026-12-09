@@ -270,10 +270,22 @@ class UploadStore:
         log.info("upload %s stored (%s, %d bytes)", uid, kind, len(data))
         return self._process(session, uid)
 
+    def read_before(self, uid: str, sha: str) -> Optional[str]:
+        """The graph of an earlier upload of the same file (same SHA-256): the models give the same result on the
+        same image, so it opens at once instead of being read again."""
+        with self._db() as db:
+            rows = db.execute("SELECT sheet_id FROM uploads WHERE sha256 = ? AND id != ? AND status = 'ready'"
+                              " AND sheet_id IS NOT NULL ORDER BY created_at DESC", (sha, uid)).fetchall()
+        for row in rows:
+            if self.graph_file(row["sheet_id"]) is not None:
+                log.info("upload %s: same file as %s, its reading is reused", uid, row["sheet_id"])
+                return str(row["sheet_id"])
+        return None
+
     def _process(self, session: str, uid: str) -> dict[str, Any]:
         with self._db() as db:
             r = self._row(db, session, uid)
-        sheet = self.known_sheet(r["sha256"])
+        sheet = self.known_sheet(r["sha256"]) or self.read_before(uid, r["sha256"])
         if sheet is None and self.background:
             threading.Thread(target=self._recognise, args=(session, uid, r["file_key"]), daemon=True,
                              name=f"recognise-{uid}").start()
