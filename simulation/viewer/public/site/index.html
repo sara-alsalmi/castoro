@@ -539,6 +539,11 @@ img,svg{-webkit-user-drag:none}
 @keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 #hdr{view-transition-name:site-header}
+
+/* text reads like an app: arrow cursor, no selection or copying; only form fields take typing */
+html,body{cursor:default;-webkit-user-select:none;user-select:none}
+input,textarea,select,[contenteditable="true"]{cursor:text;-webkit-user-select:text;user-select:text}
+input[type="checkbox"],input[type="radio"],input[type="submit"],input[type="button"],select{cursor:pointer}
 </style>
 </head>
 <body id="top">

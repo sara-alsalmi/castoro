@@ -54,6 +54,11 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; overflow: hidden; }
 body { background: var(--bg); color: var(--ink); font: 13px/1.45 var(--font-body); -webkit-font-smoothing: antialiased; }
+
+/* text reads like an app: arrow cursor, no selection or copying; only form fields take typing */
+html,body { cursor:default;-webkit-user-select:none;user-select:none }
+input,textarea,select,[contenteditable="true"] { cursor:text;-webkit-user-select:text;user-select:text }
+input[type="checkbox"],input[type="radio"],input[type="submit"],input[type="button"],select { cursor:pointer }
 body, .top, .status, .card, .tree, .props, .minimap, .picker-menu, .popover {
   transition: background-color .45s var(--ease), color .45s var(--ease), border-color .45s var(--ease);
 }
